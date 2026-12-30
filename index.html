@@ -49,6 +49,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .tx{flex:1}.tx b,.tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx b{font-weight:400;font-size:16px;line-height:1.35}.tx small{color:var(--sub);font-size:13px}
 .row.on b{font-weight:500}.row .ic{color:var(--sub);margin-right:-10px}.row .hand{margin-right:0;color:#6f6f6b}
+.cp{display:block;width:100%;margin-top:10px;color:var(--sub);font-size:15px}
 .empty{padding-top:40px}.empty .lp{--d:min(70vw,300px);margin:auto}.ad{display:block;margin:34px auto 0;padding:0 26px;border:1px solid #3a3a3a}
 #stage1{display:flex;gap:20px;align-items:center;height:200px;margin:12px 0 10px}
 #slot{width:200px;height:200px;flex:none}#slot .lp{--d:200px}
@@ -177,8 +178,11 @@ const lp=t=>`<span class="lp">${cover(t)}</span>`;
 const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}"><span class="th">${cover(t)}</span><span class="tx"><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></span></button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 메뉴">${DOTS}</button></div>`;
 const draw=()=>{paint();top1();place()};
 const paint=()=>{const a=shown();$('list').innerHTML=a.length?a.map(rowH).join(''):`<div class="empty">${lp({id:'x',title:''})}<button class="ad" data-add>Add music</button></div>`};
+// 다른 기기에 붙여넣을 수 있게 목록 전체를 링크로 만든다 (아래 곡부터 적어야 순서가 같아진다)
+const listText=()=>shown().reverse().map(t=>{const h=new URLSearchParams({n:t.title,a:t.artist||''});if(t.su){if(t.dur)h.set('t',Math.round(t.dur));const m=(t.img||'').match(/([\w-]+\.jpeg)/);if(m)h.set('i',m[1])}return href(t)+(t.link||t.auto||t.ytl?'':'#'+h)}).join('\n');
 const paste=v=>{if(!v){if(D.open&&$('paste'))D.close();return}
-  sheet('<form id="paste"><h3>Add music</h3><textarea id="url" rows="4" placeholder="SUNO or YouTube links" aria-label="SUNO or YouTube links" autocomplete="off"></textarea><div class="ok"><button type="button">Cancel</button><button class="p">Add</button></div></form>');
+  sheet('<form id="paste"><h3>Add music</h3><textarea id="url" rows="4" placeholder="SUNO or YouTube links" aria-label="SUNO or YouTube links" autocomplete="off"></textarea><div class="ok"><button type="button">Cancel</button><button class="p">Add</button></div></form>'+(tracks.length?'<button class="cp" id="cp">Copy my list</button>':''));
+  if($('cp'))$('cp').onclick=()=>navigator.clipboard.writeText(listText()).then(()=>{D.close();toast(tracks.length+'곡을 복사했어요')},()=>{$('url').value=listText();$('url').select();toast('직접 복사해 주세요')});
   $('paste').querySelector('[type=button]').onclick=()=>D.close();
   $('paste').onsubmit=e=>{e.preventDefault();if(addLinks($('url').value))paste(false)};
   $('url').onpaste=e=>{const s=e.clipboardData?.getData('text')||'';if((parse(s)||s.includes('=>'))&&addLinks(s)){e.preventDefault();paste(false)}};$('url').focus()};
@@ -306,7 +310,9 @@ const addLinks=s=>{if(s.includes('=>'))return rename(s);const L=s.match(/(?:http
     // 정보가 붙은 링크(#n=제목&a=가수&t=초&i=커버&s=짧은코드)는 불러오기 없이 바로 채운다
     if(k.su&&/#.*\bn=/.test(u)){const h=new URLSearchParams(u.split('#')[1]),c=h.get('s'),o=tracks.find(t=>t.su===k.su||(c&&t.link==='https://suno.com/s/'+c)),t=o||{id:uid(),tags:[],at:Date.now()+i};
       delete t.link;delete t.tries;Object.assign(t,{su:k.su,title:h.get('n'),artist:h.get('a')||'',dur:+h.get('t')||0,got:true,auto:false});if(/^[\w-]+\.jpeg$/.test(h.get('i')||''))t.img='https://cdn2.suno.ai/'+h.get('i')+'?width=720';
-      if(!o)tracks.push(t);nw.push(t);saveT(t);return}if(tracks.some(t=>href(t)===href(k))){dup++;return}
+      if(!o)tracks.push(t);nw.push(t);saveT(t);return}
+    if(tracks.some(t=>href(t)===href(k))){dup++;return}
+    if(k.yt&&/#.*\bn=/.test(u)){const h=new URLSearchParams(u.split('#')[1]),t={id:uid(),yt:k.yt,title:h.get('n'),artist:h.get('a')||'',auto:false,tags:[],at:Date.now()+i};tracks.push(t);nw.push(t);saveT(t);return}
     const name=L.length===1?s.replace(u,'').trim():'',t={id:uid(),...k,title:name||src(k)+' 곡',auto:!name,tags:[],at:Date.now()+i};tracks.push(t);nw.push(t);saveT(t)});
   if(!nw.length){toast(dup?'이미 있는 곡이에요':'SUNO나 유튜브 링크를 넣어 주세요');return false}
   draw();navigator.storage?.persist?.().catch?.(()=>{});
