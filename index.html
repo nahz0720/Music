@@ -193,7 +193,7 @@ const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+
 const start=(ids,id,shuffle=set.shuffle)=>{base=[...ids];
   if(shuffle){const r=mix(ids.filter(x=>x!==id));queue=id?[id,...r]:r;pos=0}else{queue=[...ids];pos=Math.max(0,ids.indexOf(id))}
   set.shuffle=shuffle;saveK();load(queue[pos])};
-const DARK=()=>document.hidden&&(APPLE||/Android/.test(navigator.userAgent));let pausedAt=0;
+const DARK=()=>document.hidden&&(APPLE||/Android/.test(navigator.userAgent));
 const seekIdx=(d,wrap,dark)=>{for(let n=1;n<=queue.length;n++){let i=pos+d*n;if(i<0||i>=queue.length){if(!wrap)return -1;i=(i%queue.length+queue.length)%queue.length}
   const t=byId(queue[i]);if(t&&!(dark&&isYt(t)))return i}return -1};
 // SUNO 플레이어는 끝났다고 알려주지 않아서 곡 길이로 끝나는 때를 잰다
@@ -222,7 +222,7 @@ const toggle=()=>{if(isYt(cur)){playing?yt?.pauseVideo?.():yt?.playVideo?.();ret
   if(playing){if(CANP&&f){f.style.display='none';f.offsetWidth;setTimeout(()=>f.style.display='',350);if(sEnd){sLeft=Math.max(1,sEnd-Date.now());sEnd=0}setP(false)}else{gen++;hide();setP(false);tick()}}
   else if(f&&CANP){if(!$('full').classList.contains('open'))scrollTo({top:0,behavior:'smooth'});$('yt').classList.remove('hint');$('yt').offsetWidth;$('yt').classList.add('hint');toast('SUNO 플레이어의 ▶를 누르면 이어져요')}
   else load(cur.id)};
-const setP=v=>{if(playing&&!v)pausedAt=Date.now();playing=v;$('pa').innerHTML=(v?PAUSE:PLAY)+(v?'Pause':'Play');document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)&&!CANP?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)&&!CANP?'정지':'일시정지'):'재생')}};
+const setP=v=>{playing=v;$('pa').innerHTML=(v?PAUSE:PLAY)+(v?'Pause':'Play');document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)&&!CANP?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)&&!CANP?'정지':'일시정지'):'재생')}};
 let drag=false;
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;
   $('mb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
@@ -385,8 +385,7 @@ const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,
       for(const[k,v]of Object.entries(m.t)){let t=by.get(k);if(t&&same(pack(t),v))continue;if(t)for(const f of F)delete t[f];else{t={id:uid(),tags:[]};tracks.push(t)}Object.assign(t,{tags:[],artist:''},v);await put('tracks',t.id,t)}
       for(const[k,t]of by)if(!m.t[k]){if(cur===t){gen++;hide();cur=null;setP(false);full(false)}const q=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(q>=0&&q<=pos)pos--;tracks=tracks.filter(x=>x!==t);await del('tracks',t.id)}
       const id=new Map(tracks.map(t=>[keyOf(t),t.id]));set.order=m.o.map(k=>id.get(k)).filter(Boolean);set.name=m.n;set.desc=m.d;await saveK();refresh()}finally{sync.muted=false}}};
-addEventListener('online',()=>sync.later());document.addEventListener('visibilitychange',()=>{if(!document.hidden)return sync.later();
-  if(DARK()&&cur&&isYt(cur)&&(playing||Date.now()-pausedAt<500))go(1,true)});
+addEventListener('online',()=>sync.later());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync.later()});
 $('sync').onclick=async()=>{
   if(sync.ref){menu('Sync',[['Sync now',()=>sync.now().then(()=>toast('Synced'))],['Turn off on this device',()=>{sync.set(false);sync.off?.();sync.off=null;sync.ref=null;sync.ui('')},'del']]);return}
   sync.set(true);let L;try{L=await sync.lib()}catch{toast('인터넷 연결을 확인해 주세요');return}
