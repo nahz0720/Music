@@ -193,8 +193,9 @@ const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+
 const start=(ids,id,shuffle=set.shuffle)=>{base=[...ids];
   if(shuffle){const r=mix(ids.filter(x=>x!==id));queue=id?[id,...r]:r;pos=0}else{queue=[...ids];pos=Math.max(0,ids.indexOf(id))}
   set.shuffle=shuffle;saveK();load(queue[pos])};
-const seekIdx=(d,wrap)=>{for(let n=1;n<=queue.length;n++){let i=pos+d*n;if(i<0||i>=queue.length){if(!wrap)return -1;i=(i%queue.length+queue.length)%queue.length}
-  if(byId(queue[i]))return i}return -1};
+const DARK=()=>document.hidden&&(APPLE||/Android/.test(navigator.userAgent));let pausedAt=0;
+const seekIdx=(d,wrap,dark)=>{for(let n=1;n<=queue.length;n++){let i=pos+d*n;if(i<0||i>=queue.length){if(!wrap)return -1;i=(i%queue.length+queue.length)%queue.length}
+  const t=byId(queue[i]);if(t&&!(dark&&isYt(t)))return i}return -1};
 // SUNO 플레이어는 끝났다고 알려주지 않아서 곡 길이로 끝나는 때를 잰다
 const APPLE=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.vendor.startsWith('Apple')&&navigator.maxTouchPoints>1);
 let sEnd=0,sLeft=0;
@@ -205,14 +206,14 @@ const load=async id=>{sEnd=0;sLeft=null;const t=byId(id),g=++gen;if(!t)return;
   cur=t;t.plays=(t.plays||0)+1;saveT(t);$('mini').hidden=false;setP(false);$('yt').classList.add('show');document.body.classList.add('pl');mark();now();
   $('yb').hidden=!isYt(t);$('sb').hidden=isYt(t);$('sb').innerHTML='';
   if(isYt(t))ytPlay(t,g);else{try{yt?.stopVideo?.()}catch{}
-    if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}?autoplay=1&amp;theme=dark" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen; media-playback-while-not-visible 'none'"></iframe>`,$('sb').firstChild.onload=()=>{if(g===gen&&!APPLE){clock();setP(true)}};else ext('sb',t)}};
+    if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}?autoplay=1&amp;theme=dark" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen; media-playback-while-not-visible 'none'"></iframe>`,$('sb').firstChild.onload=()=>{if(g===gen&&(!APPLE||DARK())){clock();setP(true)}};else ext('sb',t)}};
 // 앱 안 재생이 막힌 곳에서는 원래 앱으로 여는 링크를 보여준다
 const ext=(box,t)=>$(box).innerHTML=`<a target="_blank" rel="noopener" href="${esc(href(t))}">${src(t)}에서 열기</a>`;
 document.addEventListener('securitypolicyviolation',e=>{if(/frame/.test(e.effectiveDirective)&&cur&&!isYt(cur))ext('sb',cur)});
 const go=(d,auto)=>{if(!queue.length)return;
-  if(auto&&set.repeat==='one'){if(!isYt(cur))return load(cur.id);yt?.seekTo?.(0);yt?.playVideo?.();return}
-  if(d<0&&isYt(cur)&&time()>3){jump(0);return}
-  const i=seekIdx(d,!auto||set.repeat==='all');if(i<0){setP(false);return}pos=i;load(queue[i])};
+  if(auto&&set.repeat==='one'&&!(DARK()&&isYt(cur))){if(!isYt(cur))return load(cur.id);yt?.seekTo?.(0);yt?.playVideo?.();return}
+  if(d<0&&isYt(cur)&&time()>3&&!DARK()){jump(0);return}
+  const dark=DARK(),i=seekIdx(d,!auto||set.repeat==='all',dark);if(i<0){setP(false);return}pos=i;load(queue[i])};
 const time=()=>isYt(cur)?yt?.getCurrentTime?.()||0:cur?.dur&&(sEnd||sLeft)?Math.max(0,cur.dur+3-(sEnd?sEnd-Date.now():sLeft)/1000):0,dur=()=>isYt(cur)?yt?.getDuration?.()||0:cur?.dur||0;
 const jump=s=>{yt?.seekTo?.(s,true);tick()};
 // SUNO 플레이어는 재생 명령을 받지 않는다. 멈추기는 iframe을 잠깐 감추면 되고(크롬 계열), 이어 듣기는 플레이어의 ▶로만 된다
@@ -221,7 +222,7 @@ const toggle=()=>{if(isYt(cur)){playing?yt?.pauseVideo?.():yt?.playVideo?.();ret
   if(playing){if(CANP&&f){f.style.display='none';f.offsetWidth;setTimeout(()=>f.style.display='',350);if(sEnd){sLeft=Math.max(1,sEnd-Date.now());sEnd=0}setP(false)}else{gen++;hide();setP(false);tick()}}
   else if(f&&CANP){if(!$('full').classList.contains('open'))scrollTo({top:0,behavior:'smooth'});$('yt').classList.remove('hint');$('yt').offsetWidth;$('yt').classList.add('hint');toast('SUNO 플레이어의 ▶를 누르면 이어져요')}
   else load(cur.id)};
-const setP=v=>{playing=v;$('pa').innerHTML=(v?PAUSE:PLAY)+(v?'Pause':'Play');document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)&&!CANP?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)&&!CANP?'정지':'일시정지'):'재생')}};
+const setP=v=>{if(playing&&!v)pausedAt=Date.now();playing=v;$('pa').innerHTML=(v?PAUSE:PLAY)+(v?'Pause':'Play');document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)&&!CANP?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)&&!CANP?'정지':'일시정지'):'재생')}};
 let drag=false;
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;
   $('mb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
@@ -384,7 +385,8 @@ const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,
       for(const[k,v]of Object.entries(m.t)){let t=by.get(k);if(t&&same(pack(t),v))continue;if(t)for(const f of F)delete t[f];else{t={id:uid(),tags:[]};tracks.push(t)}Object.assign(t,{tags:[],artist:''},v);await put('tracks',t.id,t)}
       for(const[k,t]of by)if(!m.t[k]){if(cur===t){gen++;hide();cur=null;setP(false);full(false)}const q=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(q>=0&&q<=pos)pos--;tracks=tracks.filter(x=>x!==t);await del('tracks',t.id)}
       const id=new Map(tracks.map(t=>[keyOf(t),t.id]));set.order=m.o.map(k=>id.get(k)).filter(Boolean);set.name=m.n;set.desc=m.d;await saveK();refresh()}finally{sync.muted=false}}};
-addEventListener('online',()=>sync.later());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync.later()});
+addEventListener('online',()=>sync.later());document.addEventListener('visibilitychange',()=>{if(!document.hidden)return sync.later();
+  if(DARK()&&cur&&isYt(cur)&&(playing||Date.now()-pausedAt<500))go(1,true)});
 $('sync').onclick=async()=>{
   if(sync.ref){menu('Sync',[['Sync now',()=>sync.now().then(()=>toast('Synced'))],['Turn off on this device',()=>{sync.set(false);sync.off?.();sync.off=null;sync.ref=null;sync.ui('')},'del']]);return}
   sync.set(true);let L;try{L=await sync.lib()}catch{toast('인터넷 연결을 확인해 주세요');return}
