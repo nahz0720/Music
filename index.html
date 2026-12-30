@@ -37,7 +37,7 @@ main{max-width:560px;margin:auto;padding:calc(18px + var(--t)) 24px calc(110px +
 .top{display:flex;align-items:center;margin-right:-10px}
 h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .paste{display:flex;border-bottom:1px solid var(--ink);margin:10px 0 6px}
-.paste input{flex:1;background:none;padding:12px 0;outline:0}.paste button{flex:none;padding:0 4px 0 16px}.paste .ic{padding:0;color:var(--sub)}
+.paste input{flex:1;background:none;padding:12px 0;outline:0}.paste button{flex:none;padding:0 4px 0 16px}
 #list{padding-top:14px}
 .row{display:flex;align-items:center}
 .row .hit{flex:1;display:flex;align-items:center;gap:14px;text-align:left;padding:4px 0 4px 12px}.th{width:38px;height:38px;flex:none;overflow:hidden;background:var(--soft)}.th>*{width:100%;height:100%;object-fit:cover;display:block}.row .tx{display:flex;align-items:baseline;gap:10px}.row .tx b{flex:0 1 auto}.row .tx small{flex:1 1 60px}
@@ -62,7 +62,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 <main>
   <div class="top"><h1>MY MUSIC</h1>
   <button class="ic" id="plus" aria-label="링크 추가" aria-expanded="false"><svg class="i"><path d="M12 4v16M4 12h16"/></svg></button></div>
-  <form class="paste" id="paste" hidden><input id="url" placeholder="SUNO·유튜브 링크" aria-label="링크" autocomplete="off" inputmode="url"><button>추가</button><button class="ic" id="cfg" type="button" title="Microlink 키" aria-label="Microlink 키 설정"><svg class="i"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></form>
+  <form class="paste" id="paste" hidden><input id="url" placeholder="SUNO or YouTube link" aria-label="링크" autocomplete="off" inputmode="url"><button>Add</button></form>
   <div id="stage1" hidden><div id="slot"></div><div class="now"><button class="hit" id="topen" title="이름 바꾸기"><b id="tt"></b><small id="ts"></small></button><div class="bt"><button id="pa"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Play</button><button id="sa"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>Shuffle</button></div></div></div>
   <div id="list"></div>
 </main>
@@ -273,15 +273,14 @@ const parse=u=>{let m;if(/youtu/.test(u)){
     if(m=u.match(/[?&]list=([\w-]+)/))return{ytl:m[1]};return null}
   if(m=u.match(/suno\.(?:com|ai)\/(?:song|embed)\/([0-9a-f-]{36})/i))return{su:m[1].toLowerCase()};
   if(m=u.match(/suno\.com\/s\/\w+/i))return{link:'https://'+m[0]};return null};
-// 짧은 SUNO 링크(suno.com/s/…)를 Microlink로 긴 주소로 바꾼다. 키는 이 기기에만 저장
+// 짧은 SUNO 링크(suno.com/s/…)를 Microlink로 긴 주소로 바꾼다 (가입 없이 하루 5회)
 let busy=false;
 const need=t=>!isYt(t)&&(t.link||!t.got||!t.dur)&&(t.tries||0)<3;
-const ask=async(u,key)=>{const r=await fetch((key?'https://pro':'https://api')+'.microlink.io/?data.page.selector=title&data.page.type=string&data.html.selector=html&data.html.attr=html&url='+encodeURIComponent(u),key?{headers:{'x-api-key':key}}:{});return{s:r.status,j:await r.json().catch(()=>({})),left:r.headers.get('x-rate-limit-remaining')}};
+const ask=async u=>{const r=await fetch('https://api.microlink.io/?data.page.selector=title&data.page.type=string&data.html.selector=html&data.html.attr=html&url='+encodeURIComponent(u));return{s:r.status,j:await r.json().catch(()=>({})),left:r.headers.get('x-rate-limit-remaining')}};
 const resolve=async tell=>{if(busy)return;busy=true;let ok=0,why='';
   for(;;){const t=shown().find(x=>need(x)&&!x.skip);if(!t)break;t.skip=true;
-    try{const r=await ask(href(t),set.key);
+    try{const r=await ask(href(t));
       if(r.s===429){why='오늘 변환 횟수를 다 썼어요';break}
-      if([401,403].includes(r.s)||/^E(AUTH|PRO|KEY)/.test(r.j.code||'')){why='Microlink 키를 확인해 주세요';break}
       const k=parse(r.j.data?.url||'');if(!k?.su){t.tries=(t.tries||0)+1;why='바꾸지 못한 링크가 있어요';continue}
       if(!tracks.includes(t))continue;
       if(tracks.some(x=>x!==t&&x.su===k.su)){tracks=tracks.filter(x=>x!==t);lists.forEach(l=>l.ids=l.ids.filter(i=>i!==t.id));queue=queue.filter(i=>i!==t.id);base=base.filter(i=>i!==t.id);await del('tracks',t.id);saveK();why='이미 있는 곡이에요';continue}
@@ -291,7 +290,6 @@ const resolve=async tell=>{if(busy)return;busy=true;let ok=0,why='';
     catch{why='곡 정보는 나중에 다시 불러올게요';break}
     finally{const c={...t};delete c.skip;if(tracks.includes(t))put('tracks',t.id,c).catch(()=>{});refresh()}}
   tracks.forEach(t=>delete t.skip);busy=false;if(tell||ok)toast([ok&&ok+'곡 추가',why].filter(Boolean).join(', ')||'바꿀 링크가 없어요')};
-$('cfg').onclick=()=>{form('Microlink 키',[['key','API 키',set.key||'']],v=>{set.key=v.key.replace(/\s/g,'');saveK();tracks.forEach(t=>delete t.tries);if(tracks.some(need))resolve(true);else toast(set.key?'키를 저장했어요':'키를 지웠어요')});const i=$('f_key');i.type='password';i.autocomplete='off'};
 const info=t=>fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(href(t))).then(r=>r.json()).then(d=>{if(!d.title)return;if(t.auto){t.title=d.title;t.auto=false}if(t.artist==null)t.artist=singer(d.author_name);saveT(t);refresh()}).catch(()=>{});
 // "지금 제목 => 새 제목"을 여러 줄 붙여넣으면 한 번에 바꾼다
 const rename=s=>{let n=0;const norm=x=>x.trim().toLowerCase().replace(/\s+/g,' ');for(const l of s.split(/[\r\n]+/)){const [a,b]=l.split('=>');if(!b?.trim())continue;for(const t of tracks)if(norm(t.title)===norm(a)){t.title=b.trim();t.auto=false;t.ed=true;saveT(t);n++}}
