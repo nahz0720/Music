@@ -37,7 +37,7 @@ main{max-width:560px;margin:auto;padding:calc(18px + var(--t)) 24px calc(110px +
 .top{display:flex;align-items:center;margin-right:-10px}
 h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .paste{display:flex;border-bottom:1px solid var(--ink);margin:10px 0 6px}
-.paste input{flex:1;background:none;padding:12px 0;outline:0}.paste button{flex:none;padding:0 4px 0 16px}
+.paste input{flex:1;background:none;padding:12px 0;outline:0}.paste button{flex:none;padding:0 4px 0 16px}.paste .ic{padding:0;color:var(--sub)}
 #list{padding-top:14px}
 .row{display:flex;align-items:center}
 .row .hit{flex:1;text-align:left;padding:0 0 0 16px}.row .tx{display:flex;align-items:baseline;gap:10px}.row .tx b{flex:0 1 auto}.row .tx small{flex:1 1 60px}
@@ -55,16 +55,15 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 #stage1{display:flex;gap:20px;align-items:center;height:200px;margin:12px 0 10px}
 #slot{width:200px;height:200px;flex:none}#slot .lp{--d:200px}
 .now{flex:1}.now .hit{text-align:left;width:100%}
-.now b{font-size:20px;font-weight:300;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.now b{word-break:keep-all;font-size:20px;font-weight:300;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .now small{display:block;margin-top:4px;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.now .ln{height:1px;background:#3a3a3a;margin:16px 0 0}.now .ln i{display:block;height:1px;width:0;background:var(--ink)}
+.now .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.now .bt button{flex:1 1 104px;max-width:150px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #3a3a3a;font-size:15px}.now .bt svg{width:18px;height:18px;flex:none}@media(hover:hover){.now .bt button:hover{border-color:var(--ink)}}
 </style>
 <main>
   <div class="top"><h1>MY MUSIC</h1>
-  <button class="ic" id="cfg" aria-label="설정"><svg class="i"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
   <button class="ic" id="plus" aria-label="링크 추가" aria-expanded="false"><svg class="i"><path d="M12 4v16M4 12h16"/></svg></button></div>
-  <form class="paste" id="paste" hidden><input id="url" placeholder="SUNO·유튜브 링크" aria-label="링크" autocomplete="off" inputmode="url"><button>추가</button></form>
-  <div id="stage1" hidden><div id="slot"></div><div class="now"><button class="hit" id="topen"><b id="tt"></b><small id="ts"></small></button><div class="ln"><i id="tb"></i></div></div></div>
+  <form class="paste" id="paste" hidden><input id="url" placeholder="SUNO·유튜브 링크" aria-label="링크" autocomplete="off" inputmode="url"><button>추가</button><button class="ic" id="cfg" type="button" title="Microlink 키" aria-label="Microlink 키 설정"><svg class="i"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></form>
+  <div id="stage1" hidden><div id="slot"></div><div class="now"><button class="hit" id="topen" title="이름 바꾸기"><b id="tt"></b><small id="ts"></small></button><div class="bt"><button id="pa"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>재생</button><button id="sa"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>셔플</button></div></div></div>
   <div id="list"></div>
 </main>
 
@@ -131,7 +130,7 @@ dialog label input,dialog label textarea{margin-top:5px;font-weight:400}
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const PLAY='<svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>',PAUSE='<svg class="i" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg>';
+const PLAY='<svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>',STOP='<svg class="i" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>',PAUSE='<svg class="i" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg>';
 const heart=on=>`<svg class="i ${on?'f':''}"><path d="M12 20S4 15 4 9a4 4 0 018-1.5A4 4 0 0120 9c0 6-8 11-8 11z"/></svg>`;
 const DOTS='<svg class="i f"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
 
@@ -207,22 +206,22 @@ const go=(d,auto)=>{if(!queue.length)return;
   const i=seekIdx(d,!auto||set.repeat==='all');if(i<0){setP(false);return}pos=i;load(queue[i])};
 const time=()=>isYt(cur)?yt?.getCurrentTime?.()||0:cur?.dur&&(sEnd||sLeft)?Math.max(0,cur.dur+3-(sEnd?sEnd-Date.now():sLeft)/1000):0,dur=()=>isYt(cur)?yt?.getDuration?.()||0:cur?.dur||0;
 const jump=s=>{yt?.seekTo?.(s,true);tick()};
-const toggle=()=>{if(isYt(cur))playing?yt?.pauseVideo?.():yt?.playVideo?.();else if(cur)stop()};
-const stop=()=>{gen++;hide();cur=null;setP(false);mark();$('mini').hidden=true;full(false);top1()};
-const setP=v=>{playing=v;document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?PAUSE:PLAY;$(i).setAttribute('aria-label',v?'일시정지':'재생')}};
+// SUNO 플레이어는 밖에서 일시정지할 수 없어 정지(닫기)와 처음부터 재생만 한다
+const toggle=()=>{if(isYt(cur))playing?yt?.pauseVideo?.():yt?.playVideo?.();else if(cur){if(playing){gen++;hide();setP(false);tick()}else load(cur.id)}};
+const setP=v=>{playing=v;document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)?'정지':'일시정지'):'재생')}};
 let drag=false;
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;
-  $('mb').style.width=$('tb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
+  $('mb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
   if(sleepAt&&Date.now()>=sleepAt){sleepAt=0;sleepMin=0;if(playing)toggle();sleepUi()}};
 setInterval(()=>{if(cur||sleepAt)tick();if(sEnd&&Date.now()>=sEnd){sEnd=0;go(1,true)}},500);
 $('seek').oninput=e=>{drag=true;const p=e.target.value/10;e.target.style.setProperty('--p',p+'%');$('t0').textContent=fmt(dur()*p/100)};
 $('seek').onchange=e=>{drag=false;jump(dur()*e.target.value/1000)};
 const mark=()=>document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('on',r.querySelector('[data-play]')?.dataset.play===cur?.id));
 const top1=()=>{const t=cur||shown()[0];$('stage1').hidden=$('mini').hidden=!t;if(!t)return;
-  $('tt').textContent=t.title;$('ts').textContent=sub(t);$('slot').innerHTML=lp(t);$('mt').textContent=t.title;$('ms').textContent=sub(t);$('mc').innerHTML=lp(t);$('mp').hidden=!!cur&&!isYt(cur);if(!cur)$('tb').style.width=$('mb').style.width=0};
+  $('tt').textContent=set.name||'나의 플레이리스트';$('ts').textContent=set.desc||tracks.length+'곡';$('slot').innerHTML=lp(t);$('mt').textContent=t.title;$('ms').textContent=sub(t);$('mc').innerHTML=lp(t);if(!cur)$('mb').style.width=0};
 const now=()=>{top1();const t=cur;if(!t)return;
   $('mt').textContent=$('ft').textContent=t.title;$('ms').textContent=$('fs').textContent=sub(t);
-  $('disc').innerHTML=lp(t);$('sk').hidden=$('pp').hidden=$('mp').hidden=!isYt(t);
+  $('disc').innerHTML=lp(t);$('sk').hidden=!isYt(t);
   $('fl').innerHTML=heart(t.like);$('fl').setAttribute('aria-pressed',!!t.like);
   $('shuf').classList.toggle('off',!set.shuffle);$('rep').classList.toggle('off',set.repeat==='off');$('rep').querySelector('em').textContent=set.repeat==='one'?'1':'';
   $('rep').setAttribute('aria-label',{off:'반복 끔',all:'전체 반복',one:'한 곡 반복'}[set.repeat]);$('shuf').setAttribute('aria-pressed',set.shuffle);
@@ -331,7 +330,10 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(d.menu)songMenu(byId(d.menu))};
 const like=t=>{t.like=!t.like;saveT(t);draw();if(cur===t)now()};
 const first=()=>{const a=shown().map(t=>t.id);if(a.length)start(a,a[0])};
-$('open').onclick=$('topen').onclick=()=>cur?full(true):first();$('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();$('mn').onclick=()=>cur?go(1):first();
+$('open').onclick=()=>cur?full(true):first();
+$('topen').onclick=()=>form('이름 바꾸기',[['name','이름',set.name||''],['desc','아래 작은 글씨 (비우면 곡 수)',set.desc||'']],v=>{set.name=v.name;set.desc=v.desc;saveK();top1()});
+$('pa').onclick=()=>{const a=shown().map(t=>t.id);if(a.length)start(a,a[0],false)};$('sa').onclick=()=>{const a=shown().map(t=>t.id);if(a.length)start(a,a[Math.floor(Math.random()*a.length)],true)};
+$('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();$('mn').onclick=()=>cur?go(1):first();
 $('close').onclick=()=>full(false);$('pp').onclick=toggle;$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 $('fl').onclick=()=>like(cur);$('plus').onclick=()=>{paste($('paste').hidden);if(!$('paste').hidden)$('url').focus()};$('fm').onclick=()=>songMenu(cur,true);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
 $('rep').onclick=()=>{set.repeat={all:'one',one:'off',off:'all'}[set.repeat];saveK();now()};
