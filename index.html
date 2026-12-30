@@ -226,7 +226,7 @@ const ytPlay=async(t,g)=>{
 const hide=()=>{document.body.classList.remove('pl');$('yt').classList.remove('show');$('sb').innerHTML='';try{yt?.stopVideo?.()}catch{}};
 const place=()=>{const b=$('yt').style;if(!cur)return;
   if($('full').classList.contains('open')){const r=$('stage');Object.assign(b,{position:'fixed',zIndex:30,left:r.offsetLeft+24+'px',top:r.offsetTop+'px',width:r.offsetWidth-48+'px',height:'200px'})}
-  else{const ph=isYt(cur)?'200px':'112px';document.body.style.setProperty('--ph',ph);const r=[...document.querySelectorAll('#list .row')].find(x=>x.querySelector('[data-play]')?.dataset.play===cur.id);
+  else{const ph=isYt(cur)?'200px':'176px';document.body.style.setProperty('--ph',ph);const r=[...document.querySelectorAll('#list .row')].find(x=>x.querySelector('[data-play]')?.dataset.play===cur.id);
     const L=$('list').getBoundingClientRect(),w=Math.min(L.width,480),y=r?r.getBoundingClientRect().bottom+8:L.top+8;
     Object.assign(b,{position:'absolute',zIndex:5,left:L.left+scrollX+'px',top:y+scrollY+'px',width:w+'px',height:ph})}};
 addEventListener('resize',place);const ro=new ResizeObserver(()=>place());ro.observe(document.querySelector('main'));
@@ -272,7 +272,7 @@ const resolve=async tell=>{if(busy)return;busy=true;let ok=0,why='';
       delete t.link;delete t.tries;t.su=k.su;t.got=true;if(t.auto&&r.j.data.title){t.title=r.j.data.title.replace(/ by .+ \| Suno$/,'');t.auto=false}
       if(!t.artist)t.artist=String(r.j.data.page||'').match(/ by ((?:(?! by ).)+) \| Suno$/)?.[1]||'';
       if(/^https:\/\//.test(r.j.data.image?.url||''))t.img=r.j.data.image.url;ok++}
-    catch{why='인터넷 연결을 확인해 주세요';break}
+    catch{why='곡 정보는 나중에 다시 불러올게요';break}
     finally{const c={...t};delete c.skip;if(tracks.includes(t))put('tracks',t.id,c).catch(()=>{});refresh()}}
   tracks.forEach(t=>delete t.skip);busy=false;if(tell||ok)toast([ok&&ok+'곡 추가',why].filter(Boolean).join(', ')||'바꿀 링크가 없어요')};
 $('cfg').onclick=()=>{form('Microlink 키',[['key','API 키',set.key||'']],v=>{set.key=v.key.replace(/\s/g,'');saveK();tracks.forEach(t=>delete t.tries);if(tracks.some(need))resolve(true);else toast(set.key?'키를 저장했어요':'키를 지웠어요')});const i=$('f_key');i.type='password';i.autocomplete='off'};
