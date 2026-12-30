@@ -39,7 +39,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .row .hit{flex:1;display:flex;align-items:center;gap:16px;text-align:left;padding:10px 0}
 .hand{width:32px;margin-left:-12px;color:#6f6f6b;touch-action:none;cursor:grab}.hand svg.i{width:20px;height:20px}
 .row.drag{background:var(--soft)}.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}.dragging #yt{pointer-events:none}
-body.pl .row.on{margin-bottom:216px}
+body.pl .row.on{margin-bottom:calc(var(--ph,200px) + 16px)}
 .lp{--d:58px;position:relative;width:var(--d);height:var(--d);border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(closest-side,#0000 98%,#3a3a3a 99%),conic-gradient(#fff0 28deg,#ffffff14 40deg,#fff0 56deg 208deg,#ffffff14 220deg,#fff0 236deg),repeating-radial-gradient(closest-side,#191919 0 7%,#2b2b2b 7.4% 7.8%)}
 .lp>*{width:50%;height:50%;border-radius:50%;object-fit:cover;display:block}
 .lp::after{content:"";position:absolute;width:max(4px,2.6%);height:max(4px,2.6%);border-radius:50%;background:var(--bg)}
@@ -181,7 +181,7 @@ const load=async id=>{const t=byId(id),g=++gen;if(!t)return;
   cur=t;t.plays=(t.plays||0)+1;saveT(t);$('mini').hidden=false;setP(false);$('yt').classList.add('show');document.body.classList.add('pl');mark();now();
   $('yb').hidden=!isYt(t);$('sb').hidden=isYt(t);$('sb').innerHTML='';
   if(isYt(t))ytPlay(t,g);else{try{yt?.stopVideo?.()}catch{}
-    if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen"></iframe>`;else ext('sb',t)}};
+    if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}?autoplay=1" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen"></iframe>`,setP(true);else ext('sb',t)}};
 // 앱 안 재생이 막힌 곳에서는 원래 앱으로 여는 링크를 보여준다
 const ext=(box,t)=>$(box).innerHTML=`<a target="_blank" rel="noopener" href="${esc(href(t))}">${src(t)}에서 열기</a>`;
 document.addEventListener('securitypolicyviolation',e=>{if(/frame/.test(e.effectiveDirective)&&cur&&!isYt(cur))ext('sb',cur)});
@@ -191,12 +191,13 @@ const go=(d,auto)=>{if(!queue.length)return;
   const i=seekIdx(d,!auto||set.repeat==='all');if(i<0){setP(false);return}pos=i;load(queue[i])};
 const time=()=>isYt(cur)&&yt?.getCurrentTime?.()||0,dur=()=>isYt(cur)&&yt?.getDuration?.()||0;
 const jump=s=>{yt?.seekTo?.(s,true);tick()};
-const toggle=()=>{if(isYt(cur))playing?yt?.pauseVideo?.():yt?.playVideo?.()};
+const toggle=()=>{if(isYt(cur))playing?yt?.pauseVideo?.():yt?.playVideo?.();else if(cur)stop()};
+const stop=()=>{gen++;hide();cur=null;setP(false);mark();$('mini').hidden=true;full(false)};
 const setP=v=>{playing=v;document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?PAUSE:PLAY;$(i).setAttribute('aria-label',v?'일시정지':'재생')}};
 let drag=false;
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;
   $('mb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
-  if(sleepAt&&Date.now()>=sleepAt){sleepAt=0;sleepMin=0;if(playing)toggle();if(cur&&!isYt(cur)){hide();cur=null;mark();$('mini').hidden=true;full(false)}sleepUi()}};
+  if(sleepAt&&Date.now()>=sleepAt){sleepAt=0;sleepMin=0;if(playing)toggle();sleepUi()}};
 setInterval(()=>{if(cur||sleepAt)tick()},500);
 $('seek').oninput=e=>{drag=true;const p=e.target.value/10;e.target.style.setProperty('--p',p+'%');$('t0').textContent=fmt(dur()*p/100)};
 $('seek').onchange=e=>{drag=false;jump(dur()*e.target.value/1000)};
@@ -225,9 +226,9 @@ const ytPlay=async(t,g)=>{
 const hide=()=>{document.body.classList.remove('pl');$('yt').classList.remove('show');$('sb').innerHTML='';try{yt?.stopVideo?.()}catch{}};
 const place=()=>{const b=$('yt').style;if(!cur)return;
   if($('full').classList.contains('open')){const r=$('stage');Object.assign(b,{position:'fixed',zIndex:30,left:r.offsetLeft+24+'px',top:r.offsetTop+'px',width:r.offsetWidth-48+'px',height:'200px'})}
-  else{const r=[...document.querySelectorAll('#list .row')].find(x=>x.querySelector('[data-play]')?.dataset.play===cur.id);document.body.classList.toggle('nr',!r);
+  else{const ph=isYt(cur)?'200px':'112px';document.body.style.setProperty('--ph',ph);const r=[...document.querySelectorAll('#list .row')].find(x=>x.querySelector('[data-play]')?.dataset.play===cur.id);
     const L=$('list').getBoundingClientRect(),w=Math.min(L.width,480),y=r?r.getBoundingClientRect().bottom+8:L.top+8;
-    Object.assign(b,{position:'absolute',zIndex:5,left:L.left+scrollX+'px',top:y+scrollY+'px',width:w+'px',height:'200px'})}};
+    Object.assign(b,{position:'absolute',zIndex:5,left:L.left+scrollX+'px',top:y+scrollY+'px',width:w+'px',height:ph})}};
 addEventListener('resize',place);const ro=new ResizeObserver(()=>place());ro.observe(document.querySelector('main'));
 
 /* ---------- 창 ---------- */
