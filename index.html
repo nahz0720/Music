@@ -236,7 +236,7 @@ const ytPlay=async(t,g)=>{
 const hide=()=>{sEnd=0;sLeft=null;document.body.classList.remove('pl');$('yt').classList.remove('show');$('sb').innerHTML='';try{yt?.stopVideo?.()}catch{}};
 const place=()=>{const b=$('yt').style;if(!cur)return;
   if($('full').classList.contains('open')){const r=$('stage');Object.assign(b,{position:'fixed',zIndex:30,left:r.offsetLeft+24+'px',top:r.offsetTop+'px',width:r.offsetWidth-48+'px',height:'200px'})}
-  else{const h=isYt(cur)?'200px':'150px';document.body.style.setProperty('--ph',h);const r=$('slot').getBoundingClientRect();Object.assign(b,{position:'fixed',zIndex:11,left:r.left+'px',top:r.top+'px',width:'200px',height:h})}};
+  else{const h='200px';document.body.style.setProperty('--ph',h);const r=$('slot').getBoundingClientRect();Object.assign(b,{position:'fixed',zIndex:11,left:r.left+'px',top:r.top+'px',width:'200px',height:h})}};
 addEventListener('resize',place);const ro=new ResizeObserver(()=>place());ro.observe(document.querySelector('main'));
 
 /* ---------- 창 ---------- */
