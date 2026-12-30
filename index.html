@@ -40,7 +40,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .paste input{flex:1;background:none;padding:12px 0;outline:0}.paste button{flex:none;padding:0 4px 0 16px}.paste .ic{padding:0;color:var(--sub)}
 #list{padding-top:14px}
 .row{display:flex;align-items:center}
-.row .hit{flex:1;text-align:left;padding:0 0 0 16px}.row .tx{display:flex;align-items:baseline;gap:10px}.row .tx b{flex:0 1 auto}.row .tx small{flex:1 1 60px}
+.row .hit{flex:1;display:flex;align-items:center;gap:14px;text-align:left;padding:4px 0 4px 12px}.th{width:38px;height:38px;flex:none;overflow:hidden;background:var(--soft)}.th>*{width:100%;height:100%;object-fit:cover;display:block}.row .tx{display:flex;align-items:baseline;gap:10px}.row .tx b{flex:0 1 auto}.row .tx small{flex:1 1 60px}
 .hand{width:32px;margin-left:-12px;color:#6f6f6b;touch-action:none;cursor:grab}.hand svg.i{width:20px;height:20px}
 .row.drag{background:var(--soft)}.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}.dragging #yt{pointer-events:none}
 .lp{--d:58px;position:relative;width:var(--d);height:var(--d);border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(closest-side,#0000 98%,#3a3a3a 99%),conic-gradient(#fff0 28deg,#ffffff14 40deg,#fff0 56deg 208deg,#ffffff14 220deg,#fff0 236deg),repeating-radial-gradient(closest-side,#191919 0 7%,#2b2b2b 7.4% 7.8%)}
@@ -94,6 +94,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:
 .off{color:#6f6f6b}.ic{position:relative}.ic em{position:absolute;font:500 11px/1 sans-serif;right:4px;top:8px}
 #yt{position:fixed;z-index:30;background:#000;display:none;overflow:hidden}
 #yt.show{display:block}#yt>div{height:100%}#yt iframe{width:100%;height:100%;border:0;display:block}
+#yt.sm #sb iframe{width:400px;height:400px;transform:scale(.5);transform-origin:0 0}
 #yt a{color:var(--ink);display:grid;place-items:center;height:100%;background:var(--soft)}
 </style>
 <div class="dock" id="mini" hidden><div class="bar"><i id="mb"></i></div><div class="mini"><div class="np"><button class="hit" id="open"><span id="mc"></span><span class="tx"><b id="mt"></b><small id="ms"></small></span></button><div><button class="ic" id="mv" aria-label="이전 곡"><svg class="i"><path d="M18 5L8 12l10 7zM5 5v14"/></svg></button><button class="ic" id="mp" aria-label="재생"></button><button class="ic" id="mn" aria-label="다음 곡"><svg class="i"><path d="M6 5l10 7-10 7zM19 5v14"/></svg></button></div></div></div></div>
@@ -174,7 +175,7 @@ const singer=n=>(n||'').replace(/ - (Topic|주제)$/,'').trim();
 const shown=()=>{const at=id=>{const i=(set.order||[]).indexOf(id);return i<0?-1:i};return [...tracks].sort((x,y)=>at(x.id)-at(y.id)||y.at-x.at)};
 const HAND='<button class="ic hand" aria-label="끌어서 순서 바꾸기"><svg class="i"><path d="M5 9h14M5 15h14"/></svg></button>';
 const lp=t=>`<span class="lp">${cover(t)}</span>`;
-const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}"><span class="tx"><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></span></button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 메뉴">${DOTS}</button></div>`;
+const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}"><span class="th">${cover(t)}</span><span class="tx"><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></span></button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 메뉴">${DOTS}</button></div>`;
 const draw=()=>{paint();top1();place()};
 const paint=()=>{const a=shown();$('list').innerHTML=a.length?a.map(rowH).join(''):`<div class="empty">${lp({id:'x',title:''})}</div>`;if(!a.length)paste(true)};
 const paste=v=>{$('paste').hidden=!v;$('plus').setAttribute('aria-expanded',v)};
@@ -241,7 +242,7 @@ const ytPlay=async(t,g)=>{
       else if(e.data===0){const l=cur.ytl&&yt.getPlaylist?.();if(!l||yt.getPlaylistIndex()>=l.length-1)go(1,true)}},
     onError:()=>{if(cur?.ytl)return;toast('이 영상은 앱 안 재생이 막혀 있어요');setP(false)}}})};
 const hide=()=>{sEnd=0;sLeft=null;document.body.classList.remove('pl');$('yt').classList.remove('show');$('sb').innerHTML='';try{yt?.stopVideo?.()}catch{}};
-const place=()=>{const b=$('yt').style;if(!cur)return;
+const place=()=>{const b=$('yt').style;if(!cur)return;$('yt').classList.toggle('sm',!$('full').classList.contains('open'));
   if($('full').classList.contains('open')){const r=$('stage');Object.assign(b,{position:'fixed',zIndex:30,left:r.offsetLeft+24+'px',top:r.offsetTop+'px',width:r.offsetWidth-48+'px',height:'200px'})}
   else{const r=$('slot').getBoundingClientRect();Object.assign(b,{position:'absolute',zIndex:5,left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:'200px'})}};
 addEventListener('resize',place);const ro=new ResizeObserver(()=>place());ro.observe(document.querySelector('main'));
