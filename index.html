@@ -36,16 +36,16 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .paste input{flex:1;background:none;padding:12px 0;outline:0}.paste button{flex:none;padding:0 4px 0 16px}
 #list{padding-top:14px}
 .row{display:flex;align-items:center}
-.row .hit{flex:1;display:flex;align-items:center;gap:16px;text-align:left;padding:10px 0}
+.row .hit{flex:1;text-align:left;padding:0}.row .tx{display:flex;align-items:baseline;gap:10px}.row .tx b{flex:0 1 auto}.row .tx small{flex:1 1 60px}
 .hand{width:32px;margin-left:-12px;color:#6f6f6b;touch-action:none;cursor:grab}.hand svg.i{width:20px;height:20px}
 .row.drag{background:var(--soft)}.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}.dragging #yt{pointer-events:none}
 .lp{--d:58px;position:relative;width:var(--d);height:var(--d);border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(closest-side,#0000 98%,#3a3a3a 99%),conic-gradient(#fff0 28deg,#ffffff14 40deg,#fff0 56deg 208deg,#ffffff14 220deg,#fff0 236deg),repeating-radial-gradient(closest-side,#191919 0 7%,#2b2b2b 7.4% 7.8%)}
 .lp>*{width:50%;height:50%;border-radius:50%;object-fit:cover;display:block}
 .lp::after{content:"";position:absolute;width:max(4px,2.6%);height:max(4px,2.6%);border-radius:50%;background:var(--bg)}
 @keyframes turn{to{transform:rotate(360deg)}}
-.row.on .lp,#disc .lp{animation:turn 9s linear infinite paused}body.play .row.on .lp,body.play #disc .lp{animation-play-state:running}
+#mc .lp,#disc .lp{animation:turn 9s linear infinite paused}body.play #mc .lp,body.play #disc .lp{animation-play-state:running}
 .tx{flex:1}.tx b,.tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx b{font-weight:400;font-size:17px;line-height:1.35}.tx small{color:var(--sub);font-size:13px}
+.tx b{font-weight:400;font-size:16px;line-height:1.35}.tx small{color:var(--sub);font-size:13px}
 .row.on b{font-weight:500}.row .ic{color:var(--sub);margin-right:-10px}.row .hand{margin-right:0;color:#6f6f6b}
 .empty{padding-top:40px}.empty .lp{--d:min(70vw,300px);margin:auto}
 #stage1{display:flex;gap:20px;align-items:center;height:200px;margin:12px 0 10px}
@@ -53,16 +53,14 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .now{flex:1}.now .hit{text-align:left;width:100%}
 .now b{font-size:20px;font-weight:300;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .now small{display:block;margin-top:4px;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.now .ln{height:1px;background:#3a3a3a;margin:14px 0 6px}.now .ln i{display:block;height:1px;width:0;background:var(--ink)}
-.now .bt{display:flex;margin-left:-11px}
-.dock{display:none}body.away .dock{display:block}
+.now .ln{height:1px;background:#3a3a3a;margin:16px 0 0}.now .ln i{display:block;height:1px;width:0;background:var(--ink)}
 </style>
 <main>
   <div class="top"><h1>MY MUSIC</h1>
   <button class="ic" id="cfg" aria-label="설정"><svg class="i"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
   <button class="ic" id="plus" aria-label="링크 추가" aria-expanded="false"><svg class="i"><path d="M12 4v16M4 12h16"/></svg></button></div>
   <form class="paste" id="paste" hidden><input id="url" placeholder="SUNO·유튜브 링크" aria-label="링크" autocomplete="off" inputmode="url"><button>추가</button></form>
-  <div id="stage1" hidden><div id="slot"></div><div class="now"><button class="hit" id="topen"><b id="tt"></b><small id="ts"></small></button><div class="ln"><i id="tb"></i></div><div class="bt"><button class="ic" id="tv" aria-label="이전 곡"><svg class="i"><path d="M18 5L8 12l10 7zM5 5v14"/></svg></button><button class="ic" id="tp" aria-label="재생"></button><button class="ic" id="tn" aria-label="다음 곡"><svg class="i"><path d="M6 5l10 7-10 7zM19 5v14"/></svg></button></div></div></div>
+  <div id="stage1" hidden><div id="slot"></div><div class="now"><button class="hit" id="topen"><b id="tt"></b><small id="ts"></small></button><div class="ln"><i id="tb"></i></div></div></div>
   <div id="list"></div>
 </main>
 
@@ -70,14 +68,13 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .dock{position:fixed;inset:auto 0 0;z-index:10;background:var(--bg);padding-bottom:var(--b);border-top:1px solid var(--line)}
 .bar{height:1px;margin-top:-1px}.bar i{display:block;height:1px;width:0;background:var(--ink)}
 .np{max-width:560px;margin:auto;display:flex;align-items:center;padding:7px 14px 7px 24px}
-.np .hit{flex:1;text-align:left}.np b,.np small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .hit{flex:1;text-align:left;display:flex;align-items:center;gap:14px}#mc .lp{--d:44px}.np b,.np small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np b{font-size:15px;font-weight:400;line-height:1.35}.np small{font-size:13px;color:var(--sub);line-height:1.35}
 .np>div{display:flex;flex:none}
 .full{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(12px + var(--t)) 0 calc(28px + var(--b));transform:translateY(102%);visibility:hidden;transition:transform .28s ease,visibility .28s;overflow:hidden}
 .full.open{transform:none;visibility:visible}
 .full>*{width:100%;max-width:480px;margin-inline:auto;padding-inline:24px;position:relative}
-#disc{position:absolute;padding:0;width:auto;left:calc(50% - 135px);top:calc(100% - 890px);margin:0;max-width:none}#disc .lp{--d:460px}
-@media(min-height:900px){#disc{top:10px}}
+#disc{flex:1;min-height:110px;margin-block:6px 18px;display:grid;place-items:center;container-type:size}#disc .lp{--d:min(100cqw,100cqh,460px)}
 .fh{display:flex;justify-content:space-between;padding-inline:12px!important}.fh .ic{background:var(--bg);border-radius:50%}
 .sp{flex:1}
 .nm{display:flex;align-items:flex-end;gap:12px}.nm div{flex:1}.nm .ic{margin-right:-10px}
@@ -96,11 +93,10 @@ input[type=range]::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:
 #yt.show{display:block}#yt>div{height:100%}#yt iframe{width:100%;height:100%;border:0;display:block}
 #yt a{color:var(--ink);display:grid;place-items:center;height:100%;background:var(--soft)}
 </style>
-<div class="dock" id="mini" hidden><div class="bar"><i id="mb"></i></div><div class="mini"><div class="np"><button class="hit" id="open"><b id="mt"></b><small id="ms"></small></button><div><button class="ic" id="mv" aria-label="이전 곡"><svg class="i"><path d="M18 5L8 12l10 7zM5 5v14"/></svg></button><button class="ic" id="mp" aria-label="재생"></button><button class="ic" id="mn" aria-label="다음 곡"><svg class="i"><path d="M6 5l10 7-10 7zM19 5v14"/></svg></button></div></div></div></div>
+<div class="dock" id="mini" hidden><div class="bar"><i id="mb"></i></div><div class="mini"><div class="np"><button class="hit" id="open"><span id="mc"></span><span class="tx"><b id="mt"></b><small id="ms"></small></span></button><div><button class="ic" id="mv" aria-label="이전 곡"><svg class="i"><path d="M18 5L8 12l10 7zM5 5v14"/></svg></button><button class="ic" id="mp" aria-label="재생"></button><button class="ic" id="mn" aria-label="다음 곡"><svg class="i"><path d="M6 5l10 7-10 7zM19 5v14"/></svg></button></div></div></div></div>
 <section class="full" id="full" aria-label="재생 화면">
-  <div id="disc" aria-hidden="true"></div>
   <div class="fh"><button class="ic" id="close" aria-label="접기"><svg class="i"><path d="M5 9l7 7 7-7"/></svg></button><button class="ic" id="fm" aria-label="곡 메뉴"><svg class="i f"><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="19" cy="12" r=".8"/></svg></button></div>
-  <div class="sp"></div>
+  <div id="disc" aria-hidden="true"></div>
   <div class="nm"><div><h2 id="ft"></h2><p id="fs"></p></div><button class="ic" id="fl" aria-label="즐겨찾기"></button></div>
   <div id="stage"></div>
   <div id="sk"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치"><div class="tm"><span id="t0">0:00</span><span id="t1">0:00</span></div></div>
@@ -175,7 +171,7 @@ const singer=n=>(n||'').replace(/ - (Topic|주제)$/,'').trim();
 const shown=()=>{const at=id=>{const i=(set.order||[]).indexOf(id);return i<0?-1:i};return [...tracks].sort((x,y)=>at(x.id)-at(y.id)||y.at-x.at)};
 const HAND='<button class="ic hand" aria-label="끌어서 순서 바꾸기"><svg class="i"><path d="M5 9h14M5 15h14"/></svg></button>';
 const lp=t=>`<span class="lp">${cover(t)}</span>`;
-const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}">${lp(t)}<span class="tx"><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></span></button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 메뉴">${DOTS}</button></div>`;
+const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}"><span class="tx"><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></span></button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 메뉴">${DOTS}</button></div>`;
 const draw=()=>{paint();top1();place()};
 const paint=()=>{const a=shown();$('list').innerHTML=a.length?a.map(rowH).join(''):`<div class="empty">${lp({id:'x',title:''})}</div>`;if(!a.length)paste(true)};
 const paste=v=>{$('paste').hidden=!v;$('plus').setAttribute('aria-expanded',v)};
@@ -209,7 +205,7 @@ const time=()=>isYt(cur)?yt?.getCurrentTime?.()||0:cur?.dur&&(sEnd||sLeft)?Math.
 const jump=s=>{yt?.seekTo?.(s,true);tick()};
 const toggle=()=>{if(isYt(cur))playing?yt?.pauseVideo?.():yt?.playVideo?.();else if(cur)stop()};
 const stop=()=>{gen++;hide();cur=null;setP(false);mark();$('mini').hidden=true;full(false);top1()};
-const setP=v=>{playing=v;document.body.classList.toggle('play',v);for(const i of['pp','mp','tp']){$(i).innerHTML=v?PAUSE:PLAY;$(i).setAttribute('aria-label',v?'일시정지':'재생')}};
+const setP=v=>{playing=v;document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?PAUSE:PLAY;$(i).setAttribute('aria-label',v?'일시정지':'재생')}};
 let drag=false;
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;
   $('mb').style.width=$('tb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
@@ -218,8 +214,8 @@ setInterval(()=>{if(cur||sleepAt)tick();if(sEnd&&Date.now()>=sEnd){sEnd=0;go(1,t
 $('seek').oninput=e=>{drag=true;const p=e.target.value/10;e.target.style.setProperty('--p',p+'%');$('t0').textContent=fmt(dur()*p/100)};
 $('seek').onchange=e=>{drag=false;jump(dur()*e.target.value/1000)};
 const mark=()=>document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('on',r.querySelector('[data-play]')?.dataset.play===cur?.id));
-const top1=()=>{const t=cur||shown()[0];$('stage1').hidden=!t;if(!t)return;
-  $('tt').textContent=t.title;$('ts').textContent=sub(t);$('slot').innerHTML=lp(t);$('tp').hidden=!!cur&&!isYt(cur);if(!cur)$('tb').style.width=0};
+const top1=()=>{const t=cur||shown()[0];$('stage1').hidden=$('mini').hidden=!t;if(!t)return;
+  $('tt').textContent=t.title;$('ts').textContent=sub(t);$('slot').innerHTML=lp(t);$('mt').textContent=t.title;$('ms').textContent=sub(t);$('mc').innerHTML=lp(t);$('mp').hidden=!!cur&&!isYt(cur);if(!cur)$('tb').style.width=$('mb').style.width=0};
 const now=()=>{top1();const t=cur;if(!t)return;
   $('mt').textContent=$('ft').textContent=t.title;$('ms').textContent=$('fs').textContent=sub(t);
   $('disc').innerHTML=lp(t);$('sk').hidden=$('pp').hidden=$('mp').hidden=!isYt(t);
@@ -327,10 +323,9 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   if(d.play){if(cur?.id===d.play)toggle();else start(shown().map(t=>t.id),d.play)}
   else if(d.menu)songMenu(byId(d.menu))};
 const like=t=>{t.like=!t.like;saveT(t);draw();if(cur===t)now()};
-$('open').onclick=()=>full(true);const first=()=>{const a=shown().map(t=>t.id);if(a.length)start(a,a[0])};
-$('topen').onclick=()=>cur?full(true):first();$('tp').onclick=()=>cur?toggle():first();$('tv').onclick=()=>cur?go(-1):first();$('tn').onclick=()=>cur?go(1):first();
-const io=new IntersectionObserver(e=>document.body.classList.toggle('away',!e.at(-1).isIntersecting&&!$('stage1').hidden));io.observe($('stage1'));
-$('close').onclick=()=>full(false);$('mp').onclick=$('pp').onclick=toggle;$('mn').onclick=$('next').onclick=()=>go(1);$('prev').onclick=$('mv').onclick=()=>go(-1);
+const first=()=>{const a=shown().map(t=>t.id);if(a.length)start(a,a[0])};
+$('open').onclick=$('topen').onclick=()=>cur?full(true):first();$('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();$('mn').onclick=()=>cur?go(1):first();
+$('close').onclick=()=>full(false);$('pp').onclick=toggle;$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 $('fl').onclick=()=>like(cur);$('plus').onclick=()=>{paste($('paste').hidden);if(!$('paste').hidden)$('url').focus()};$('fm').onclick=()=>songMenu(cur,true);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
 $('rep').onclick=()=>{set.repeat={all:'one',one:'off',off:'all'}[set.repeat];saveK();now()};
 const nextUp=()=>{const a=queue.map((id,i)=>[i,byId(id)]).slice(pos+1).filter(x=>x[1]);menu(a.length?'다음 곡':'마지막 곡이에요',a.slice(0,50).map(([i,t])=>[t.title,()=>{pos=i;load(t.id)}]))};
