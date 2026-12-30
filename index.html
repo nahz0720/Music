@@ -201,7 +201,7 @@ const APPLE=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.vendor.star
 let sEnd=0,sLeft=0;
 const clock=()=>{if(cur?.dur&&sLeft==null){sLeft=0;sEnd=Date.now()+(cur.dur+3)*1000}};
 // 아이폰은 저절로 재생됐는지 알 수 없다. 불러온 때부터 재고, 15초 안에 플레이어를 누르면 그때부터 다시 잰다
-let prov=0;const tapped=()=>{const f=$('sb').querySelector('iframe');if(!f||document.activeElement!==f)return;f.blur();window.focus();
+let prov=0,held=null;const tapped=()=>{const f=$('sb').querySelector('iframe');if(!f||document.activeElement!==f){held=null;return}if(held===f)return;held=f;f.blur();window.focus();if(document.activeElement!==f)held=null;
   if(prov&&Date.now()-prov<15000){prov=0;sEnd=0;sLeft=null;clock();setP(true);return}prov=0;
   if(sLeft==null){clock();setP(true)}else if(sEnd){sLeft=Math.max(1,sEnd-Date.now());sEnd=0;setP(false)}else if(sLeft){sEnd=Date.now()+sLeft;sLeft=0;setP(true)}else setP(!playing)};
 addEventListener('blur',()=>setTimeout(tapped,0));if(APPLE)setInterval(tapped,300);
@@ -209,7 +209,7 @@ const load=async id=>{prov=0;sEnd=0;sLeft=null;const t=byId(id),g=++gen;if(!t)re
   cur=t;t.plays=(t.plays||0)+1;saveT(t);$('mini').hidden=false;setP(false);$('yt').classList.add('show');document.body.classList.add('pl');mark();now();
   $('yb').hidden=!isYt(t);$('sb').hidden=isYt(t);$('sb').innerHTML='';
   if(isYt(t))ytPlay(t,g);else{try{yt?.stopVideo?.()}catch{}
-    if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}?autoplay=1&amp;theme=dark" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen; media-playback-while-not-visible 'none'"></iframe>`,$('sb').firstChild.onload=()=>{if(g===gen){clock();setP(true);if(APPLE)prov=Date.now()}};else ext('sb',t)}};
+    if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}?autoplay=1&amp;theme=dark" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen; media-playback-while-not-visible 'none'"></iframe>`,$('sb').firstChild.onload=()=>{if(g===gen){clock();setP(true);if(APPLE)prov=Date.now();if(!t.dur)toast('곡 길이를 몰라서 끝나도 자동으로 안 넘어가요')}};else ext('sb',t)}};
 // 앱 안 재생이 막힌 곳에서는 원래 앱으로 여는 링크를 보여준다
 const ext=(box,t)=>$(box).innerHTML=`<a target="_blank" rel="noopener" href="${esc(href(t))}">${src(t)}에서 열기</a>`;
 document.addEventListener('securitypolicyviolation',e=>{if(/frame/.test(e.effectiveDirective)&&cur&&!isYt(cur))ext('sb',cur)});
@@ -230,7 +230,7 @@ let drag=false;
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;
   $('mb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
   if(sleepAt&&Date.now()>=sleepAt){sleepAt=0;sleepMin=0;if(playing)toggle();sleepUi()}};
-setInterval(()=>{if(cur||sleepAt)tick();if(sEnd&&Date.now()>=sEnd){sEnd=0;go(1,true)}},500);
+setInterval(()=>{if(cur||sleepAt)tick();if(sEnd&&Date.now()>=sEnd-(DARK()?4000:0)){sEnd=0;go(1,true)}},500);
 $('seek').oninput=e=>{drag=true;const p=e.target.value/10;e.target.style.setProperty('--p',p+'%');$('t0').textContent=fmt(dur()*p/100)};
 $('seek').onchange=e=>{drag=false;jump(dur()*e.target.value/1000)};
 const mark=()=>document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('on',r.querySelector('[data-play]')?.dataset.play===cur?.id));
