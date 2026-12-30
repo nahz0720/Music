@@ -36,7 +36,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .paste input{flex:1;background:none;padding:12px 0;outline:0}.paste button{flex:none;padding:0 4px 0 16px}
 #list{padding-top:14px}
 .row{display:flex;align-items:center}
-.row .hit{flex:1;text-align:left;padding:0}.row .tx{display:flex;align-items:baseline;gap:10px}.row .tx b{flex:0 1 auto}.row .tx small{flex:1 1 60px}
+.row .hit{flex:1;text-align:left;padding:0 0 0 16px}.row .tx{display:flex;align-items:baseline;gap:10px}.row .tx b{flex:0 1 auto}.row .tx small{flex:1 1 60px}
 .hand{width:32px;margin-left:-12px;color:#6f6f6b;touch-action:none;cursor:grab}.hand svg.i{width:20px;height:20px}
 .row.drag{background:var(--soft)}.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}.dragging #yt{pointer-events:none}
 .lp{--d:58px;position:relative;width:var(--d);height:var(--d);border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(closest-side,#0000 98%,#3a3a3a 99%),conic-gradient(#fff0 28deg,#ffffff14 40deg,#fff0 56deg 208deg,#ffffff14 220deg,#fff0 236deg),repeating-radial-gradient(closest-side,#191919 0 7%,#2b2b2b 7.4% 7.8%)}
@@ -230,10 +230,10 @@ const ytPlay=async(t,g)=>{
   if(g!==gen)return;
   if(yt?.loadVideoById){t.ytl?yt.loadPlaylist({list:t.ytl,listType:'playlist'}):yt.loadVideoById(t.yt);return}
   if(yt)return;$('yb').innerHTML='<div id="ytp"></div>';
-  yt=new YT.Player('ytp',{...(t.yt?{videoId:t.yt}:{}),playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,playsinline:1,rel:0,...(t.ytl?{listType:'playlist',list:t.ytl}:{})},events:{
+  yt=new YT.Player('ytp',{...(t.yt?{videoId:t.yt}:{}),playerVars:{autoplay:1,controls:0,hl:'ko',disablekb:1,fs:0,iv_load_policy:3,playsinline:1,rel:0,...(t.ytl?{listType:'playlist',list:t.ytl}:{})},events:{
     onReady:e=>{if(!isYt(cur))e.target.stopVideo();else if(cur!==t)ytPlay(cur,gen);else e.target.playVideo()},
     onStateChange:e=>{if(!isYt(cur))return;
-      if(e.data===1){setP(true);const d=yt.getVideoData?.();if(d?.title&&cur.auto&&(cur.ytl||d.video_id===cur.yt)){cur.title=d.title+(cur.ytl?' 외':'');cur.auto=false;saveT(cur);now();draw()}}
+      if(e.data===1){setP(true);const d=yt.getVideoData?.();if(d?.title&&(cur.auto||(cur.yt&&!cur.ed&&/[가-힣]/.test(d.title)&&!/[가-힣]/.test(cur.title)))&&(cur.ytl||d.video_id===cur.yt)){cur.title=d.title+(cur.ytl?' 외':'');cur.auto=false;saveT(cur);now();draw()}}
       else if(e.data===2)setP(false);
       else if(e.data===0){const l=cur.ytl&&yt.getPlaylist?.();if(!l||yt.getPlaylistIndex()>=l.length-1)go(1,true)}},
     onError:()=>{if(cur?.ytl)return;toast('이 영상은 앱 안 재생이 막혀 있어요');setP(false)}}})};
@@ -256,7 +256,7 @@ const songMenu=(t,big)=>{
   menu(t.title,[[src(t)+' 앱에서 열기',()=>{const a=document.createElement('a');a.href=href(t);a.target='_blank';a.rel='noopener';a.click()}],['다음에 재생',()=>{if(!queue.length)return start([t.id],t.id);const at=queue.indexOf(t.id);if(at===pos)return;if(at>=0){queue.splice(at,1);if(at<pos)pos--}queue.splice(pos+1,0,t.id);toast('다음 곡으로 넣었어요')}],
   ['정보 수정',()=>edit(t)],['커버 바꾸기',()=>{$('cover').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;t.cover=f;const u=urls.get(t.id);if(u)URL.revokeObjectURL(u);urls.delete(t.id);await saveT(t);refresh()};$('cover').click()}],
   ...(big?[...(t.lyrics?[['가사',()=>sheet(`<h3>${esc(t.title)}</h3><p style="white-space:pre-wrap;font-size:18px;line-height:1.7;margin:0">${esc(t.lyrics)}</p>`)]]:[]),['다음 곡 보기',nextUp],[sleepMin?`취침 타이머 (${sleepMin}분)`:'취침 타이머',sleep]]:[]),['곡 삭제',()=>remove(t),'del']])};
-const edit=t=>form('정보 수정',[['title','제목',t.auto?'':t.title],['artist','가수',t.artist||''],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['url','링크',href(t)],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{const k=parse(v.url);if(!k){toast('링크를 확인해 주세요');return false}if(!v.title)v.title=t.title;t.auto=false;if(href(t)!==href(k))for(const x of['yt','ytl','su','link','img','tries','got','dur'])delete t[x];delete v.url;Object.assign(t,v,k,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
+const edit=t=>form('정보 수정',[['title','제목',t.auto?'':t.title],['artist','가수',t.artist||''],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['url','링크',href(t)],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{if(v.title&&v.title!==t.title)t.ed=true;const k=parse(v.url);if(!k){toast('링크를 확인해 주세요');return false}if(!v.title)v.title=t.title;t.auto=false;if(href(t)!==href(k))for(const x of['yt','ytl','su','link','img','tries','got','dur'])delete t[x];delete v.url;Object.assign(t,v,k,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
 const remove=async t=>{const w=lists.map(l=>l.ids.indexOf(t.id)),was=cur===t;
   if(was){gen++;hide();cur=null;setP(false);$('mini').hidden=true;full(false)}
   const qi=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(qi>=0&&qi<=pos)pos--;
@@ -289,7 +289,10 @@ const resolve=async tell=>{if(busy)return;busy=true;let ok=0,why='';
   tracks.forEach(t=>delete t.skip);busy=false;if(tell||ok)toast([ok&&ok+'곡 추가',why].filter(Boolean).join(', ')||'바꿀 링크가 없어요')};
 $('cfg').onclick=()=>{form('Microlink 키',[['key','API 키',set.key||'']],v=>{set.key=v.key.replace(/\s/g,'');saveK();tracks.forEach(t=>delete t.tries);if(tracks.some(need))resolve(true);else toast(set.key?'키를 저장했어요':'키를 지웠어요')});const i=$('f_key');i.type='password';i.autocomplete='off'};
 const info=t=>fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(href(t))).then(r=>r.json()).then(d=>{if(!d.title)return;if(t.auto){t.title=d.title;t.auto=false}if(t.artist==null)t.artist=singer(d.author_name);saveT(t);refresh()}).catch(()=>{});
-const addLinks=s=>{const L=s.match(/(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube\.com|youtu\.be|suno\.com|suno\.ai)\/\S+/gi)||[];let nw=[],dup=0;
+// "지금 제목 => 새 제목"을 여러 줄 붙여넣으면 한 번에 바꾼다
+const rename=s=>{let n=0;const norm=x=>x.trim().toLowerCase().replace(/\s+/g,' ');for(const l of s.split(/[\r\n]+/)){const [a,b]=l.split('=>');if(!b?.trim())continue;for(const t of tracks)if(norm(t.title)===norm(a)){t.title=b.trim();t.auto=false;t.ed=true;saveT(t);n++}}
+  refresh();toast(n?n+'곡 제목을 바꿨어요':'맞는 제목이 없어요');return n>0};
+const addLinks=s=>{if(s.includes('=>'))return rename(s);const L=s.match(/(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube\.com|youtu\.be|suno\.com|suno\.ai)\/\S+/gi)||[];let nw=[],dup=0;
   L.forEach((u,i)=>{const k=parse(u);if(!k)return;
     // 정보가 붙은 링크(#n=제목&a=가수&t=초&i=커버&s=짧은코드)는 불러오기 없이 바로 채운다
     if(k.su&&/#.*\bn=/.test(u)){const h=new URLSearchParams(u.split('#')[1]),c=h.get('s'),o=tracks.find(t=>t.su===k.su||(c&&t.link==='https://suno.com/s/'+c)),t=o||{id:uid(),tags:[],at:Date.now()+i};
@@ -302,7 +305,7 @@ const addLinks=s=>{const L=s.match(/(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube\.com
   nw.filter(isYt).forEach(info);
   if(nw.some(need)){toast('SUNO에서 불러오는 중');resolve(true)}else toast(nw.length+'곡 추가');return true};
 $('paste').onsubmit=e=>{e.preventDefault();if(addLinks($('url').value))$('url').value=''};
-$('url').onpaste=e=>{const s=e.clipboardData?.getData('text')||'';if(parse(s)&&addLinks(s)){e.preventDefault();$('url').value='';$('url').blur()}};
+$('url').onpaste=e=>{const s=e.clipboardData?.getData('text')||'';if((parse(s)||s.includes('=>'))&&addLinks(s)){e.preventDefault();$('url').value='';$('url').blur()}};
 
 /* ---------- 끌어서 순서 바꾸기 ---------- */
 $('list').addEventListener('pointerdown',e=>{const h=e.target.closest('.hand');if(!h||e.button)return;e.preventDefault();
