@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MY MUSIC">
-<meta name="theme-color" content="#0c0c0c">
+<meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0c0c0c;--ink:#f4f4f2;--sub:#9a9a96;--line:#2a2a2a;--soft:#1c1c1c;--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px)}
+:root{color-scheme:dark;--bg:#000;--ink:#f4f4f2;--sub:#9a9a96;--line:#2a2a2a;--soft:#1c1c1c;--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -216,7 +216,7 @@ const ytPlay=async(t,g)=>{
   if(g!==gen)return;
   if(yt?.loadVideoById){t.ytl?yt.loadPlaylist({list:t.ytl,listType:'playlist'}):yt.loadVideoById(t.yt);return}
   if(yt)return;$('yb').innerHTML='<div id="ytp"></div>';
-  yt=new YT.Player('ytp',{...(t.yt?{videoId:t.yt}:{}),playerVars:{autoplay:1,playsinline:1,rel:0,...(t.ytl?{listType:'playlist',list:t.ytl}:{})},events:{
+  yt=new YT.Player('ytp',{...(t.yt?{videoId:t.yt}:{}),playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,playsinline:1,rel:0,...(t.ytl?{listType:'playlist',list:t.ytl}:{})},events:{
     onReady:e=>{if(!isYt(cur))e.target.stopVideo();else if(cur!==t)ytPlay(cur,gen);else e.target.playVideo()},
     onStateChange:e=>{if(!isYt(cur))return;
       if(e.data===1){setP(true);const d=yt.getVideoData?.();if(d?.title&&cur.auto&&(cur.ytl||d.video_id===cur.yt)){cur.title=d.title+(cur.ytl?' 외':'');cur.auto=false;saveT(cur);now();draw()}}
