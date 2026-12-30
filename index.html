@@ -63,7 +63,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
   <div class="top"><h1>MY MUSIC</h1>
   <button class="ic" id="plus" aria-label="링크 추가" aria-expanded="false"><svg class="i"><path d="M12 4v16M4 12h16"/></svg></button></div>
   <form class="paste" id="paste" hidden><input id="url" placeholder="SUNO·유튜브 링크" aria-label="링크" autocomplete="off" inputmode="url"><button>추가</button><button class="ic" id="cfg" type="button" title="Microlink 키" aria-label="Microlink 키 설정"><svg class="i"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></form>
-  <div id="stage1" hidden><div id="slot"></div><div class="now"><button class="hit" id="topen" title="이름 바꾸기"><b id="tt"></b><small id="ts"></small></button><div class="bt"><button id="pa"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>재생</button><button id="sa"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>셔플</button></div></div></div>
+  <div id="stage1" hidden><div id="slot"></div><div class="now"><button class="hit" id="topen" title="이름 바꾸기"><b id="tt"></b><small id="ts"></small></button><div class="bt"><button id="pa"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Play</button><button id="sa"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>Shuffle</button></div></div></div>
   <div id="list"></div>
 </main>
 
@@ -219,7 +219,7 @@ $('seek').oninput=e=>{drag=true;const p=e.target.value/10;e.target.style.setProp
 $('seek').onchange=e=>{drag=false;jump(dur()*e.target.value/1000)};
 const mark=()=>document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('on',r.querySelector('[data-play]')?.dataset.play===cur?.id));
 const top1=()=>{const t=cur||shown()[0];$('stage1').hidden=$('mini').hidden=!t;if(!t)return;
-  $('tt').textContent=set.name||'나의 플레이리스트';$('ts').textContent=set.desc||tracks.length+'곡';$('slot').innerHTML=lp(t);$('mt').textContent=t.title;$('ms').textContent=sub(t);$('mc').innerHTML=lp(t);if(!cur)$('mb').style.width=0};
+  $('tt').textContent=set.name||'My Playlist';$('ts').textContent=set.desc||tracks.length+(tracks.length===1?' Song':' Songs');$('slot').innerHTML=lp(t);$('mt').textContent=t.title;$('ms').textContent=sub(t);$('mc').innerHTML=lp(t);if(!cur)$('mb').style.width=0};
 const now=()=>{top1();const t=cur;if(!t)return;
   $('mt').textContent=$('ft').textContent=t.title;$('ms').textContent=$('fs').textContent=sub(t);
   $('disc').innerHTML=lp(t);$('sk').hidden=!isYt(t);
