@@ -286,13 +286,17 @@ const resolve=async tell=>{if(busy)return;busy=true;let ok=0,why='';
 $('cfg').onclick=()=>{form('Microlink 키',[['key','API 키',set.key||'']],v=>{set.key=v.key.replace(/\s/g,'');saveK();tracks.forEach(t=>delete t.tries);if(tracks.some(need))resolve(true);else toast(set.key?'키를 저장했어요':'키를 지웠어요')});const i=$('f_key');i.type='password';i.autocomplete='off'};
 const info=t=>fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(href(t))).then(r=>r.json()).then(d=>{if(!d.title)return;if(t.auto){t.title=d.title;t.auto=false}if(t.artist==null)t.artist=singer(d.author_name);saveT(t);refresh()}).catch(()=>{});
 const addLinks=s=>{const L=s.match(/(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube\.com|youtu\.be|suno\.com|suno\.ai)\/\S+/gi)||[];let nw=[],dup=0;
-  L.forEach((u,i)=>{const k=parse(u);if(!k)return;if(tracks.some(t=>href(t)===href(k))){dup++;return}
+  L.forEach((u,i)=>{const k=parse(u);if(!k)return;
+    // 정보가 붙은 링크(#n=제목&a=가수&t=초&i=커버&s=짧은코드)는 불러오기 없이 바로 채운다
+    if(k.su&&/#.*\bn=/.test(u)){const h=new URLSearchParams(u.split('#')[1]),c=h.get('s'),o=tracks.find(t=>t.su===k.su||(c&&t.link==='https://suno.com/s/'+c)),t=o||{id:uid(),tags:[],at:Date.now()+i};
+      delete t.link;delete t.tries;Object.assign(t,{su:k.su,title:h.get('n'),artist:h.get('a')||'',dur:+h.get('t')||0,got:true,auto:false});if(/^[\w-]+\.jpeg$/.test(h.get('i')||''))t.img='https://cdn2.suno.ai/'+h.get('i')+'?width=720';
+      if(!o)tracks.push(t);nw.push(t);saveT(t);return}if(tracks.some(t=>href(t)===href(k))){dup++;return}
     const name=L.length===1?s.replace(u,'').trim():'',t={id:uid(),...k,title:name||src(k)+' 곡',auto:!name,tags:[],at:Date.now()+i};tracks.push(t);nw.push(t);saveT(t)});
   if(nw.length&&tracks.length>nw.length)paste(false);
   if(!nw.length){toast(dup?'이미 있는 곡이에요':'SUNO나 유튜브 링크를 넣어 주세요');return false}
   draw();navigator.storage?.persist?.().catch?.(()=>{});
   nw.filter(isYt).forEach(info);
-  if(nw.some(t=>!isYt(t))){toast('SUNO에서 불러오는 중');resolve(true)}else toast(nw.length+'곡 추가');return true};
+  if(nw.some(need)){toast('SUNO에서 불러오는 중');resolve(true)}else toast(nw.length+'곡 추가');return true};
 $('paste').onsubmit=e=>{e.preventDefault();if(addLinks($('url').value))$('url').value=''};
 $('url').onpaste=e=>{const s=e.clipboardData?.getData('text')||'';if(parse(s)&&addLinks(s)){e.preventDefault();$('url').value='';$('url').blur()}};
 
