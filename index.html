@@ -280,7 +280,7 @@ const songMenu=t=>{const p=plId&&lists.find(l=>l.id===plId),i=p?p.ids.indexOf(t.
   ['곡 삭제',()=>remove(t),'del']])};
 const pick=t=>menu('재생목록에 추가',[...lists.map(l=>[l.name,()=>{if(l.ids.includes(t.id))return toast('이미 들어 있어요');l.ids.push(t.id);saveK();draw();toast(l.name+'에 넣었어요')}]),['+ 새 재생목록',()=>newPl(t)]]);
 const newPl=t=>form('새 재생목록',[['name','이름','']],v=>{if(!v.name)return false;lists.push({id:uid(),name:v.name,ids:t?[t.id]:[]});saveK();draw()});
-const edit=t=>form('정보 수정',[['title','제목',t.auto?'':t.title],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{if(!v.title)return false;t.auto=false;Object.assign(t,v,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
+const edit=t=>form('정보 수정',[['title','제목',t.auto?'':t.title],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['url','링크',href(t)],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{const k=parse(v.url);if(!k){toast('링크를 확인해 주세요');return false}if(!v.title)v.title=t.title;t.auto=false;for(const x of['yt','ytl','su','link'])delete t[x];delete v.url;Object.assign(t,v,k,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
 const remove=async t=>{const w=lists.map(l=>l.ids.indexOf(t.id)),was=cur===t;
   if(was){gen++;hide();cur=null;setP(false);$('mini').hidden=true;full(false)}
   const qi=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(qi>=0&&qi<=pos)pos--;
