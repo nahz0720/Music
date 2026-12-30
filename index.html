@@ -197,7 +197,7 @@ const load=async id=>{sEnd=0;sLeft=null;const t=byId(id),g=++gen;if(!t)return;
   cur=t;t.plays=(t.plays||0)+1;saveT(t);$('mini').hidden=false;setP(false);$('yt').classList.add('show');document.body.classList.add('pl');mark();now();
   $('yb').hidden=!isYt(t);$('sb').hidden=isYt(t);$('sb').innerHTML='';
   if(isYt(t))ytPlay(t,g);else{try{yt?.stopVideo?.()}catch{}
-    if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}?autoplay=1" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen"></iframe>`,$('sb').firstChild.onload=()=>{if(g===gen&&!APPLE){clock();setP(true)}};else ext('sb',t)}};
+    if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}?autoplay=1&amp;theme=dark" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen"></iframe>`,$('sb').firstChild.onload=()=>{if(g===gen&&!APPLE){clock();setP(true)}};else ext('sb',t)}};
 // 앱 안 재생이 막힌 곳에서는 원래 앱으로 여는 링크를 보여준다
 const ext=(box,t)=>$(box).innerHTML=`<a target="_blank" rel="noopener" href="${esc(href(t))}">${src(t)}에서 열기</a>`;
 document.addEventListener('securitypolicyviolation',e=>{if(/frame/.test(e.effectiveDirective)&&cur&&!isYt(cur))ext('sb',cur)});
