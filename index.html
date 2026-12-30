@@ -50,7 +50,8 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .tx b{font-weight:400;font-size:16px;line-height:1.35}.tx small{color:var(--sub);font-size:13px}
 .row.on b{font-weight:500}.row .ic{color:var(--sub);margin-right:-10px}.row .hand{margin-right:0;color:#6f6f6b}
 .cp{display:block;width:100%;margin-top:10px;color:var(--sub);font-size:15px}
-.empty{padding-top:40px}.empty .lp{--d:min(70vw,300px);margin:auto}.ad{display:block;margin:34px auto 0;padding:0 26px;border:1px solid #3a3a3a}
+.empty{padding-top:40px}.empty .lp{--d:min(70vw,300px);margin:auto}#sync{color:#6f6f6b}#sync.on{color:var(--ink)}#sync.err{color:#ff8a75}
+.ad{display:block;margin:34px auto 0;padding:0 26px;border:1px solid #3a3a3a}
 #stage1{display:flex;gap:20px;align-items:center;height:200px;margin:12px 0 10px}
 #slot{width:200px;height:200px;flex:none}#slot .lp{--d:200px}
 .now{flex:1}.now .hit{text-align:left;width:100%}
@@ -60,7 +61,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 </style>
 <main>
   <div class="top"><h1>MY MUSIC</h1>
-  <button class="ic" id="plus" aria-label="링크 추가"><svg class="i"><path d="M12 4v16M4 12h16"/></svg></button></div>
+  <button class="ic" id="sync" aria-label="Sync"><svg class="i"><path d="M7 18h10a4 4 0 00.6-7.95A6 6 0 006 9.500 4.300 4.300 0 007 18z"/></svg></button><button class="ic" id="plus" aria-label="링크 추가"><svg class="i"><path d="M12 4v16M4 12h16"/></svg></button></div>
   <div id="stage1" hidden><div id="slot"></div><div class="now"><button class="hit" id="topen" title="이름 바꾸기"><b id="tt"></b><small id="ts"></small></button><div class="bt"><button id="pa"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Play</button><button id="sa"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>Shuffle</button></div></div></div>
   <div id="list"></div>
 </main>
@@ -143,8 +144,8 @@ const put=(s,k,v)=>db?tx(s,'readwrite',o=>o.put(v,k)):Promise.resolve(mem[s].set
 const get=(s,k)=>db?tx(s,'readonly',o=>o.get(k)):Promise.resolve(mem[s].get(k));
 const del=(s,k)=>db?tx(s,'readwrite',o=>o.delete(k)):Promise.resolve(mem[s].delete(k));
 const all=s=>db?tx(s,'readonly',o=>o.getAll()):Promise.resolve([...mem[s].values()]);
-const saveT=t=>put('tracks',t.id,t).catch(()=>toast('저장하지 못했어요'));
-const saveK=()=>put('kv','state',{lists,set}).catch(()=>{});
+const saveT=t=>put('tracks',t.id,t).then(()=>sync.later(),()=>toast('저장하지 못했어요'));
+const saveK=()=>put('kv','state',{lists,set}).then(()=>sync.later(),()=>{});
 
 let tracks=[],lists=[],set={sort:'new',shuffle:false,repeat:'all'};
 let queue=[],base=[],pos=-1,cur=null;
@@ -351,8 +352,50 @@ const sleepUi=()=>{};
 const sleep=()=>menu('취침 타이머',[15,30,60,90].map(m=>[m+'분 뒤 끄기',()=>{sleepMin=m;sleepAt=Date.now()+m*6e4;sleepUi()}]).concat(sleepMin?[['타이머 끄기',()=>{sleepMin=sleepAt=0;sleepUi()},'del']]:[]));
 document.onkeydown=e=>{if(D.open||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='Escape')full(false)};
 
+/* ---------- PC·폰 연동 (MY PLAN과 같은 Firebase, users/{uid}/body/my-music 문서 하나) ----------
+   마지막으로 맞춘 상태(base)와 이 기기·서버를 견줘 바뀐 쪽을 따른다 */
+const FBC={apiKey:'AIzaSyAbXlbmDq4yzqZwwpNrSCLBgC4Ch3NwBlM',authDomain:'nahz0720-plan.firebaseapp.com',projectId:'nahz0720-plan',storageBucket:'nahz0720-plan.firebasestorage.app',messagingSenderId:'604568636756',appId:'1:604568636756:web:3693961d119758daf04cc1'},FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const F=['yt','ytl','su','link','title','artist','tags','lyrics','prompt','memo','like','img','dur','got','auto','ed','at'];
+const keyOf=t=>href(t),pack=t=>{const o={};for(const f of F)if(t[f]!=null&&t[f]!==''&&t[f]!==false&&!(Array.isArray(t[f])&&!t[f].length))o[f]=t[f];return o};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),norm=o=>o&&Object.fromEntries(F.filter(f=>f in o).map(f=>[f,o[f]]));
+const byKey=t=>Object.fromEntries(Object.entries(t).sort((a,b)=>a[0]<b[0]?-1:1));
+const state=()=>({t:byKey(Object.fromEntries(shown().map(t=>[keyOf(t),pack(t)]))),o:shown().map(keyOf),n:set.name||'',d:set.desc||''});
+const merge=(b,l,r)=>{const t={},pick=(B,L,R)=>same(L,R)?L:same(L,B)?R:L;
+  for(const k of new Set([...Object.keys(l.t),...Object.keys(r.t)])){const B=norm(b.t[k]),L=norm(l.t[k]),R=norm(r.t[k]);let v=pick(B,L,R);if(!v&&L&&R)v=L;if(!v&&((R&&!same(R,B))||(L&&!same(L,B))))v=R||L;if(v)t[k]=v}
+  const first=!b.o.length,o=[...(first?(r.o.length?r.o:l.o):pick(b.o,l.o,r.o))];
+  const add=[...l.o,...r.o].filter((k,i,a)=>t[k]&&!o.includes(k)&&a.indexOf(k)===i);
+  return{t:byKey(t),o:[...add,...o].filter(k=>t[k]),n:first?r.n||l.n:pick(b.n,l.n,r.n),d:first?r.d||l.d:pick(b.d,l.d,r.d)}};
+const EMPTY={t:{},o:[],n:'',d:''};
+const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,
+  later(){if(!sync.ref||sync.muted)return;clearTimeout(sync.tm);sync.tm=setTimeout(()=>{if(!same(state(),sync.base))sync.now()},700)},
+  ui(c){$('sync').className='ic '+c},
+  async lib(){if(sync.M)return sync.M;const[A,U,S]=await Promise.all(['app','auth','firestore'].map(n=>import(FBV+'firebase-'+n+'.js')));const app=A.initializeApp(FBC);return sync.M={U,S,au:U.getAuth(app),fs:S.getFirestore(app)}},
+  async start(){const{U,S,au,fs}=await sync.lib();if(sync.watch)return;sync.watch=U.onAuthStateChanged(au,async u=>{sync.off?.();sync.off=null;sync.ref=null;sync.ui('');if(!u||!sync.want())return;
+      sync.ref=S.doc(fs,'users',u.uid,'body','my-music');const b=await get('kv','base').catch(()=>null);sync.base=b?.u===u.uid?b.s:EMPTY;sync.uid=u.uid;
+      sync.off=S.onSnapshot(sync.ref,()=>sync.now(),()=>sync.ui('err'))})},
+  want(){try{return localStorage.getItem('mm-sync')==='1'}catch{return false}},
+  set(v){try{localStorage.setItem('mm-sync',v?'1':'0')}catch{}},
+  async now(){if(!sync.ref)return;if(sync.run){sync.again=true;return}sync.run=true;const{S,fs}=sync.M,ref=sync.ref;
+    try{const l=state();const m=await S.runTransaction(fs,async x=>{const d=await x.get(ref);let r=EMPTY;if(d.exists())r=JSON.parse(d.data().b);const m=merge(sync.base,l,r);if(!same(m,r))x.set(ref,{b:JSON.stringify(m),at:Date.now()});return m});
+      if(ref===sync.ref){if(same(state(),l)){await sync.apply(m);sync.base=m;await put('kv','base',{u:sync.uid,s:m}).catch(()=>{})}else sync.again=true;sync.ui('on')}}
+    catch(e){sync.ui('err');clearTimeout(sync.tm);sync.tm=setTimeout(()=>sync.now(),30000)}
+    sync.run=false;if(sync.again){sync.again=false;sync.later()}},
+  async apply(m){if(same(state(),m))return;sync.muted=true;try{const by=new Map(tracks.map(t=>[keyOf(t),t]));
+      for(const[k,v]of Object.entries(m.t)){let t=by.get(k);if(t&&same(pack(t),v))continue;if(t)for(const f of F)delete t[f];else{t={id:uid(),tags:[]};tracks.push(t)}Object.assign(t,{tags:[],artist:''},v);await put('tracks',t.id,t)}
+      for(const[k,t]of by)if(!m.t[k]){if(cur===t){gen++;hide();cur=null;setP(false);full(false)}const q=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(q>=0&&q<=pos)pos--;tracks=tracks.filter(x=>x!==t);await del('tracks',t.id)}
+      const id=new Map(tracks.map(t=>[keyOf(t),t.id]));set.order=m.o.map(k=>id.get(k)).filter(Boolean);set.name=m.n;set.desc=m.d;await saveK();refresh()}finally{sync.muted=false}}};
+addEventListener('online',()=>sync.later());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync.later()});
+$('sync').onclick=async()=>{
+  if(sync.ref){menu('Sync',[['Sync now',()=>sync.now().then(()=>toast('Synced'))],['Turn off on this device',()=>{sync.set(false);sync.off?.();sync.off=null;sync.ref=null;sync.ui('')},'del']]);return}
+  sync.set(true);let L;try{L=await sync.lib()}catch{toast('인터넷 연결을 확인해 주세요');return}
+  await L.au.authStateReady();const go=()=>{sync.watch?.();sync.watch=null;sync.start();toast('Sync on')};if(L.au.currentUser)return go();
+  let em='';try{em=localStorage.getItem('plan-email')||''}catch{}
+  sheet(`<form id="lg"><h3>Sync</h3><label>MY PLAN email<input id="lg_em" type="email" autocomplete="username" value="${esc(em)}"></label><label>Password<input id="lg_pw" type="password" autocomplete="current-password"></label><div class="ok"><button type="button">Cancel</button><button class="p">Log in</button></div></form>`);
+  D.querySelector('[type=button]').onclick=()=>D.close();
+  $('lg').onsubmit=async e=>{e.preventDefault();const b=D.querySelector('.p');b.disabled=true;try{await L.U.setPersistence(L.au,L.U.browserLocalPersistence);await L.U.signInWithEmailAndPassword(L.au,$('lg_em').value.trim(),$('lg_pw').value);D.close();go()}catch(x){toast(/too-many/.test(x.code||'')?'여러 번 틀려서 잠시 막혔어요':/network/.test(x.code||'')?'인터넷 연결을 확인해 주세요':'이메일이나 비밀번호가 맞지 않아요')}b.disabled=false}};
+
 setP(false);
-(async()=>{db=await openDb();try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}}catch{}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('이 브라우저에는 저장되지 않아요')})();
+(async()=>{db=await openDb();try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}}catch{}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('이 브라우저에는 저장되지 않아요');if(sync.want())sync.start().catch(()=>sync.ui('err'))})();
 }
 </script>
 </body>
