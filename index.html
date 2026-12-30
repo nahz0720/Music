@@ -62,7 +62,7 @@ body.pl main{padding-bottom:calc(250px + var(--b))}body.pl #toast{bottom:calc(22
 .dock{position:fixed;inset:auto 0 0;z-index:10;background:var(--bg);padding-bottom:var(--b);border-top:1px solid var(--line)}
 .bar{height:1px;margin-top:-1px}.bar i{display:block;height:1px;width:0;background:var(--ink)}
 .mini{max-width:560px;margin:auto;display:flex;gap:18px;padding:0 14px 0 0}
-#slot{width:200px;height:200px;flex:none}
+#slot{width:200px;height:var(--ph,200px);flex:none}
 .np{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
 .np .hit{text-align:left;width:100%}.np b{font-size:18px;font-weight:400;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .np small{display:block;margin-top:4px;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -181,19 +181,25 @@ const start=(ids,id,shuffle=set.shuffle)=>{base=[...ids];
   set.shuffle=shuffle;saveK();load(queue[pos])};
 const seekIdx=(d,wrap)=>{for(let n=1;n<=queue.length;n++){let i=pos+d*n;if(i<0||i>=queue.length){if(!wrap)return -1;i=(i%queue.length+queue.length)%queue.length}
   if(byId(queue[i]))return i}return -1};
-const load=async id=>{const t=byId(id),g=++gen;if(!t)return;
+// SUNO 플레이어는 끝났다고 알려주지 않아서 곡 길이로 끝나는 때를 잰다
+const APPLE=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.vendor.startsWith('Apple')&&navigator.maxTouchPoints>1);
+let sEnd=0,sLeft=0;
+const clock=()=>{if(cur?.dur&&sLeft==null){sLeft=0;sEnd=Date.now()+(cur.dur+3)*1000}};
+addEventListener('blur',()=>setTimeout(()=>{const f=$('sb').querySelector('iframe');if(!f||document.activeElement!==f)return;f.blur();window.focus();
+  if(sLeft==null){clock();setP(true)}else if(sEnd){sLeft=Math.max(1,sEnd-Date.now());sEnd=0;setP(false)}else if(sLeft){sEnd=Date.now()+sLeft;sLeft=0;setP(true)}else setP(!playing)},0));
+const load=async id=>{sEnd=0;sLeft=null;const t=byId(id),g=++gen;if(!t)return;
   cur=t;t.plays=(t.plays||0)+1;saveT(t);$('mini').hidden=false;setP(false);$('yt').classList.add('show');document.body.classList.add('pl');mark();now();
   $('yb').hidden=!isYt(t);$('sb').hidden=isYt(t);$('sb').innerHTML='';
   if(isYt(t))ytPlay(t,g);else{try{yt?.stopVideo?.()}catch{}
-    if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}?autoplay=1" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen"></iframe>`,setP(true);else ext('sb',t)}};
+    if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}?autoplay=1" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen"></iframe>`,$('sb').firstChild.onload=()=>{if(g===gen&&!APPLE){clock();setP(true)}};else ext('sb',t)}};
 // 앱 안 재생이 막힌 곳에서는 원래 앱으로 여는 링크를 보여준다
 const ext=(box,t)=>$(box).innerHTML=`<a target="_blank" rel="noopener" href="${esc(href(t))}">${src(t)}에서 열기</a>`;
 document.addEventListener('securitypolicyviolation',e=>{if(/frame/.test(e.effectiveDirective)&&cur&&!isYt(cur))ext('sb',cur)});
 const go=(d,auto)=>{if(!queue.length)return;
-  if(auto&&set.repeat==='one'){yt?.seekTo?.(0);yt?.playVideo?.();return}
+  if(auto&&set.repeat==='one'){if(!isYt(cur))return load(cur.id);yt?.seekTo?.(0);yt?.playVideo?.();return}
   if(d<0&&isYt(cur)&&time()>3){jump(0);return}
   const i=seekIdx(d,!auto||set.repeat==='all');if(i<0){setP(false);return}pos=i;load(queue[i])};
-const time=()=>isYt(cur)&&yt?.getCurrentTime?.()||0,dur=()=>isYt(cur)&&yt?.getDuration?.()||0;
+const time=()=>isYt(cur)?yt?.getCurrentTime?.()||0:cur?.dur&&(sEnd||sLeft)?Math.max(0,cur.dur+3-(sEnd?sEnd-Date.now():sLeft)/1000):0,dur=()=>isYt(cur)?yt?.getDuration?.()||0:cur?.dur||0;
 const jump=s=>{yt?.seekTo?.(s,true);tick()};
 const toggle=()=>{if(isYt(cur))playing?yt?.pauseVideo?.():yt?.playVideo?.();else if(cur)stop()};
 const stop=()=>{gen++;hide();cur=null;setP(false);mark();$('mini').hidden=true;full(false)};
@@ -202,7 +208,7 @@ let drag=false;
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;
   $('mb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
   if(sleepAt&&Date.now()>=sleepAt){sleepAt=0;sleepMin=0;if(playing)toggle();sleepUi()}};
-setInterval(()=>{if(cur||sleepAt)tick()},500);
+setInterval(()=>{if(cur||sleepAt)tick();if(sEnd&&Date.now()>=sEnd){sEnd=0;go(1,true)}},500);
 $('seek').oninput=e=>{drag=true;const p=e.target.value/10;e.target.style.setProperty('--p',p+'%');$('t0').textContent=fmt(dur()*p/100)};
 $('seek').onchange=e=>{drag=false;jump(dur()*e.target.value/1000)};
 const mark=()=>document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('on',r.querySelector('[data-play]')?.dataset.play===cur?.id));
@@ -227,10 +233,10 @@ const ytPlay=async(t,g)=>{
       else if(e.data===2)setP(false);
       else if(e.data===0){const l=cur.ytl&&yt.getPlaylist?.();if(!l||yt.getPlaylistIndex()>=l.length-1)go(1,true)}},
     onError:()=>{if(cur?.ytl)return;toast('이 영상은 앱 안 재생이 막혀 있어요');setP(false)}}})};
-const hide=()=>{document.body.classList.remove('pl');$('yt').classList.remove('show');$('sb').innerHTML='';try{yt?.stopVideo?.()}catch{}};
+const hide=()=>{sEnd=0;sLeft=null;document.body.classList.remove('pl');$('yt').classList.remove('show');$('sb').innerHTML='';try{yt?.stopVideo?.()}catch{}};
 const place=()=>{const b=$('yt').style;if(!cur)return;
   if($('full').classList.contains('open')){const r=$('stage');Object.assign(b,{position:'fixed',zIndex:30,left:r.offsetLeft+24+'px',top:r.offsetTop+'px',width:r.offsetWidth-48+'px',height:'200px'})}
-  else{const r=$('slot').getBoundingClientRect();Object.assign(b,{position:'fixed',zIndex:11,left:r.left+'px',top:r.top+'px',width:'200px',height:'200px'})}};
+  else{const h=isYt(cur)?'200px':'150px';document.body.style.setProperty('--ph',h);const r=$('slot').getBoundingClientRect();Object.assign(b,{position:'fixed',zIndex:11,left:r.left+'px',top:r.top+'px',width:'200px',height:h})}};
 addEventListener('resize',place);const ro=new ResizeObserver(()=>place());ro.observe(document.querySelector('main'));
 
 /* ---------- 창 ---------- */
@@ -246,7 +252,7 @@ const songMenu=(t,big)=>{
   menu(t.title,[[src(t)+' 앱에서 열기',()=>{const a=document.createElement('a');a.href=href(t);a.target='_blank';a.rel='noopener';a.click()}],['다음에 재생',()=>{if(!queue.length)return start([t.id],t.id);const at=queue.indexOf(t.id);if(at===pos)return;if(at>=0){queue.splice(at,1);if(at<pos)pos--}queue.splice(pos+1,0,t.id);toast('다음 곡으로 넣었어요')}],
   ['정보 수정',()=>edit(t)],['커버 바꾸기',()=>{$('cover').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;t.cover=f;const u=urls.get(t.id);if(u)URL.revokeObjectURL(u);urls.delete(t.id);await saveT(t);refresh()};$('cover').click()}],
   ...(big?[...(t.lyrics?[['가사',()=>sheet(`<h3>${esc(t.title)}</h3><p style="white-space:pre-wrap;font-size:18px;line-height:1.7;margin:0">${esc(t.lyrics)}</p>`)]]:[]),['다음 곡 보기',nextUp],[sleepMin?`취침 타이머 (${sleepMin}분)`:'취침 타이머',sleep]]:[]),['곡 삭제',()=>remove(t),'del']])};
-const edit=t=>form('정보 수정',[['title','제목',t.auto?'':t.title],['artist','가수',t.artist||''],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['url','링크',href(t)],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{const k=parse(v.url);if(!k){toast('링크를 확인해 주세요');return false}if(!v.title)v.title=t.title;t.auto=false;if(href(t)!==href(k))for(const x of['yt','ytl','su','link','img','tries','got'])delete t[x];delete v.url;Object.assign(t,v,k,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
+const edit=t=>form('정보 수정',[['title','제목',t.auto?'':t.title],['artist','가수',t.artist||''],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['url','링크',href(t)],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{const k=parse(v.url);if(!k){toast('링크를 확인해 주세요');return false}if(!v.title)v.title=t.title;t.auto=false;if(href(t)!==href(k))for(const x of['yt','ytl','su','link','img','tries','got','dur'])delete t[x];delete v.url;Object.assign(t,v,k,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
 const remove=async t=>{const w=lists.map(l=>l.ids.indexOf(t.id)),was=cur===t;
   if(was){gen++;hide();cur=null;setP(false);$('mini').hidden=true;full(false)}
   const qi=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(qi>=0&&qi<=pos)pos--;
@@ -261,8 +267,8 @@ const parse=u=>{let m;if(/youtu/.test(u)){
   if(m=u.match(/suno\.com\/s\/\w+/i))return{link:'https://'+m[0]};return null};
 // 짧은 SUNO 링크(suno.com/s/…)를 Microlink로 긴 주소로 바꾼다. 키는 이 기기에만 저장
 let busy=false;
-const need=t=>!isYt(t)&&(t.link||!t.got)&&(t.tries||0)<3;
-const ask=async(u,key)=>{const r=await fetch((key?'https://pro':'https://api')+'.microlink.io/?data.page.selector=title&data.page.type=string&url='+encodeURIComponent(u),key?{headers:{'x-api-key':key}}:{});return{s:r.status,j:await r.json().catch(()=>({})),left:r.headers.get('x-rate-limit-remaining')}};
+const need=t=>!isYt(t)&&(t.link||!t.got||!t.dur)&&(t.tries||0)<3;
+const ask=async(u,key)=>{const r=await fetch((key?'https://pro':'https://api')+'.microlink.io/?data.page.selector=title&data.page.type=string&data.html.selector=html&data.html.attr=html&url='+encodeURIComponent(u),key?{headers:{'x-api-key':key}}:{});return{s:r.status,j:await r.json().catch(()=>({})),left:r.headers.get('x-rate-limit-remaining')}};
 const resolve=async tell=>{if(busy)return;busy=true;let ok=0,why='';
   for(;;){const t=shown().find(x=>need(x)&&!x.skip);if(!t)break;t.skip=true;
     try{const r=await ask(href(t),set.key);
@@ -271,7 +277,7 @@ const resolve=async tell=>{if(busy)return;busy=true;let ok=0,why='';
       const k=parse(r.j.data?.url||'');if(!k?.su){t.tries=(t.tries||0)+1;why='바꾸지 못한 링크가 있어요';continue}
       if(!tracks.includes(t))continue;
       if(tracks.some(x=>x!==t&&x.su===k.su)){tracks=tracks.filter(x=>x!==t);lists.forEach(l=>l.ids=l.ids.filter(i=>i!==t.id));queue=queue.filter(i=>i!==t.id);base=base.filter(i=>i!==t.id);await del('tracks',t.id);saveK();why='이미 있는 곡이에요';continue}
-      delete t.link;delete t.tries;t.su=k.su;t.got=true;if(t.auto&&r.j.data.title){t.title=r.j.data.title.replace(/ by .+ \| Suno$/,'');t.auto=false}
+      delete t.link;t.su=k.su;t.got=true;const len=String(r.j.data.html||'').match(/\\*"duration\\*":\s*(\d+(?:\.\d+)?)/);if(len)t.dur=+len[1];else t.tries=(t.tries||0)+1;if(t.auto&&r.j.data.title){t.title=r.j.data.title.replace(/ by .+ \| Suno$/,'');t.auto=false}
       if(!t.artist)t.artist=String(r.j.data.page||'').match(/ by ((?:(?! by ).)+) \| Suno$/)?.[1]||'';
       if(/^https:\/\//.test(r.j.data.image?.url||''))t.img=r.j.data.image.url;ok++}
     catch{why='곡 정보는 나중에 다시 불러올게요';break}
