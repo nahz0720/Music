@@ -36,7 +36,7 @@ svg.f{fill:currentColor}
 main{max-width:560px;margin:auto;padding:calc(18px + var(--t)) 24px calc(110px + var(--b))}
 .top{display:flex;align-items:center;margin-right:-10px}
 h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
-#list{padding-top:10px}
+#list{padding-top:8px}.bt{display:flex;gap:8px;margin-top:14px}.bt button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1px solid #3a3a3a;font-size:15px}.bt svg{width:18px;height:18px}@media(hover:hover){.bt button:hover{border-color:var(--ink)}}
 .row{display:flex;align-items:center}
 .row .hit{flex:1;display:flex;align-items:center;gap:16px;text-align:left;padding:10px 0 10px 8px}.row .tm1{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
 .hand{width:32px;margin-left:-12px;color:#6f6f6b;touch-action:none;cursor:grab}.hand svg.i{width:20px;height:20px}
@@ -57,8 +57,9 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 </style>
 <main>
   <div class="top"><h1>MY MUSIC</h1>
-  <button class="ic" id="more" aria-label="메뉴"><svg class="i f"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>
+  <button class="ic" id="more" aria-label="설정"><svg class="i" viewBox="0 0 24 24"><path d="M10.300 3h3.400l.5 2.500 1.700 1 2.400-.8 1.700 3-1.900 1.700v2l1.900 1.700-1.700 3-2.400-.8-1.700 1-.5 2.500h-3.400l-.5-2.500-1.700-1-2.400.8-1.700-3 1.900-1.700v-2L4 8.700l1.700-3 2.400.8 1.700-1z"/><circle cx="12" cy="11.400" r="2.900"/></svg></button></div>
   <div id="stage1" hidden><div id="slot"></div></div>
+  <div class="bt" id="bt" hidden><button id="pa"></button><button id="sa"><svg class="i"><path d="M4 7h3l9 10h4M4 17h3l3-3.400M13 10.400L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>Shuffle</button></div>
   <div id="list"></div>
 </main>
 
@@ -220,7 +221,7 @@ const toggle=()=>{if(isDr(cur)){if(!live)load(cur.id);else if(au.paused)au.play(
   if(playing){if(CANP&&f){f.style.display='none';f.offsetWidth;setTimeout(()=>f.style.display='',350);if(sEnd){sLeft=Math.max(1,sEnd-Date.now());sEnd=0}setP(false)}else{gen++;hide();setP(false);tick()}}
   else if(f&&CANP){if(!$('full').classList.contains('open'))scrollTo({top:0,behavior:'smooth'});$('yt').classList.remove('hint');$('yt').offsetWidth;$('yt').classList.add('hint');toast('SUNO 플레이어의 ▶를 누르면 이어져요')}
   else load(cur.id)};
-const setP=v=>{playing=v;document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)&&!isDr(cur)&&!CANP?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)&&!isDr(cur)&&!CANP?'정지':'일시정지'):'재생')}};
+const setP=v=>{playing=v;$('pa').innerHTML=(v?PAUSE:PLAY)+(v?'Pause':'Play');document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)&&!isDr(cur)&&!CANP?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)&&!isDr(cur)&&!CANP?'정지':'일시정지'):'재생')}};
 let drag=false;
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;
   $('mb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
@@ -229,7 +230,7 @@ setInterval(()=>{if(cur||sleepAt)tick();if(sEnd&&Date.now()>=sEnd-(DARK()?4000:0
 $('seek').oninput=e=>{drag=true;const p=e.target.value/10;e.target.style.setProperty('--p',p+'%');$('t0').textContent=fmt(dur()*p/100)};
 $('seek').onchange=e=>{drag=false;jump(dur()*e.target.value/1000)};
 const mark=()=>document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('on',r.querySelector('[data-play]')?.dataset.play===cur?.id));
-const top1=()=>{const t=cur||shown()[0];$('mini').hidden=!t;$('stage1').hidden=!cur||isDr(cur)||!document.body.classList.contains('pl');if(!t)return;
+const top1=()=>{const t=cur||shown()[0];$('mini').hidden=$('bt').hidden=!t;$('stage1').hidden=!cur||isDr(cur)||!document.body.classList.contains('pl');if(!t)return;
   $('slot').className=isYt(t)?'w':'';$('mt').textContent=t.title;$('ms').textContent=sub(t);$('mc').innerHTML=lp(t);if(!cur)$('mb').style.width=0};
 const now=()=>{top1();const t=cur;if(!t)return;
   $('mt').textContent=$('ft').textContent=t.title;$('ms').textContent=$('fs').textContent=sub(t);
@@ -388,9 +389,10 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
 const like=t=>{t.like=!t.like;saveT(t);draw();if(cur===t)now()};
 const first=()=>{const a=shown().map(t=>t.id);if(a.length)start(a,a[0])};
 $('open').onclick=()=>cur?full(true):first();
+$('pa').onclick=()=>cur?toggle():first();$('sa').onclick=()=>{const a=shown().map(t=>t.id);if(a.length)start(a,a[Math.floor(Math.random()*a.length)],true)};
 $('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();$('mn').onclick=()=>cur?go(1):first();
 $('close').onclick=()=>full(false);$('pp').onclick=toggle;$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
-$('fl').onclick=()=>like(cur);$('more').onclick=()=>menu('MY MUSIC',[['Google Drive',drMenu],['Sync · '+(sync.st==='err'?'Error':sync.ref?'On':'Off'),syncTap]]);$('fm').onclick=()=>songMenu(cur,true);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
+$('fl').onclick=()=>like(cur);$('more').onclick=()=>menu('Settings',[['Google Drive',drMenu],['Sync · '+(sync.st==='err'?'Error':sync.ref?'On':'Off'),syncTap]]);$('fm').onclick=()=>songMenu(cur,true);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
 $('rep').onclick=()=>{set.repeat={all:'one',one:'off',off:'all'}[set.repeat];saveK();now()};
 const nextUp=()=>{const a=queue.map((id,i)=>[i,byId(id)]).slice(pos+1).filter(x=>x[1]);menu(a.length?'다음 곡':'마지막 곡이에요',a.slice(0,50).map(([i,t])=>[t.title,()=>{pos=i;load(t.id)}]))};
 const sleepUi=()=>{};
