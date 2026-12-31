@@ -50,7 +50,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .tx b{font-weight:400;font-size:17px;line-height:1.35}.tx small{color:var(--sub);font-size:13px;line-height:1.5}
 .row.on b{font-weight:500}.row .ic{color:var(--sub);margin-right:-10px}.row .hand{margin-right:0;color:#6f6f6b}.row .ht{width:40px;margin:0 -8px 0 4px;color:#6f6f6b}.row .ht svg{width:20px;height:20px}.row .ht.on{color:var(--ink)}
 .cp{display:block;width:100%;margin-top:10px;color:var(--sub);font-size:15px}
-#gn .no{opacity:.45}.none{padding:56px 0;color:var(--sub);text-align:center}.empty{padding-top:40px}.empty .lp{--d:min(70vw,300px);margin:auto}#more.err::after{content:'';position:absolute;top:10px;right:7px;width:6px;height:6px;border-radius:50%;background:#ff8a75}
+.none{padding:56px 0;color:var(--sub);text-align:center}.empty{padding-top:40px}.empty .lp{--d:min(70vw,300px);margin:auto}#more.err::after{content:'';position:absolute;top:10px;right:7px;width:6px;height:6px;border-radius:50%;background:#ff8a75}
 .ad{display:block;margin:34px auto 0;padding:0 26px;border:1px solid #3a3a3a}
 #stage1{height:200px;margin:12px 0 4px}
 #slot{width:200px;max-width:100%;height:200px;margin:auto}#slot.w{width:356px}
@@ -188,7 +188,7 @@ const draw=()=>{paint();top1();place()};
 // 장르: 고르면 목록과 재생이 그 장르만 된다
 const genres=()=>{const m=new Map;for(const t of shown())if(t.genre)m.set(t.genre,(m.get(t.genre)||0)+1);return[...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
 const view=()=>{const a=shown();return set.pg==='fav'?a.filter(t=>t.like):set.gf?a.filter(t=>t.genre===set.gf):a};
-const paintG=()=>{const u=genres(),g=genreAll();if(set.gf&&!g.includes(set.gf))set.gf='';$('pg').hidden=!tracks.length;$('pg').querySelectorAll('button').forEach(b=>{const on=b.dataset.p===(set.pg||'');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('gn').hidden=!tracks.length||set.pg==='fav';$('gn').innerHTML=tracks.length?['',...g].map(x=>`<button data-g="${esc(x)}" class="${x===(set.gf||'')?'on':x&&!u.includes(x)?'no':''}" aria-pressed="${x===(set.gf||'')}">${esc(x||'All')}</button>`).join(''):''};
+const paintG=()=>{const g=genres();if(set.gf&&!g.includes(set.gf))set.gf='';$('pg').hidden=!tracks.length;$('pg').querySelectorAll('button').forEach(b=>{const on=b.dataset.p===(set.pg||'');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('gn').hidden=!g.length||set.pg==='fav';$('gn').innerHTML=g.length?['',...g].map(x=>`<button data-g="${esc(x)}" class="${x===(set.gf||'')?'on':''}" aria-pressed="${x===(set.gf||'')}">${esc(x||'All')}</button>`).join(''):''};
 const GEN=['K-POP','Indie','Ballad','R&B','Hip-hop','Rock','Acoustic','Citypop','J-POP','Pop'],GOLD={'인디':'Indie','발라드':'Ballad','힙합':'Hip-hop','록':'Rock','어쿠스틱':'Acoustic','시티팝':'Citypop','팝':'Pop'},genreAll=()=>{const g=genres();return[...g,...GEN.filter(x=>!g.includes(x))]};
 const paint=()=>{paintG();const a=view();$('list').innerHTML=a.length?a.map(rowH).join(''):tracks.length?'':`<div class="empty">${lp({id:'x',title:''})}<button class="ad" data-add>Google Drive</button></div>`};
 
