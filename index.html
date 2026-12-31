@@ -505,18 +505,20 @@ document.onkeydown=e=>{if(sy&&!D.open){if(e.code==='Space'&&!e.repeat){e.prevent
    마지막으로 맞춘 상태(base)와 이 기기·서버를 견줘 바뀐 쪽을 따른다 */
 const FBC={apiKey:'AIzaSyAbXlbmDq4yzqZwwpNrSCLBgC4Ch3NwBlM',authDomain:'nahz0720-plan.firebaseapp.com',projectId:'nahz0720-plan',storageBucket:'nahz0720-plan.firebasestorage.app',messagingSenderId:'604568636756',appId:'1:604568636756:web:3693961d119758daf04cc1'},FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 const F=['yt','ytl','su','dr','fn','genre','link','title','artist','tags','lyrics','prompt','memo','like','img','dur','got','auto','ed','at'];
-const keyOf=t=>href(t),pack=t=>{const o={};for(const f of F)if(t[f]!=null&&t[f]!==''&&t[f]!==false&&!(Array.isArray(t[f])&&!t[f].length))o[f]=t[f];return o};
+const keyOf=t=>href(t),pack=t=>{const o={};for(const f of F)if(t[f]!=null&&(t[f]!==''||f==='genre')&&t[f]!==false&&!(Array.isArray(t[f])&&!t[f].length))o[f]=t[f];return o};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),norm=o=>o&&Object.fromEntries(F.filter(f=>f in o).map(f=>[f,o[f]]));
 const byKey=t=>Object.fromEntries(Object.entries(t).sort((a,b)=>a[0]<b[0]?-1:1));
 const state=()=>({t:byKey(Object.fromEntries(shown().map(t=>[keyOf(t),pack(t)]))),o:shown().map(keyOf),n:set.name||'',d:set.desc||'',g:set.g||null});
+// 옛 버전이 열린 기기는 장르를 모른 채 빼고 올린다. 장르가 '없는' 건 모르는 것으로 보고 채우고, 지운 건 ''로 남긴다
+const fillG=(b,r)=>({...r,t:Object.fromEntries(Object.entries(r.t).map(([k,v])=>[k,v.genre==null&&b.t[k]?.genre!=null?norm({...v,genre:b.t[k].genre}):v]))});
 const merge=(b,l,r)=>{const t={},pick=(B,L,R)=>same(L,R)?L:same(L,B)?R:L;
-  for(const k of new Set([...Object.keys(l.t),...Object.keys(r.t)])){const B=norm(b.t[k]),L=norm(l.t[k]),R=norm(r.t[k]);let v=pick(B,L,R);if(!v&&L&&R)v=L;if(!v&&((R&&!same(R,B))||(L&&!same(L,B))))v=R||L;if(v)t[k]=v}
+  for(const k of new Set([...Object.keys(l.t),...Object.keys(r.t)])){const G=[b,l,r].map(o=>o.t[k]?.genre),gr=G[2]??G[0]??G[1],gl=G[1]??G[0]??gr,gb=G[0]??gl,wg=(o,g)=>o&&norm(g==null?o:{...o,genre:g}),B=wg(b.t[k],gb),L=wg(l.t[k],gl),R=wg(r.t[k],gr);let v=pick(B,L,R);if(!v&&L&&R)v=L;if(!v&&((R&&!same(R,B))||(L&&!same(L,B))))v=R||L;if(v)t[k]=v}
   const first=!b.o.length,o=[...(first?(r.o.length?r.o:l.o):pick(b.o,l.o,r.o))];
   const add=[...l.o,...r.o].filter((k,i,a)=>t[k]&&!o.includes(k)&&a.indexOf(k)===i);
   return{t:byKey(t),o:[...add,...o].filter(k=>t[k]),n:first?r.n||l.n:pick(b.n,l.n,r.n),d:first?r.d||l.d:pick(b.d,l.d,r.d),g:!r.g||!l.g?l.g||r.g||null:first?r.g:pick(b.g,l.g,r.g)}};
 const EMPTY={t:{},o:[],n:'',d:'',g:null};
-const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,
-  later(){if(!sync.ref||sync.muted)return;clearTimeout(sync.tm);sync.tm=setTimeout(()=>{if(!same(state(),sync.base))sync.now()},700)},
+const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,pend:false,fix:0,
+  later(){if(!sync.ref||sync.muted)return;clearTimeout(sync.tm);sync.tm=setTimeout(()=>{if(sync.pend||!same(state(),sync.base))sync.now()},700)},
   ui(c){sync.st=c;$('more').classList.toggle('err',c==='err')},
   async lib(){if(sync.M)return sync.M;const[A,U,S]=await Promise.all(['app','auth','firestore'].map(n=>import(FBV+'firebase-'+n+'.js')));const app=A.initializeApp(FBC);return sync.M={U,S,au:U.getAuth(app),fs:S.getFirestore(app)}},
   async start(){const{U,S,au,fs}=await sync.lib();if(sync.watch)return;sync.watch=U.onAuthStateChanged(au,async u=>{sync.off?.();sync.off=null;sync.ref=null;sync.ui('');if(!u||!sync.want())return;
@@ -525,7 +527,7 @@ const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,
   want(){try{return localStorage.getItem('mm-sync')==='1'}catch{return false}},
   set(v){try{localStorage.setItem('mm-sync',v?'1':'0')}catch{}},
   async now(){if(!sync.ref)return;if(sync.run){sync.again=true;return}sync.run=true;const{S,fs}=sync.M,ref=sync.ref;
-    try{const l=state();const m=await S.runTransaction(fs,async x=>{const d=await x.get(ref);let r=EMPTY;if(d.exists())r=JSON.parse(d.data().b);const m=merge(sync.base,l,r);if(!same(m,r))x.set(ref,{b:JSON.stringify(m),at:Date.now()});return m});
+    try{const l=state();const m=await S.runTransaction(fs,async x=>{const d=await x.get(ref);let r=EMPTY;if(d.exists())r=JSON.parse(d.data().b);const m=merge(sync.base,l,r);const fx=!same(m,r)&&same(m,fillG(sync.base,r));sync.pend=fx&&Date.now()-sync.fix<3e5;if(!same(m,r)&&!sync.pend){if(fx)sync.fix=Date.now();x.set(ref,{b:JSON.stringify(m),at:Date.now()})}return m});
       if(ref===sync.ref){if(same(state(),l)){await sync.apply(m);sync.base=m;await put('kv','base',{u:sync.uid,s:m}).catch(()=>{})}else sync.again=true;sync.ui('on')}}
     catch(e){sync.ui('err');clearTimeout(sync.tm);sync.tm=setTimeout(()=>sync.now(),30000)}
     sync.run=false;if(sync.again){sync.again=false;sync.later()}},
