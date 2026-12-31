@@ -78,7 +78,8 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .nm{display:flex;align-items:flex-end;gap:12px}.nm div{flex:1}.nm .ic{margin-right:-10px}
 .nm h2{font-size:34px;line-height:1.1;margin:0;font-weight:300;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .nm p{margin:8px 0 0;font-size:15px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ly{display:none;flex:1;min-height:110px;margin-block:10px 26px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;cursor:pointer;-webkit-mask:linear-gradient(#0000,#000 14%,#000 82%,#0000);mask:linear-gradient(#0000,#000 14%,#000 82%,#0000)}#ly::-webkit-scrollbar{display:none}#ly p{margin:0;padding:7px 0;font-size:23px;line-height:1.45;font-weight:300;word-break:keep-all;overflow-wrap:anywhere}#ly p:empty{height:22px}#ly::before,#ly::after{content:'';display:block;height:38%}#ly.t p{color:#77776f;transition:color .3s}#ly.t p.on{color:var(--ink)}#ly .no{color:var(--sub);font-size:16px;text-align:center}#ly .no button{border:1px solid #3a3a3a;padding:0 20px;margin-top:14px;color:var(--ink)}.ly #disc{display:none}.ly #ly{display:block}
+#ly{display:none;flex:1;min-height:110px;margin-block:10px 26px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;cursor:pointer;-webkit-mask:linear-gradient(#0000,#000 14%,#000 82%,#0000);mask:linear-gradient(#0000,#000 14%,#000 82%,#0000)}#ly::-webkit-scrollbar{display:none}#ly p{margin:0;padding:7px 0;font-size:23px;line-height:1.45;font-weight:300;word-break:keep-all;overflow-wrap:anywhere}#ly p:empty{height:22px}#ly::before,#ly::after{content:'';display:block;height:38%}#ly.t p{color:#77776f;transition:color .3s}#ly.t p.on{color:var(--ink)}#ly .no{color:var(--sub);font-size:16px;text-align:center}#ly .no button{border:1px solid #3a3a3a;padding:0 20px;margin-top:14px;color:var(--ink)}#lm{flex:none;height:90px;min-height:0;margin-bottom:26px;overflow:hidden;text-align:left;-webkit-mask:linear-gradient(#0003,#000 34%,#000 66%,#0003);mask:linear-gradient(#0003,#000 34%,#000 66%,#0003)}#lm span{display:block;padding-top:30px;transition:transform .5s ease}#lm i{display:block;height:30px;line-height:30px;font-style:normal;font-size:17px;font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d2d2ce}#lm.t i{color:#77776f;transition:color .3s}#lm.t i.on{color:var(--ink)}.ly #lm,body:not(.dr) #lm{display:none}
+.ly #disc{display:none}.ly #ly{display:block}
 @keyframes wait{50%{opacity:.25}}#hall em{display:none;right:1px;top:2px;font-size:14px}#hall.c em{display:block}#hall.busy{animation:wait 1s infinite}.nm .ic+.ic{margin-left:-12px}.nm #hall{margin-right:0}
 #stage{height:200px;flex:none;margin-top:18px}body.dr #stage{height:0}
 #sk{margin-top:14px}
@@ -98,7 +99,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:
 <div class="dock" id="mini" hidden><div class="bar"><i id="mb"></i></div><div class="mini"><div class="np"><button class="hit" id="open"><span id="mc"></span><span class="tx"><b id="mt"></b><small id="ms"></small></span></button><div><button class="ic" id="ms1" aria-label="셔플"><svg class="i"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg></button><button class="ic" id="mv" aria-label="이전 곡"><svg class="i"><path d="M18 5L8 12l10 7zM5 5v14"/></svg></button><button class="ic" id="mp" aria-label="재생"></button><button class="ic" id="mn" aria-label="다음 곡"><svg class="i"><path d="M6 5l10 7-10 7zM19 5v14"/></svg></button></div></div></div></div>
 <section class="full" id="full" aria-label="재생 화면">
   <div class="fh"><button class="ic" id="close" aria-label="접기"><svg class="i"><path d="M5 9l7 7 7-7"/></svg></button><button class="ic" id="fm" aria-label="곡 메뉴"><svg class="i f"><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="19" cy="12" r=".8"/></svg></button></div>
-  <button id="disc" aria-label="가사 보기"></button><div id="ly" tabindex="0" aria-label="가사"></div>
+  <button id="disc" aria-label="가사 보기"></button><div id="ly" tabindex="0" aria-label="가사"></div><button id="lm" aria-label="가사 전체 보기" hidden><span></span></button>
   <div class="nm"><div><h2 id="ft"></h2><p id="fs"></p></div><button class="ic" id="hall" aria-label="공연장 효과"><svg class="i"><path d="M3 19.500V12a9 9 0 0118 0v7.500M7 19.500V13a5 5 0 0110 0v6.500M11 19.500V14a1 1 0 012 0v5.500"/></svg><em>+</em></button><button class="ic" id="fl" aria-label="즐겨찾기"></button></div>
   <div id="stage"></div>
   <div id="sk"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치"><div class="tm"><span id="t0">0:00</span><span id="t1">0:00</span></div></div>
@@ -226,16 +227,18 @@ const setP=v=>{playing=v;document.body.classList.toggle('play',v);for(const i of
 let drag=false;
 /* ---------- 가사: LP를 누르면 그 자리에 나온다 ---------- */
 let lyT=null,lyFor='',lyHold=0,lyOn=-1;
-const lyDraw=()=>{const t=cur,k=t?t.id+(t.lyrics||''):'';if(k===lyFor)return;lyFor=k;lyOn=-1;lyT=null;const e=$('ly');e.scrollTop=0;e.classList.remove('t');
+const lyDraw=()=>{const t=cur,k=t?t.id+(t.lyrics||''):'';if(k===lyFor)return;lyFor=k;lyOn=-1;lyT=null;const e=$('ly'),M=$('lm');e.scrollTop=0;e.classList.remove('t');M.classList.remove('t');M.hidden=!t?.lyrics;M.firstChild.style.transform='';
   if(!t?.lyrics){e.innerHTML='<div class="no">가사가 없어요<br><button>가사 넣기</button></div>';e.querySelector('button').onclick=x=>{x.stopPropagation();edit(cur)};return}
   const L=[];let timed=0;for(const r of t.lyrics.split(/\r\n?|[\n\v\f\x85\u2028\u2029]/)){const m=r.match(/^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/);
     if(m){for(const x of m[1].matchAll(/\[(\d+):(\d+)(?:[.:](\d+))?\]/g))L.push([+x[1]*60+ +x[2]+(x[3]?+('0.'+x[3]):0),m[2].trim()]);timed++}else if(!/^\s*\[[^\]]*\]\s*$/.test(r))L.push([null,r.trim()])}
-  if(timed>2){const a=L.filter(x=>x[0]!=null).sort((x,y)=>x[0]-y[0]);lyT=a.map(x=>x[0]);e.classList.add('t');e.innerHTML=a.map(x=>`<p>${esc(x[1])}</p>`).join('')}
-  else e.innerHTML=L.map(x=>x[1]).join('\n').replace(/\n{3,}/g,'\n\n').trim().split('\n').map(x=>`<p>${esc(x)}</p>`).join('')};
-const lyTick=(t,d)=>{const e=$('ly');if(!cur?.lyrics||!d||!document.body.classList.contains('ly')||!$('full').classList.contains('open')||document.hidden)return;const free=Date.now()>lyHold;
-  if(lyT){let i=lyT.length-1;while(i>=0&&lyT[i]>t+.3)i--;const P=e.querySelectorAll('p');if(i!==lyOn){P[lyOn]?.classList.remove('on');P[i]?.classList.add('on');lyOn=i}
-    if(free){const q=P[Math.max(0,i)],y=q.offsetTop+q.offsetHeight/2-e.clientHeight/2;if(Math.abs(e.scrollTop-y)>4)e.scrollTo({top:y,behavior:'smooth'})}}
-  else if(free&&playing){const f=Math.max(0,Math.min(1,(t-d*.05)/(d*.88)));e.scrollTo({top:f*(e.scrollHeight-e.clientHeight),behavior:'smooth'})}};
+  if(timed>2){const a=L.filter(x=>x[0]!=null).sort((x,y)=>x[0]-y[0]);lyT=a.map(x=>x[0]);e.classList.add('t');M.classList.add('t');e.innerHTML=a.map(x=>`<p>${esc(x[1])}</p>`).join('')}
+  else e.innerHTML=L.map(x=>x[1]).join('\n').replace(/\n{3,}/g,'\n\n').trim().split('\n').map(x=>`<p>${esc(x)}</p>`).join('');
+  M.firstChild.innerHTML=[...e.querySelectorAll('p')].filter(p=>lyT||p.textContent).map(p=>`<i>${esc(p.textContent)}</i>`).join('')};
+const lyTick=(t,d)=>{const e=$('ly'),M=$('lm');if(!cur?.lyrics||!d||!$('full').classList.contains('open')||document.hidden)return;const big=document.body.classList.contains('ly'),free=Date.now()>lyHold,I=M.querySelectorAll('i'),f=Math.max(0,Math.min(1,(t-d*.05)/(d*.88)));let i;
+  if(lyT){i=lyT.length-1;while(i>=0&&lyT[i]>t+.3)i--;const P=e.querySelectorAll('p');if(i!==lyOn){for(const Q of[P,I]){Q[lyOn]?.classList.remove('on');Q[i]?.classList.add('on')}lyOn=i}
+    if(big&&free){const q=P[Math.max(0,i)],y=q.offsetTop+q.offsetHeight/2-e.clientHeight/2;if(Math.abs(e.scrollTop-y)>4)e.scrollTo({top:y,behavior:'smooth'})}}
+  else{i=Math.round(f*(I.length-1));if(big&&free&&playing)e.scrollTo({top:f*(e.scrollHeight-e.clientHeight),behavior:'smooth'})}
+  M.firstChild.style.transform=`translateY(${-30*Math.max(0,i)}px)`};
 const lyShow=v=>{document.body.classList.toggle('ly',v);if(v){lyHold=0;lyDraw();tick()}};
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;lyTick(t,Math.min(d,cur?.dur||d));
   $('mb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
@@ -392,7 +395,7 @@ const place=()=>{const b=$('yt').style;if(!cur)return;$('yt').classList.toggle('
 addEventListener('resize',place);const ro=new ResizeObserver(()=>place());ro.observe(document.querySelector('main'));
 
 /* ---------- 창 ---------- */
-const full=v=>{$('full').classList.toggle('open',v);place()};
+const full=v=>{$('full').classList.toggle('open',v);place();if(v)tick()};
 let tid;const toast=(m,undo)=>{const e=$('toast');e.innerHTML=`<span>${esc(m)}</span>${undo?'<button>되돌리기</button>':''}`;e.hidden=false;try{e.popover='manual';if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch{}if(undo)e.querySelector('button').onclick=()=>{e.hidden=true;undo()};clearTimeout(tid);tid=setTimeout(()=>e.hidden=true,undo?6000:2600)};
 const D=$('dlg');D.onclick=e=>{if(e.target===D)D.close()};
 const sheet=h=>{D.innerHTML=h;if(!D.open)D.showModal();D.scrollTop=0};
@@ -460,7 +463,7 @@ const first=()=>{const a=shown().map(t=>t.id);if(a.length)start(a,a[0])};
 $('open').onclick=()=>cur?full(true):first();
 $('ms1').onclick=()=>{if(cur)return $('shuf').onclick();const a=shown().map(t=>t.id);if(a.length)start(a,a[Math.floor(Math.random()*a.length)],true)};
 $('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();$('mn').onclick=()=>cur?go(1):first();
-$('disc').onclick=()=>lyShow(true);$('ly').onclick=()=>lyShow(false);for(const k of['wheel','touchmove'])$('ly').addEventListener(k,()=>lyHold=Date.now()+5000,{passive:true});$('hall').onclick=hallTap;
+$('disc').onclick=$('lm').onclick=()=>lyShow(true);$('ly').onclick=()=>lyShow(false);for(const k of['wheel','touchmove'])$('ly').addEventListener(k,()=>lyHold=Date.now()+5000,{passive:true});$('hall').onclick=hallTap;
 $('close').onclick=()=>full(false);$('pp').onclick=toggle;$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 $('fl').onclick=()=>like(cur);$('more').onclick=()=>menu('Settings',[['Google Drive',drMenu],['Sync · '+(sync.st==='err'?'Error':sync.ref?'On':'Off'),syncTap]]);$('fm').onclick=()=>songMenu(cur,true);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
 $('rep').onclick=()=>{set.repeat={all:'one',one:'off',off:'all'}[set.repeat];saveK();now()};
