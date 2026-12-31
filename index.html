@@ -123,7 +123,7 @@ dialog .m.del{color:#ff8a75}
 dialog label{display:block;font-weight:400;font-size:15px;margin-bottom:12px}
 dialog label input,dialog label textarea{margin-top:5px;font-weight:400}
 .gc{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 16px}.gc button{border:1px solid #3a3a3a;padding:0 13px;font-size:14px;min-height:38px;color:var(--sub)}.gc button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.cv{display:flex;align-items:center;gap:14px;margin-bottom:16px}.cv .lp{--d:84px}.cv button{border:1px solid #3a3a3a;padding:0 16px;font-size:15px}
+.et{margin:-4px 0 16px}.et button{font-size:16px}#f_lyrics{height:min(46vh,420px);line-height:1.6}
 .ok{display:flex;gap:8px;margin-top:6px}.ok button{flex:1;min-height:50px;border:1px solid #3a3a3a}
 .ok .p{background:var(--ink);color:var(--bg)}
 #toast{top:auto;width:auto;border:0;position:fixed;z-index:60;left:16px;right:16px;bottom:calc(88px + var(--b));margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:4px 6px 4px 16px;display:flex;align-items:center;min-height:48px}
@@ -131,7 +131,7 @@ dialog label input,dialog label textarea{margin-top:5px;font-weight:400}
 </style>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
-<input type="file" id="cover" accept="image/*" hidden>
+
 <audio id="au" loop playsinline preload="auto"></audio>
 
 <script>
@@ -241,7 +241,7 @@ let drag=false;
 let lyT=null,lyFor='',lyHold=0,lyOn=-1;
 const noTag=r=>r.replace(/\[(?!\d+:\d)[^\]]*\]/g,'').replace(/\s{2,}/g,' ').trim();
 const lyDraw=()=>{const t=cur,k=t?t.id+(t.lyrics||''):'';if(k===lyFor)return;lyFor=k;lyOn=-1;lyT=null;const e=$('ly'),M=$('lm');e.scrollTop=0;e.classList.remove('t');M.classList.remove('t');M.hidden=!t?.lyrics;M.firstChild.style.transform='';
-  if(!t?.lyrics){e.innerHTML='<div class="no">가사가 없어요<br><button>가사 넣기</button></div>';e.querySelector('button').onclick=x=>{x.stopPropagation();edit(cur)};return}
+  if(!t?.lyrics){e.innerHTML='<div class="no">가사가 없어요<br><button>가사 넣기</button></div>';e.querySelector('button').onclick=x=>{x.stopPropagation();edit(cur,1)};return}
   const L=[];let timed=0;for(const r of t.lyrics.split(BR)){const m=r.match(/^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/);
     if(m){for(const x of m[1].matchAll(/\[(\d+):(\d+)(?:[.:](\d+))?\]/g))L.push([+x[1]*60+ +x[2]+(x[3]?+('0.'+x[3]):0),noTag(m[2])]);timed++}else if(!/^\s*\[[^\]]*\]\s*$/.test(r))L.push([null,noTag(r)])}
   if(timed>2){const a=L.filter(x=>x[0]!=null).sort((x,y)=>x[0]-y[0]);lyT=a.map(x=>x[0]);e.classList.add('t');M.classList.add('t');e.innerHTML=a.map(x=>`<p>${esc(x[1])}</p>`).join('')}
@@ -255,7 +255,7 @@ const lyTick=(t,d)=>{const e=$('ly'),M=$('lm');if(!cur?.lyrics||!d||!$('full').c
 /* 가사 맞추기: 노래를 들으며 줄이 시작될 때마다 눌러 시간을 적는다 */
 let sy=null;
 const BR=/\r\n?|[\n\v\f\x85\u2028\u2029]/,plain=r=>r.replace(/^\s*(?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+/,'');
-const syOpen=async t=>{if(!t.lyrics){edit(t);return}if(cur!==t)start(shown().map(x=>x.id),t.id,false);else if(!live)load(t.id);const raw=t.lyrics.split(BR).map(plain),idx=raw.map((r,i)=>noTag(r)?i:-1).filter(i=>i>=0);
+const syOpen=async t=>{if(!t.lyrics){edit(t,1);return}if(cur!==t)start(shown().map(x=>x.id),t.id,false);else if(!live)load(t.id);const raw=t.lyrics.split(BR).map(plain),idx=raw.map((r,i)=>noTag(r)?i:-1).filter(i=>i>=0);
   sy={t,raw,idx,at:[]};full(true);$('syl').innerHTML=idx.map(i=>`<p>${esc(noTag(raw[i]))}</p>`).join('');$('sy').hidden=false;au.play().catch(()=>{});syDraw();const me=sy;
   // 되감기가 확실하도록 받아 둔 파일로 튼다
   const u=await drive.prep(t).catch(()=>null);if(sy!==me)return;const go0=()=>{lastT=0;au.currentTime=0;au.play().catch(()=>{});sy&&syDraw()};if(u&&!au.src.startsWith('blob:')){lastT=0;live=true;au.src=u;au.addEventListener('loadedmetadata',go0,{once:true});au.load()}else go0()};
@@ -294,7 +294,7 @@ const GAPI='https://www.googleapis.com/drive/v3/files',media=id=>GAPI+'/'+encode
 const drErr=async r=>{const s=JSON.stringify(await r.json().catch(()=>({})));return new Error(/API_KEY_INVALID|API key not valid/.test(s)?'API 키가 맞지 않아요':/API_KEY_SERVICE_BLOCKED/.test(s)?'API 키 제한에 Google Drive API를 넣어 주세요':/REFERRER_BLOCKED|referer/i.test(s)?'API 키의 웹사이트 제한을 확인해 주세요':/SERVICE_DISABLED|accessNotConfigured/.test(s)?'구글 설정에서 Google Drive API를 켜 주세요':r.status===404?'폴더를 찾지 못했어요. 링크 공유를 확인해 주세요':'구글 드라이브 오류 '+r.status)};
 const fresh=new Set;const drive={at:0,busy:null,md:{},ren:0,
   on:()=>!!(set.g?.f&&set.g?.k),
-  async list(){const out=[];let p='';do{const r=await fetch(GAPI+'?'+new URLSearchParams({q:`'${set.g.f}' in parents and trashed=false`,fields:'nextPageToken,files(id,name,mimeType,md5Checksum)',orderBy:'createdTime',pageSize:'1000',key:set.g.k,...(p?{pageToken:p}:{})}));if(!r.ok)throw await drErr(r);const j=await r.json();out.push(...(j.files||[]));p=j.nextPageToken||''}while(p);
+  async list(){const out=[];let p='';do{const r=await fetch(GAPI+'?'+new URLSearchParams({q:`'${set.g.f}' in parents and trashed=false`,fields:'nextPageToken,files(id,name,mimeType,md5Checksum,size)',orderBy:'createdTime',pageSize:'1000',key:set.g.k,...(p?{pageToken:p}:{})}));if(!r.ok)throw await drErr(r);const j=await r.json();out.push(...(j.files||[]));p=j.nextPageToken||''}while(p);
     // '함성'이라는 이름의 파일은 곡이 아니라 공연장 함성으로 쓴다
     const au1=out.filter(f=>/^audio\//.test(f.mimeType||'')||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name)),isC=f=>/^함성( ?\(\d+\))?\.\w+$/.test(f.name.normalize('NFC').trim()),c=au1.find(isC),k=c?c.id+'|'+(c.md5Checksum||''):'';
     if(k!==(set.ch||'')){const o=(set.ch||'').split('|')[0];if(o)del('kv','f:'+o).catch(()=>{});set.ch=k;saveK();cheers=null;for(const[r,u]of ready)if(r.includes('|')&&au.src!==u){URL.revokeObjectURL(u);ready.delete(r)}if(c)drive.file(c.id).catch(()=>{})}
@@ -310,8 +310,12 @@ const fresh=new Set;const drive={at:0,busy:null,md:{},ren:0,
       let t=tracks.find(t=>t.su&&!t.dr&&flat(name)&&flat(t.title)===flat(name));if(!t){t=tracks.find(t=>t.dr&&!ids.has(t.dr)&&flat(t.fn||t.title)===flat(name));if(t){del('kv','f:'+t.dr).catch(()=>{});t.dr=f.id;fresh.add(f.id)}}else t.dr=f.id;if(t)t.fn=name;else{t={id:uid(),dr:f.id,fn:name,title:name,artist:'',tags:[],at:Date.now()+i,auto:false};tracks.push(t)}has.add(f.id);n++;await saveT(t)}
     // 폴더에서 뺀 파일
     for(const t of[...tracks])if(t.dr&&!ids.has(t.dr)&&(t!==cur||!playing)){const id=t.dr;drive.gone++;if(t===cur){gen++;hide();cur=null;setP(false);full(false)}if(t.su){delete t.dr;await saveT(t)}else{queue=queue.filter((q,i)=>q!==t.id||(i<pos&&pos--,false));base=base.filter(q=>q!==t.id);tracks=tracks.filter(y=>y!==t);await del('tracks',t.id);saveK()}del('kv','f:'+id).catch(()=>{})}
-    draw();if(cur)now();drive.check(fs).catch(()=>{});return n},
+    draw();if(cur)now();drive.check(fs).then(()=>drive.peek(fs)).catch(()=>{});return n},
   // 내용이 바뀐 파일은 다시 받는다 (가사·커버를 고쳐 올린 경우)
+  async peek(fs){const N=12e5;for(const f of fs){const k='h:'+f.id,md=f.md5Checksum||'-',old=await get('kv',k).catch(()=>null);if(old===md||await get('kv','f:'+f.id).catch(()=>null))continue;if(old!=null)fresh.add(f.id);
+    const part=async(a,z)=>{const r=await fetch(media(f.id),{headers:{Range:`bytes=${a}-${z}`}});if(!r.ok)throw await drErr(r);return r.blob()};let b=await part(0,N),S=+f.size||0;
+    if(S>b.size&&new TextDecoder().decode(await b.slice(4,8).arrayBuffer())==='ftyp')b=new Blob([b,await part(Math.max(b.size,S-N),S-1)]);
+    await tags(f.id,b).catch(()=>{});seen.add(f.id);await put('kv',k,md).catch(()=>{})}},
   async check(fs){for(const f of fs){const k='m:'+f.id,old=await get('kv',k).catch(()=>null);if(old==null){if(await get('kv','f:'+f.id).catch(()=>null))await put('kv',k,f.md5Checksum||'').catch(()=>{});else if(fresh.has(f.id))await drive.file(f.id)}
     else if(old!==(f.md5Checksum||'')){fresh.add(f.id);await del('kv','f:'+f.id);if(cur?.dr!==f.id)for(const[r,u]of ready)if(r.split('|')[0]===f.id){URL.revokeObjectURL(u);ready.delete(r)}await drive.file(f.id)}}},
   // 이 기기에 저장된 파일을 쓰고, 없으면 받아서 저장한다
@@ -439,15 +443,15 @@ const menu=(title,items)=>{sheet(`<h3>${esc(title)}</h3>`+items.map((x,i)=>`<but
 const form=(title,fields,ok)=>{sheet(`<form><h3>${esc(title)}</h3>${fields.map(f=>`<label>${esc(f[1])}${f[3]?`<textarea id="f_${f[0]}">${esc(f[2])}</textarea>`:`<input id="f_${f[0]}" value="${esc(f[2])}" autocomplete="off">`}</label>`).join('')}<div class="ok"><button type="button">취소</button><button class="p">저장</button></div></form>`);
   D.querySelector('.ok [type=button]').onclick=()=>D.close();D.querySelector('form').onsubmit=e=>{e.preventDefault();if(ok(Object.fromEntries(fields.map(f=>[f[0],$('f_'+f[0]).value.trim()])))!==false)D.close()}};
 const refresh=()=>{draw();now()};
-const songMenu=t=>menu(t.title,[['정보 수정',()=>edit(t)],
-  ...(t.dr?[[t.lyrics?'가사 싱크':'가사 넣기',()=>t.lyrics?syOpen(t):edit(t)]]:[]),
+const songMenu=t=>menu(t.title,[['곡 정보',()=>edit(t)],
+  ...(t.dr?[[t.lyrics?'가사 싱크':'가사 넣기',()=>t.lyrics?syOpen(t):edit(t,1)]]:[]),
   // 드라이브 곡은 드라이브에서 지우면 빠진다. 전에 링크로 넣은 곡만 여기서 연다·지운다
   ...(t.dr?[]:[[src(t)+' 앱에서 열기',()=>{const a=document.createElement('a');a.href=href(t);a.target='_blank';a.rel='noopener';a.click()}],['곡 삭제',()=>remove(t),'del']])]);
-const edit=t=>{let pick;const had=t.cover;form('정보 수정',[['title','제목',t.auto?'':t.title],['artist','가수',t.artist||''],['genre','장르 (고르거나 직접 쓰기)',t.genre||''],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{if(v.title&&v.title!==t.title)t.ed=true;if(!v.title)v.title=t.title;t.auto=false;Object.assign(t,v,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});if(pick!==undefined){const u=urls.get(t.id);if(u)URL.revokeObjectURL(u);urls.delete(t.id);if(pick)t.cover=pick;else delete t.cover}saveT(t);refresh()});
-  const F0=D.querySelector('form');F0.querySelector('h3').insertAdjacentHTML('afterend',`<div class="cv"><span class="lp">${cover(t)}</span><button type="button" id="cvb">커버 바꾸기</button>${had?'<button type="button" id="cvx">빼기</button>':''}</div>`);
-  const gi=$('f_genre'),gp=document.createElement('div');gp.className='gc';gp.innerHTML=genreAll().map(x=>`<button type="button">${esc(x)}</button>`).join('');gi.closest('label').after(gp);const gm=()=>gp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===gi.value.trim()));gi.oninput=gm;gp.onclick=e=>{const b=e.target.closest('button');if(!b)return;gi.value=gi.value.trim()===b.textContent?'':b.textContent;gm()};gm();
-  const L=F0.querySelector('.cv .lp');$('cvb').onclick=()=>{$('cover').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;pick=f;const im=new Image;im.alt='';im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);L.replaceChildren(im)};$('cover').click()};
-  if($('cvx'))$('cvx').onclick=()=>{pick=null;L.innerHTML=cover({...t,id:'x'+t.id,cover:null})}};
+const edit=(t,tab)=>{form('곡 정보',[['title','제목',t.auto?'':t.title],['artist','가수',t.artist||''],['genre','장르 (고르거나 직접 쓰기)',t.genre||''],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['lyrics','가사',t.lyrics||'',1]],v=>{if(v.title&&v.title!==t.title)t.ed=true;if(!v.title)v.title=t.title;t.auto=false;Object.assign(t,v,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
+  const F0=D.querySelector('form'),gi=$('f_genre'),gp=document.createElement('div');gp.className='gc';gp.innerHTML=genreAll().map(x=>`<button type="button">${esc(x)}</button>`).join('');gi.closest('label').after(gp);const gm=()=>gp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===gi.value.trim()));gi.oninput=gm;gp.onclick=e=>{const b=e.target.closest('button');if(!b)return;gi.value=gi.value.trim()===b.textContent?'':b.textContent;gm()};gm();
+  // 정보 / 가사 탭
+  F0.querySelector('h3').insertAdjacentHTML('afterend','<nav class="pg et"><button type="button">정보</button><button type="button">가사</button></nav>');const ly=$('f_lyrics').closest('label'),show=n=>{F0.querySelectorAll('label,.gc').forEach(x=>x.hidden=(x===ly)!==!!n);F0.querySelectorAll('.et button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)});if(!n)return;D.scrollTop=0;if(!$('f_lyrics').value)$('f_lyrics').focus()};
+  F0.querySelectorAll('.et button').forEach((b,i)=>b.onclick=()=>show(i));show(tab?1:0)};
 const remove=async t=>{const w=lists.map(l=>l.ids.indexOf(t.id)),was=cur===t;
   if(was){gen++;hide();cur=null;setP(false);$('mini').hidden=true;full(false)}
   const qi=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(qi>=0&&qi<=pos)pos--;
