@@ -285,9 +285,12 @@ const drErr=async r=>{const s=JSON.stringify(await r.json().catch(()=>({})));ret
 const fresh=new Set;const drive={at:0,busy:null,md:{},ren:0,
   on:()=>!!(set.g?.f&&set.g?.k),
   async list(){const out=[];let p='';do{const r=await fetch(GAPI+'?'+new URLSearchParams({q:`'${set.g.f}' in parents and trashed=false`,fields:'nextPageToken,files(id,name,mimeType,md5Checksum)',orderBy:'createdTime',pageSize:'1000',key:set.g.k,...(p?{pageToken:p}:{})}));if(!r.ok)throw await drErr(r);const j=await r.json();out.push(...(j.files||[]));p=j.nextPageToken||''}while(p);
-    return out.filter(f=>/^audio\//.test(f.mimeType||'')||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name))},
+    // '함성'이라는 이름의 파일은 곡이 아니라 공연장 함성으로 쓴다
+    const au1=out.filter(f=>/^audio\//.test(f.mimeType||'')||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name)),isC=f=>/^함성( ?\(\d+\))?\.\w+$/.test(f.name.normalize('NFC').trim()),c=au1.find(isC),k=c?c.id+'|'+(c.md5Checksum||''):'';
+    if(k!==(set.ch||'')){const o=(set.ch||'').split('|')[0];if(o)del('kv','f:'+o).catch(()=>{});set.ch=k;saveK();cheers=null;for(const[r,u]of ready)if(r.includes('|')&&au.src!==u){URL.revokeObjectURL(u);ready.delete(r)}if(c)drive.file(c.id).catch(()=>{})}
+    drive.n=au1.length;return au1.filter(f=>!isC(f))},
   scan(){return drive.busy||=drive.scan1().finally(()=>drive.busy=null)},
-  async scan1(){if(!drive.on())return 0;const key=set.g.f+set.g.k,fs=await drive.list();if(!drive.on()||set.g.f+set.g.k!==key)return 0;drive.at=Date.now();bad.clear();drive.ren=0;if(!fs.length)return -1;let n=0;for(const f of fs)drive.md[f.id]=f.md5Checksum||'';
+  async scan1(){if(!drive.on())return 0;const key=set.g.f+set.g.k,fs=await drive.list();if(!drive.on()||set.g.f+set.g.k!==key)return 0;drive.at=Date.now();bad.clear();drive.ren=0;if(!fs.length)return drive.n?0:-1;let n=0;for(const f of fs)drive.md[f.id]=f.md5Checksum||'';
     const x=new Set(set.g.x||[]),has=new Set(tracks.map(t=>t.dr).filter(Boolean)),ids=new Set(fs.map(f=>f.id)),flat=s=>(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
     const clean=q=>q.normalize('NFC').replace(/\.\w{2,4}$/,'').replace(/ ?\(\d+\)$/,'').trim()||q;
     // 드라이브에서 이름을 바꾸면 제목도 따라 바꾼다
@@ -335,7 +338,10 @@ const chorus=(b,want)=>{const L=b.getChannelData(0),r=b.numberOfChannels>1?b.get
   const sc=[];for(let i=Math.max(16,n*.1|0);i<Math.min(n-W,n*.86);i++){let best=0;for(let j=0;j<n-W;j++){if(Math.abs(i-j)<30)continue;let z=0;for(let k=0;k<W;k+=2)for(let q=0;q<12;q++)z+=C[i+k][q]*C[j+k][q];if(z>best)best=z}const up=av(eZ,i,8)-av(eZ,i-8,8)+(av(hZ,i,8)-av(hZ,i-8,8))*.7;sc.push([best/(W/2)*1.2+av(eZ,i,W)*.7+av(hZ,i,W)*.5+up*.55,i])}
   sc.sort((a,b)=>b[0]-a[0]);const out=[];for(const[v0,i]of sc){if(out.length>=3||(want===1&&v0<sc[0][0]*.75))break;let at=i,m=-9;for(let k=Math.max(2,i-6);k<=Math.min(n-3,i+6);k++){const v=av(eZ,k,2)-av(eZ,k-2,2)+av(hZ,k,2)-av(hZ,k-2,2);if(v>m){m=v;at=k}}if(out.every(y=>Math.abs(y-at/2)>25))out.push(at/2)}return want===1&&out.length?[Math.min(...out)]:out};
 // 함성: 실제 콘서트 관중 녹음(CC0, CREDITS.md). [함성, 잔잔한 객석]
-const crowd=async O=>cheers||=await Promise.all(['crowd-cheer.mp3?2','crowd-bed.mp3'].map(async f=>{const b=await new O(2,1,HR).decodeAudioData(await(await fetch(f)).arrayBuffer());let e=0;const a=b.getChannelData(0);for(let i=0;i<a.length;i+=7)e+=a[i]*a[i];const k=.1/Math.sqrt(e/(a.length/7)||1);for(const ch of[0,1]){const x=b.getChannelData(ch);for(let i=0;i<x.length;i++)x[i]*=k}return b}));
+const crowd=async O=>cheers||=await(async()=>{const my=(set.ch||'').split('|')[0],get1=async f=>(await fetch(f)).arrayBuffer(),dec=async a=>new O(2,1,HR).decodeAudioData(a);
+  const mine=my?await drive.file(my).then(b=>b.arrayBuffer()).then(dec).catch(()=>null):null,L=[mine||await dec(await get1('crowd-cheer.mp3?2')),await dec(await get1('crowd-bed.mp3'))];
+  // 가장 큰 2초를 기준으로 크기를 맞춘다
+  L.forEach((b,n)=>{const a=b.getChannelData(0),W=HR*2;let m=0;for(let i=0;i<a.length;i+=HR/2){let e=0,c=0;for(let j=i;j<Math.min(a.length,i+W);j+=7){e+=a[j]*a[j];c++}m=Math.max(m,e/W*7)}const k=(n?.1:.135)/Math.sqrt(m||1);for(let ch=0;ch<b.numberOfChannels;ch++){const x=b.getChannelData(ch);for(let i=0;i<x.length;i++)x[i]*=k}});return L})();
 const wet=t=>{const mode=hm(),k=t.dr+'|'+mode;return wetQ=wetQ.catch(()=>{}).then(async()=>{if(!mode||mode!==hm()||ready.has(k))return ready.get(k);const b=await drive.file(t.dr),O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   const src=await new O(2,1,HR).decodeAudioData(await b.arrayBuffer()),n=src.length+Math.round(HR*(mode==='c'?5.5:1.6)),c=new O(2,n,HR);
   if(!hallIR){hallIR=[0,1].map(ch=>{const L=Math.round(HR*2.6),a=new Float32Array(L);let y=0;for(let i=0;i<L;i++){const s=i/HR,g=Math.min(1,s/.02)*Math.exp(-s*2.7),k=.62*Math.exp(-s*1.5)+.10;y+=k*((Math.random()*2-1)-y);a[i]=y*g}
@@ -343,11 +349,11 @@ const wet=t=>{const mode=hm(),k=t.dr+'|'+mode;return wetQ=wetQ.catch(()=>{}).the
   const ir=c.createBuffer(2,hallIR[0].length,HR);hallIR.forEach((a,i)=>ir.copyToChannel(a,i));
   const x=c.createBufferSource(),dry=c.createGain(),w=c.createGain(),de=c.createDelay(.1),hp=c.createBiquadFilter(),cv=c.createConvolver(),sh=c.createBiquadFilter();x.buffer=src;cv.buffer=ir;dry.gain.value=.92;w.gain.value=1;de.delayTime.value=.026;hp.type='highpass';hp.frequency.value=180;sh.type='highshelf';sh.frequency.value=6500;sh.gain.value=-1;
   x.connect(sh);sh.connect(dry);dry.connect(c.destination);x.connect(de);de.connect(hp);hp.connect(cv);cv.connect(w);w.connect(c.destination);x.start();
-  const cr=await crowd(O).catch(()=>null);if(cr){const[big,low]=cr,d0=src.getChannelData(0),D=src.duration,q=[],full=mode==='c';for(let i=0;i+HR/2<d0.length;i+=HR/2){let e=0;for(let j=0;j<HR/2;j+=9)e+=d0[i+j]**2;q.push(Math.sqrt(e/(HR/18)))}
+  const cr=await crowd(O).catch(()=>null);if(cr){const[big,low]=cr,Bd=Math.min(12,big.duration),d0=src.getChannelData(0),D=src.duration,q=[],full=mode==='c';for(let i=0;i+HR/2<d0.length;i+=HR/2){let e=0;for(let j=0;j<HR/2;j+=9)e+=d0[i+j]**2;q.push(Math.sqrt(e/(HR/18)))}
     const all=Math.sqrt(q.reduce((a,x)=>a+x*x,0)/(q.length||1))||.05,bus=c.createGain(),bw=c.createGain();bus.gain.value=all/.1;bw.gain.value=.55;bus.connect(c.destination);bus.connect(bw);bw.connect(cv);
     const put=(b,at,g,fi,hold,fo,loop)=>{const s=c.createBufferSource(),v=c.createGain();s.buffer=b;s.loop=!!loop;s.playbackRate.value=loop?1:.94+Math.random()*.12;v.gain.setValueAtTime(fi?0:g,at);if(fi)v.gain.linearRampToValueAtTime(g,at+fi);v.gain.setValueAtTime(g,at+fi+hold);v.gain.linearRampToValueAtTime(0,at+fi+hold+fo);s.connect(v);v.connect(bus);s.start(at);s.stop(at+fi+hold+fo)};
     if(full){put(big,0,.8,0,1.8,5);put(low,0,.12,2,Math.max(1,D-4),2,true)}
-    const ch=chorus(src,full?3:1);dbg('후렴 '+t.title+' '+ch.map(x=>fmt(x)));ch.forEach(x=>put(big,Math.max(0,x-.5),full?.6:.75,.7,2.6,5));
+    const ch=chorus(src,full?3:1);dbg('후렴 '+t.title+' '+ch.map(x=>fmt(x)));ch.forEach(x=>put(big,Math.max(0,x-.9),full?.6:.75,.4,Bd*.42,Bd*.45));
     if(full){const E=Math.max(0,D-3.5);put(big,E,.95,1.8,3.4,3.2)}}
   const out=await c.startRendering(),A=out.getChannelData(0),B=out.getChannelData(1),S0=src.getChannelData(0);let pk=0,e0=0,e1=0;for(let i=0;i<n;i+=3){const p=Math.max(Math.abs(A[i]),Math.abs(B[i]));if(p>pk)pk=p;if(i<S0.length){e0+=S0[i]*S0[i];e1+=A[i]*A[i]}}
   const g=e1?Math.min(4,Math.sqrt(e0/e1)*1.14):1,Bk=64,nb=Math.ceil(n/Bk),lim=new Float32Array(nb+1).fill(1);if(pk*g>.97){const raw=new Float32Array(nb);for(let k=0;k<nb;k++){let m=0;for(let i=k*Bk,z=Math.min(n,i+Bk);i<z;i++)m=Math.max(m,Math.abs(A[i]),Math.abs(B[i]));raw[k]=Math.min(1,.96/(m*g||1))}
@@ -386,7 +392,7 @@ au.addEventListener('playing',()=>{if(!live||!isDr(cur))return;setP(true);sessio
   const i=seekIdx(1,true,true),n=i>=0&&byId(queue[i]);drive.tidy(t.dr,n&&n.dr);drive.file(t.dr).catch(()=>{}).then(()=>g===gen&&hallCur()).then(()=>g===gen&&drive.prep(n)).catch(()=>{})});
 au.addEventListener('error',()=>{if(!live||!isDr(cur))return;const t=cur,g=gen,net=viaNet;live=false;if(!net){setP(false);toast('이 파일은 재생하지 못했어요');return}
   drive.prep(t).then(u=>{if(g===gen)drSet(u,false)},e=>{if(g!==gen)return;dbg('MP3 오류 '+e.message);setP(false);if(t.su&&navigator.onLine){bad.add(t.dr);load(t.id)}else toast(navigator.onLine?e.message.replace('폴더','파일'):'인터넷이 없고 저장된 곡도 아니에요')})});
-const saveAll=async()=>{const a=tracks.filter(t=>t.dr);let n=0;for(const t of a){try{toast(`저장하는 중 ${n+1}/${a.length}`);await drive.file(t.dr);n++}catch(e){toast(navigator.onLine?e.message:'인터넷 연결을 확인해 주세요');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(n+'곡을 이 기기에 저장했어요')};
+const saveAll=async()=>{const a=tracks.filter(t=>t.dr);let n=0;if(set.ch)await drive.file(set.ch.split('|')[0]).catch(()=>{});for(const t of a){try{toast(`저장하는 중 ${n+1}/${a.length}`);await drive.file(t.dr);n++}catch(e){toast(navigator.onLine?e.message:'인터넷 연결을 확인해 주세요');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(n+'곡을 이 기기에 저장했어요')};
 const drSay=n=>toast(n<0?'폴더에 음악 파일이 없어요':[n&&n+'곡을 가져왔어요',drive.ren&&drive.ren+'곡 제목을 바꿨어요'].filter(Boolean).join(', ')||'바뀐 게 없어요');
 const drForm=()=>form('Google Drive',[['f','폴더 링크',set.g?.f?'https://drive.google.com/drive/folders/'+set.g.f:''],['k','API 키',set.g?.k||'']],v=>{const f=v.f.match(/folders\/([\w-]{10,})/)?.[1]||v.f.match(/[?&]id=([\w-]{10,})/)?.[1]||v.f.match(/^[\w-]{20,}$/)?.[0];
   if(!f){toast('폴더 링크를 확인해 주세요');return false}if(!/^[\w.-]{20,}$/.test(v.k)){toast('API 키를 확인해 주세요');return false}
