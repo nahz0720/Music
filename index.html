@@ -73,8 +73,8 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .np .hit{flex:1;text-align:left;display:flex;align-items:center;gap:14px}#mc .lp{--d:44px}.np b,.np small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np b{font-size:15px;font-weight:400;line-height:1.35}.np small{font-size:13px;color:var(--sub);line-height:1.35}
 .np>div{display:flex;flex:none;margin-right:-2px}.np>div .ic{width:42px}
-.full{position:fixed;inset:0;z-index:20;background:#0c0c0cc4;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);display:flex;flex-direction:column;padding:calc(12px + var(--t)) 0 calc(28px + var(--b));transform:translateY(102%);visibility:hidden;transition:transform .28s ease,visibility .28s;overflow:hidden}
-.full.open{transform:none;visibility:visible}body:has(.full.open){overflow:hidden}body:has(.full.open) .dock{opacity:0}body.ly .full{background:#0c0c0ce0}.fh>div{display:flex}
+.full{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(12px + var(--t)) 0 calc(28px + var(--b));transform:translateY(102%);visibility:hidden;transition:transform .28s ease,visibility .28s;overflow:hidden}
+.full.open{transform:none;visibility:visible}.fh>div{display:flex}
 .full>*{width:100%;max-width:480px;margin-inline:auto;padding-inline:24px;position:relative}
 #disc{flex:1;min-height:110px;margin-block:10px 26px;display:grid;place-items:center;container-type:size}#disc .lp{--d:min(100cqw,100cqh,460px)}
 .fh{display:flex;justify-content:space-between;padding-inline:12px!important}.fh{z-index:1}.fh svg{filter:drop-shadow(0 0 4px #000c)}
