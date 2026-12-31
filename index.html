@@ -428,7 +428,22 @@ const invited=()=>{const v=inv(location.hash);if(!v||set.g?.f===v.f||set.iv===v.
   if(drive.on()||tracks.length||sync.want()){toast('This device already has music connected');return}joinIn(v)};
 addEventListener('hashchange',invited);
 const pasteInv=()=>form('Invite link',[['l','Paste the link you received','']],v=>{const x=inv(v.l);if(!x){toast('Please check the invite link');return false}joinIn(x)});
-const drMenu=()=>drive.on()?menu('Google Drive',[['Download all to this device',saveAll],['Settings',drForm],['Invite a friend',invite],['Disconnect',()=>{set.g={f:'',k:'',x:[]};saveK();toast('Disconnected')},'del']]):menu('Google Drive',[['I have an invite link',pasteInv],['Folder link and API key',drForm]]);
+// 연결 검사: 어디서 막히는지 단계별로 보여 준다. 키와 폴더 주소는 표시하지 않는다
+const drTest=async()=>{const L=[],show=end=>sheet(`<h3>Connection check</h3><p class="iv" style="white-space:pre-line">${esc(L.join('\n'))}${end?'':'\n…'}</p><div class="ok"><button type="button" class="p">Close</button></div>`)||(D.querySelector('.ok button').onclick=()=>D.close());
+  const lim=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('시간 초과')),ms))]);
+  const hit=async(name,u,o)=>{const t0=Date.now();let m;try{const r=await lim(fetch(u,{cache:'no-store',...o}),12000);const j=r.ok?null:await r.json().catch(()=>null);m=r.ok?'정상 '+r.status:'거절 '+r.status+' '+(j?.error?.errors?.[0]?.reason||j?.error?.status||'')}
+      catch(e){m='끊김 ('+e.message+')';try{await lim(fetch(u,{mode:'no-cors',cache:'no-store'}).then(r=>r.body?.cancel?.()),12000);m+=' / 구글이 막음'}catch{m+=' / 폰이나 인터넷에서 막음'}}
+      L.push(name+': '+m+' '+((Date.now()-t0)/1000).toFixed(1)+'초');show()};
+  const snd=(name,u)=>new Promise(y=>{const a=new Audio,t0=Date.now(),z=m=>{clearTimeout(k);a.oncanplay=a.onerror=null;a.removeAttribute('src');a.load();L.push(name+': '+m+' '+((Date.now()-t0)/1000).toFixed(1)+'초');show();y()},k=setTimeout(()=>z('시간 초과'),12000);a.preload='auto';a.muted=true;a.oncanplay=()=>z('정상');a.onerror=()=>z('실패 '+(a.error?.code||''));a.src=u;a.load()});
+  const v=navigator.userAgent.match(/OS (\d+[_\d]*) like/)?.[1].replace(/_/g,'.');L.push((v?'iOS '+v:navigator.platform)+(matchMedia('(display-mode:standalone)').matches||navigator.standalone?' · 홈 화면 앱':' · 브라우저')+(/KAKAO/i.test(navigator.userAgent)?' (카톡)':'')+' · v2');show();
+  const q=cur?.dr?cur:tracks.find(t=>t.dr);let id=q?.dr;
+  await hit('1 목록',GAPI+'?'+new URLSearchParams({q:`'${set.g.f}' in parents and trashed=false`,fields:'files(id)',pageSize:'1',key:set.g.k}));
+  if(!id){L.push('곡이 없어서 여기까지만 검사했어요');show(true);return}
+  await hit('2 파일 정보',GAPI+'/'+id+'?fields=name,size,mimeType&key='+set.g.k);
+  try{const j=await(await fetch(GAPI+'/'+id+'?fields=name,size,mimeType&key='+set.g.k)).json();if(j.size)L.push('   '+(j.mimeType||'')+' '+(j.size/1048576).toFixed(1)+'MB')}catch{}
+  await hit('3 파일 앞부분',media(id),{headers:{Range:'bytes=0-999'}});await hit('4 파일 받기',media(id));
+  await snd('5 바로 재생',media(id));await snd('6 다른 주소로 재생',alt(id));L.push('끝. 이 화면을 캡처해 주세요');show(true)};
+const drMenu=()=>drive.on()?menu('Google Drive',[['Download all to this device',saveAll],['Connection check',drTest],['Settings',drForm],['Invite a friend',invite],['Disconnect',()=>{set.g={f:'',k:'',x:[]};saveK();toast('Disconnected')},'del']]):menu('Google Drive',[['I have an invite link',pasteInv],['Folder link and API key',drForm]]);
 const drAuto=()=>{if(drive.on()&&navigator.onLine&&Date.now()-drive.at>6e4)drive.scan().then(n=>(n>0||drive.ren||drive.gone)&&drSay(n),e=>dbg('드라이브 '+e.message))};
 
 /* ---------- 유튜브 ---------- */
