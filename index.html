@@ -48,7 +48,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 #mc .lp,#disc .lp{animation:turn 9s linear infinite paused}body.play #mc .lp,body.play #disc .lp{animation-play-state:running}body.play .row.on .lp{animation:turn 9s linear infinite}
 .tx{flex:1}.tx b,.tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx b{font-weight:400;font-size:17px;line-height:1.35}.tx small{color:var(--sub);font-size:13px;line-height:1.5}
-.row.on b{font-weight:500}.row .ic{color:var(--sub);margin-right:-10px}.row .hand{margin-right:0;color:#6f6f6b}
+.row.on b{font-weight:500}.row .ic{color:var(--sub);margin-right:-10px}.row .hand{margin-right:0;color:#6f6f6b}.row .ht{width:40px;margin:0 -8px 0 4px;color:#6f6f6b}.row .ht svg{width:20px;height:20px}.row .ht.on{color:var(--ink)}
 .cp{display:block;width:100%;margin-top:10px;color:var(--sub);font-size:15px}
 .none{padding:56px 0;color:var(--sub);text-align:center}.empty{padding-top:40px}.empty .lp{--d:min(70vw,300px);margin:auto}#more.err::after{content:'';position:absolute;top:10px;right:7px;width:6px;height:6px;border-radius:50%;background:#ff8a75}
 .ad{display:block;margin:34px auto 0;padding:0 26px;border:1px solid #3a3a3a}
@@ -106,7 +106,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:
   <button id="disc" aria-label="가사 보기"></button><div id="ly" tabindex="0" aria-label="가사"></div><button id="lm" aria-label="가사 전체 보기" hidden><span></span></button>
   <div class="nm"><div><h2 id="ft"></h2><p id="fs"></p></div><button class="ic" id="hall" aria-label="공연장 효과"><svg class="i"><path d="M3 19.500V12a9 9 0 0118 0v7.500M7 19.500V13a5 5 0 0110 0v6.500M11 19.500V14a1 1 0 012 0v5.500"/></svg><em>+</em></button><button class="ic" id="fl" aria-label="즐겨찾기"></button></div>
   <div id="stage"></div>
-  <div id="sy" hidden><div class="sh"><button id="syx">취소</button><b>가사 맞추기</b><button id="sys">저장</button></div><div id="syl"></div><div class="sb"><button id="syb">한 줄 뒤로</button><button id="syp">멈춤</button></div><button id="syt"></button></div>
+  <div id="sy" hidden><div class="sh"><button id="syx">취소</button><b>가사 싱크</b><button id="sys">저장</button></div><div id="syl"></div><div class="sb"><button id="syb">한 줄 뒤로</button><button id="syp">멈춤</button></div><button id="syt"></button></div>
   <div id="sk"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치"><div class="tm"><span id="t0">0:00</span><span id="t1">0:00</span></div></div>
   <div class="ct"><button class="ic" id="shuf" aria-label="셔플"><svg class="i"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg></button><button class="ic" id="prev" aria-label="이전 곡"><svg class="i"><path d="M18 5L8 12l10 7zM5 5v14"/></svg></button><button class="ic big" id="pp" aria-label="재생"></button><button class="ic" id="next" aria-label="다음 곡"><svg class="i"><path d="M6 5l10 7-10 7zM19 5v14"/></svg></button><button class="ic" id="rep" aria-label="반복"><svg class="i"><path d="M4 11V9a3 3 0 013-3h13l-3-3M20 13v2a3 3 0 01-3 3H4l3 3"/></svg><em></em></button></div>
 </section>
@@ -122,6 +122,7 @@ dialog .m{display:block;width:100%;text-align:left;min-height:52px;border-bottom
 dialog .m.del{color:#ff8a75}
 dialog label{display:block;font-weight:400;font-size:15px;margin-bottom:12px}
 dialog label input,dialog label textarea{margin-top:5px;font-weight:400}
+.gc{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 16px}.gc button{border:1px solid #3a3a3a;padding:0 13px;font-size:14px;min-height:38px;color:var(--sub)}.gc button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cv{display:flex;align-items:center;gap:14px;margin-bottom:16px}.cv .lp{--d:84px}.cv button{border:1px solid #3a3a3a;padding:0 16px;font-size:15px}
 .ok{display:flex;gap:8px;margin-top:6px}.ok button{flex:1;min-height:50px;border:1px solid #3a3a3a}
 .ok .p{background:var(--ink);color:var(--bg)}
@@ -139,7 +140,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const PLAY='<svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>',STOP='<svg class="i" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>',PAUSE='<svg class="i" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg>';
-const heart=on=>`<svg class="i ${on?'f':''}"><path d="M12 20S4 15 4 9a4 4 0 018-1.5A4 4 0 0120 9c0 6-8 11-8 11z"/></svg>`;
+const heart=on=>`<svg viewBox="0 0 24 24" class="i ${on?'f':''}"><path d="M12 20S4 15 4 9a4 4 0 018-1.5A4 4 0 0120 9c0 6-8 11-8 11z"/></svg>`;
 const DOTS='<svg class="i f"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
 
 /* ---------- 저장소: tracks(곡 링크·정보) / kv(재생목록·설정) ---------- */
@@ -182,16 +183,14 @@ const singer=n=>(n||'').replace(/ - (Topic|주제)$/,'').trim();
 const shown=()=>{const at=id=>{const i=(set.order||[]).indexOf(id);return i<0?-1:i};return [...tracks].sort((x,y)=>at(x.id)-at(y.id)||y.at-x.at)};
 const HAND='<button class="ic hand" aria-label="끌어서 순서 바꾸기"><svg class="i"><path d="M5 9h14M5 15h14"/></svg></button>';
 const lp=t=>`<span class="lp">${cover(t)}</span>`;
-const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}">${lp(t)}<span class="tx"><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></span><span class="tm1">${t.dur?fmt(t.dur):''}</span></button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 메뉴">${DOTS}</button></div>`;
+const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}">${lp(t)}<span class="tx"><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></span><span class="tm1">${t.dur?fmt(t.dur):''}</span></button><button class="ic ht${t.like?' on':''}" data-like="${esc(t.id)}" aria-label="즐겨찾기" aria-pressed="${!!t.like}">${heart(t.like)}</button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 메뉴">${DOTS}</button></div>`;
 const draw=()=>{paint();top1();place()};
 // 장르: 고르면 목록과 재생이 그 장르만 된다
 const genres=()=>{const m=new Map;for(const t of shown())if(t.genre)m.set(t.genre,(m.get(t.genre)||0)+1);return[...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
 const view=()=>{const a=shown();return set.pg==='fav'?a.filter(t=>t.like):set.gf?a.filter(t=>t.genre===set.gf):a};
 const paintG=()=>{const g=genres();if(set.gf&&!g.includes(set.gf))set.gf='';$('pg').hidden=!tracks.length;$('pg').querySelectorAll('button').forEach(b=>{const on=b.dataset.p===(set.pg||'');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('gn').hidden=!g.length||set.pg==='fav';$('gn').innerHTML=g.length?['',...g].map(x=>`<button data-g="${esc(x)}" class="${x===(set.gf||'')?'on':''}" aria-pressed="${x===(set.gf||'')}">${esc(x||'All')}</button>`).join(''):''};
 const GEN=['K-POP','인디','발라드','R&B','힙합','록','댄스','어쿠스틱','시티팝','J-POP','팝'],genreAll=()=>{const g=genres();return[...g,...GEN.filter(x=>!g.includes(x))]};
-const setGenre=t=>{const put1=v=>{t.genre=v;saveT(t);draw();if(cur===t)now();toast(v?`${t.title} · ${v}`:'장르를 뺐어요')},g=genreAll();
-  menu('장르 · '+t.title,[['직접 쓰기',()=>form('장르',[['g','장르 이름',t.genre||'']],v=>{put1(v.g)})],...g.map(x=>[(t.genre===x?'✓ ':'')+x,()=>put1(x)]),...(t.genre?[['장르 빼기',()=>put1(''),'del']]:[])])};
-const paint=()=>{paintG();const a=view();$('list').innerHTML=a.length?a.map(rowH).join(''):tracks.length?'<div class="none">재생 화면에서 하트를 누른 곡이 여기 모여요</div>':`<div class="empty">${lp({id:'x',title:''})}<button class="ad" data-add>Google Drive</button></div>`};
+const paint=()=>{paintG();const a=view();$('list').innerHTML=a.length?a.map(rowH).join(''):tracks.length?'<div class="none">하트를 누른 곡이 여기 모여요</div>':`<div class="empty">${lp({id:'x',title:''})}<button class="ad" data-add>Google Drive</button></div>`};
 
 /* ---------- 재생 ---------- */
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -261,7 +260,7 @@ const syOpen=async t=>{if(!t.lyrics){edit(t);return}if(cur!==t)start(shown().map
   // 되감기가 확실하도록 받아 둔 파일로 튼다
   const u=await drive.prep(t).catch(()=>null);if(sy!==me)return;const go0=()=>{lastT=0;au.currentTime=0;au.play().catch(()=>{});sy&&syDraw()};if(u&&!au.src.startsWith('blob:')){lastT=0;live=true;au.src=u;au.addEventListener('loadedmetadata',go0,{once:true});au.load()}else go0()};
 const syDraw=()=>{if(!sy)return;const n=sy.at.length,P=$('syl').querySelectorAll('p');P.forEach((p,i)=>p.className=i<n?'ok':i===n?'on':'');const q=P[Math.min(n,P.length-1)];$('syl').scrollTo({top:q.offsetTop-$('syl').offsetTop+q.offsetHeight/2-$('syl').clientHeight/2,behavior:'smooth'});
-  $('syt').textContent=n>=P.length?'다 맞췄어요. 저장을 누르세요':'밝은 줄이 시작될 때 누르기';$('syt').disabled=n>=P.length;$('sys').style.opacity=n>2?1:.35;$('syb').style.opacity=n?1:.35;$('syp').textContent=au.paused?'이어 듣기':'멈춤'};
+  $('syt').textContent=n>=P.length?'끝났어요. 저장을 누르세요':'밝은 줄이 시작될 때 누르기';$('syt').disabled=n>=P.length;$('sys').style.opacity=n>2?1:.35;$('syb').style.opacity=n?1:.35;$('syp').textContent=au.paused?'이어 듣기':'멈춤'};
 const syTap=()=>{if(!sy||au.paused||sy.at.length>=sy.idx.length)return;const x=Math.max(0,au.currentTime-.15),l=sy.at.at(-1)??-1;if(x-l<.12)return;sy.at.push(x);syDraw()};
 const syBack=()=>{if(!sy?.at.length)return;sy.at.pop();lastT=0;au.currentTime=Math.max(0,(sy.at.at(-1)??0)-1.5);au.play().catch(()=>{});syDraw()};
 const syClose=()=>{sy=null;$('sy').hidden=true};
@@ -269,7 +268,7 @@ const sySave=()=>{if(!sy)return;const{t,raw,idx,at}=sy,n=at.length;if(n<3){toast
   // 다 못 누른 줄은 남은 시간에 고르게 나눠 둔다
   const D=t.dur||au.duration,l=at[n-1];for(let i=n;i<idx.length;i++)at.push(l+(Math.max(D-3,l+1)-l)*(i-n+1)/(idx.length-n+1));
   idx.forEach((r,i)=>{const x=at[i],m=Math.floor(x/60),z=(x-m*60).toFixed(2).padStart(5,'0');raw[r]=`[${String(m).padStart(2,'0')}:${z}] ${raw[r].trim()}`});
-  t.lyrics=raw.join('\n');saveT(t);syClose();lyDraw();tick();toast('가사를 맞췄어요')};
+  t.lyrics=raw.join('\n');saveT(t);syClose();lyDraw();tick();toast('가사 싱크를 저장했어요')};
 $('syx').onclick=syClose;$('sys').onclick=sySave;$('syb').onclick=syBack;$('syp').onclick=()=>{au.paused?au.play().catch(()=>{}):au.pause()};$('syt').onpointerdown=e=>{e.preventDefault();syTap()};$('syt').onkeydown=e=>{if((e.code==='Space'||e.key==='Enter')&&!e.repeat){e.preventDefault();syTap()}};
 const lyShow=v=>{document.body.classList.toggle('ly',v);if(v){lyHold=0;lyDraw();tick()}};
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;lyTick(t,Math.min(d,cur?.dur||d));
@@ -437,15 +436,16 @@ let tid;const toast=(m,undo)=>{const e=$('toast');e.innerHTML=`<span>${esc(m)}</
 const D=$('dlg');D.onclick=e=>{if(e.target===D)D.close()};
 const sheet=h=>{D.innerHTML=h;if(!D.open)D.showModal();D.scrollTop=0};
 const menu=(title,items)=>{sheet(`<h3>${esc(title)}</h3>`+items.map((x,i)=>`<button class="m ${x[2]||''}" data-i="${i}">${esc(x[0])}</button>`).join(''));D.querySelectorAll('.m').forEach(b=>b.onclick=()=>{D.close();items[b.dataset.i][1]()})};
-const form=(title,fields,ok)=>{sheet(`<form><h3>${esc(title)}</h3>${fields.map(f=>`<label>${esc(f[1])}${f[3]?`<textarea id="f_${f[0]}">${esc(f[2])}</textarea>`:`<input id="f_${f[0]}" value="${esc(f[2])}" autocomplete="off"${f[4]?` list="l_${f[0]}"`:''}>${f[4]?`<datalist id="l_${f[0]}">${f[4].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:''}`}</label>`).join('')}<div class="ok"><button type="button">취소</button><button class="p">저장</button></div></form>`);
+const form=(title,fields,ok)=>{sheet(`<form><h3>${esc(title)}</h3>${fields.map(f=>`<label>${esc(f[1])}${f[3]?`<textarea id="f_${f[0]}">${esc(f[2])}</textarea>`:`<input id="f_${f[0]}" value="${esc(f[2])}" autocomplete="off">`}</label>`).join('')}<div class="ok"><button type="button">취소</button><button class="p">저장</button></div></form>`);
   D.querySelector('.ok [type=button]').onclick=()=>D.close();D.querySelector('form').onsubmit=e=>{e.preventDefault();if(ok(Object.fromEntries(fields.map(f=>[f[0],$('f_'+f[0]).value.trim()])))!==false)D.close()}};
 const refresh=()=>{draw();now()};
-const songMenu=t=>menu(t.title,[[t.like?'즐겨찾기 빼기':'즐겨찾기 추가',()=>{like(t);toast(t.like?'즐겨찾기에 넣었어요':'즐겨찾기에서 뺐어요')}],['정보 수정',()=>edit(t)],[t.genre?'장르 ('+t.genre+')':'장르 정하기',()=>setGenre(t)],
-  ...(t.dr?[[t.lyrics?'가사 맞추기':'가사 넣기',()=>t.lyrics?syOpen(t):edit(t)]]:[]),
+const songMenu=t=>menu(t.title,[['정보 수정',()=>edit(t)],
+  ...(t.dr?[[t.lyrics?'가사 싱크':'가사 넣기',()=>t.lyrics?syOpen(t):edit(t)]]:[]),
   // 드라이브 곡은 드라이브에서 지우면 빠진다. 전에 링크로 넣은 곡만 여기서 연다·지운다
   ...(t.dr?[]:[[src(t)+' 앱에서 열기',()=>{const a=document.createElement('a');a.href=href(t);a.target='_blank';a.rel='noopener';a.click()}],['곡 삭제',()=>remove(t),'del']])]);
-const edit=t=>{let pick;const had=t.cover;form('정보 수정',[['title','제목',t.auto?'':t.title],['artist','가수',t.artist||''],['genre','장르',t.genre||'',0,genreAll()],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{if(v.title&&v.title!==t.title)t.ed=true;if(!v.title)v.title=t.title;t.auto=false;Object.assign(t,v,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});if(pick!==undefined){const u=urls.get(t.id);if(u)URL.revokeObjectURL(u);urls.delete(t.id);if(pick)t.cover=pick;else delete t.cover}saveT(t);refresh()});
+const edit=t=>{let pick;const had=t.cover;form('정보 수정',[['title','제목',t.auto?'':t.title],['artist','가수',t.artist||''],['genre','장르 (고르거나 직접 쓰기)',t.genre||''],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{if(v.title&&v.title!==t.title)t.ed=true;if(!v.title)v.title=t.title;t.auto=false;Object.assign(t,v,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});if(pick!==undefined){const u=urls.get(t.id);if(u)URL.revokeObjectURL(u);urls.delete(t.id);if(pick)t.cover=pick;else delete t.cover}saveT(t);refresh()});
   const F0=D.querySelector('form');F0.querySelector('h3').insertAdjacentHTML('afterend',`<div class="cv"><span class="lp">${cover(t)}</span><button type="button" id="cvb">커버 바꾸기</button>${had?'<button type="button" id="cvx">빼기</button>':''}</div>`);
+  const gi=$('f_genre'),gp=document.createElement('div');gp.className='gc';gp.innerHTML=genreAll().map(x=>`<button type="button">${esc(x)}</button>`).join('');gi.closest('label').after(gp);const gm=()=>gp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===gi.value.trim()));gi.oninput=gm;gp.onclick=e=>{const b=e.target.closest('button');if(!b)return;gi.value=gi.value.trim()===b.textContent?'':b.textContent;gm()};gm();
   const L=F0.querySelector('.cv .lp');$('cvb').onclick=()=>{$('cover').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;pick=f;const im=new Image;im.alt='';im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);L.replaceChildren(im)};$('cover').click()};
   if($('cvx'))$('cvx').onclick=()=>{pick=null;L.innerHTML=cover({...t,id:'x'+t.id,cover:null})}};
 const remove=async t=>{const w=lists.map(l=>l.ids.indexOf(t.id)),was=cur===t;
@@ -497,7 +497,7 @@ const drop=()=>{const o=[...document.querySelectorAll('#list .hit')].map(b=>b.da
 /* ---------- 버튼 ---------- */
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('add'in d)return drMenu();
   if(d.play){const vw=new Set(view().map(t=>t.id));if(cur?.id===d.play&&queue.length===view().length&&queue.every(i=>vw.has(i)))toggle();else if(cur?.id===d.play){base=view().map(t=>t.id);queue=set.shuffle?[cur.id,...mix(base.filter(x=>x!==cur.id))]:[...base];pos=set.shuffle?0:queue.indexOf(cur.id);toggle()}else start(view().map(t=>t.id),d.play)}
-  else if(d.menu)songMenu(byId(d.menu))};
+  else if(d.like)like(byId(d.like));else if(d.menu)songMenu(byId(d.menu))};
 $('pg').onclick=e=>{const b=e.target.closest('button');if(!b)return;set.pg=b.dataset.p;saveK();draw();scrollTo({top:0})};
 $('gn').onclick=e=>{const b=e.target.closest('button');if(!b)return;set.gf=b.dataset.g;saveK();draw();scrollTo({top:0})};
 const like=t=>{t.like=!t.like;saveT(t);draw();if(cur===t)now()};
