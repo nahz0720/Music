@@ -228,7 +228,7 @@ let drag=false;
 let lyT=null,lyFor='',lyHold=0,lyOn=-1;
 const lyDraw=()=>{const t=cur,k=t?t.id+(t.lyrics||''):'';if(k===lyFor)return;lyFor=k;lyOn=-1;lyT=null;const e=$('ly');e.scrollTop=0;e.classList.remove('t');
   if(!t?.lyrics){e.innerHTML='<div class="no">가사가 없어요<br><button>가사 넣기</button></div>';e.querySelector('button').onclick=x=>{x.stopPropagation();edit(cur)};return}
-  const L=[];let timed=0;for(const r of t.lyrics.split(/\r?\n/)){const m=r.match(/^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/);
+  const L=[];let timed=0;for(const r of t.lyrics.split(/\r\n?|[\n\v\f\x85\u2028\u2029]/)){const m=r.match(/^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/);
     if(m){for(const x of m[1].matchAll(/\[(\d+):(\d+)(?:[.:](\d+))?\]/g))L.push([+x[1]*60+ +x[2]+(x[3]?+('0.'+x[3]):0),m[2].trim()]);timed++}else if(!/^\s*\[[^\]]*\]\s*$/.test(r))L.push([null,r.trim()])}
   if(timed>2){const a=L.filter(x=>x[0]!=null).sort((x,y)=>x[0]-y[0]);lyT=a.map(x=>x[0]);e.classList.add('t');e.innerHTML=a.map(x=>`<p>${esc(x[1])}</p>`).join('')}
   else e.innerHTML=L.map(x=>x[1]).join('\n').replace(/\n{3,}/g,'\n\n').trim().split('\n').map(x=>`<p>${esc(x)}</p>`).join('')};
@@ -293,7 +293,7 @@ const tags=async(id,b)=>{const u=new Uint8Array(await b.slice(0,3e6).arrayBuffer
     if(k==='USLT'){let j=4;const w=d[0]===1||d[0]===2;if(w){while(j<d.length&&(d[j]||d[j+1]))j+=2;j+=2}else{while(d[j])j++;j++}lyr=new TextDecoder(['latin1','utf-16','utf-16be','utf-8'][d[0]]||'utf-8').decode(d.subarray(j)).replace(/\0/g,'').trim()}
     if(k==='APIC'){let j=1;while(d[j])j++;const mime=String.fromCharCode(...d.subarray(1,j));j+=2;if(d[0]===1||d[0]===2){while(j<d.length&&(d[j]||d[j+1]))j+=2;j+=2}else{while(d[j])j++;j++}pic=new Blob([d.slice(j)],{type:/^image\//.test(mime)?mime:'image/jpeg'})}}
   await tagged(id,art,pic,lyr)};
-const tagged=async(id,art,pic,lyr)=>{
+const tagged=async(id,art,pic,lyr)=>{lyr=lyr.replace(/\r\n?|[\v\f\x85\u2028\u2029]/g,'\n');
   const t=tracks.find(t=>t.dr===id);if(!t)return;let c=false;const nw=fresh.delete(id);if(lyr&&(nw?t.lyrics!==lyr.slice(0,12000):!t.lyrics)){t.lyrics=lyr.slice(0,12000);c=true}if(art&&!t.artist){t.artist=art;c=true}if(pic?.size>200&&(nw||!t.cover)&&!t.img){const o=urls.get(t.id);if(o){URL.revokeObjectURL(o);urls.delete(t.id)}t.cover=pic;c=true}if(c){await saveT(t);draw();if(cur===t)now()}};
 
 /* 공연장 효과: 화면이 꺼져도 끊기지 않게, 울림을 입힌 소리를 미리 만들어 파일처럼 튼다 */
