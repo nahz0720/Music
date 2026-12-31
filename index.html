@@ -33,7 +33,9 @@ svg.f{fill:currentColor}
 <body>
 
 <style>
-main{max-width:560px;margin:auto;padding:calc(18px + var(--t)) 24px calc(110px + var(--b))}
+main{max-width:560px;margin:auto;padding:0 24px calc(110px + var(--b))}
+/* 제목·탭·장르는 위에 붙어 있고 목록만 움직인다 */
+#hd{position:sticky;top:0;z-index:8;background:var(--bg);margin:0 -24px;padding:calc(18px + var(--t)) 24px 0}#hd::after{content:'';position:absolute;inset:100% 0 auto;height:14px;background:linear-gradient(var(--bg),#0c0c0c00);pointer-events:none}
 .top{display:flex;align-items:center;margin-right:-10px}
 h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 #list{padding-top:8px}.pg{display:flex;gap:24px;margin-top:10px}.pg button{font-size:18px;color:#8a8a86;border-bottom:1px solid #0000}.pg button.on{color:var(--ink);border-color:var(--ink)}.gn{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;margin:4px -24px 0;padding:0 24px}.gn::-webkit-scrollbar{display:none}.gn button{flex:none;color:#8a8a86;font-size:14px;white-space:nowrap}.gn button.on{color:var(--ink)}
@@ -56,11 +58,11 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 #slot{width:200px;max-width:100%;height:200px;margin:auto}#slot.w{width:356px}
 </style>
 <main>
-  <div class="top"><h1>MY MUSIC</h1>
+  <div id="hd"><div class="top"><h1>MY MUSIC</h1>
   <button class="ic" id="dsync" aria-label="구글 드라이브와 맞추기"><svg class="i"><path d="M19.500 9.500A8 8 0 005 8.300M4.500 4.500v4h4M4.500 14.500A8 8 0 0019 15.700M19.500 19.500v-4h-4"/></svg></button><button class="ic" id="more" aria-label="설정"><svg class="i" viewBox="0 0 24 24"><path d="M10.300 3h3.400l.5 2.500 1.700 1 2.400-.8 1.700 3-1.900 1.700v2l1.900 1.700-1.700 3-2.400-.8-1.700 1-.5 2.500h-3.400l-.5-2.500-1.700-1-2.400.8-1.700-3 1.900-1.700v-2L4 8.700l1.700-3 2.400.8 1.700-1z"/><circle cx="12" cy="11.400" r="2.900"/></svg></button></div>
-  <div id="stage1" hidden><div id="slot"></div></div>
   <nav class="pg" id="pg" hidden><button data-p="fav">Favorites</button><button data-p="">Songs</button></nav>
-  <div class="gn" id="gn" hidden></div>
+  <div class="gn" id="gn" hidden></div></div>
+  <div id="stage1" hidden><div id="slot"></div></div>
   <div id="list"></div>
 </main>
 
@@ -483,7 +485,7 @@ $('list').addEventListener('pointerdown',e=>{const h=e.target.closest('.hand');i
   const step=()=>{for(;;){const p=row.previousElementSibling,n=row.nextElementSibling,mid=x=>{const r=x.querySelector('.hit').getBoundingClientRect();return r.top+r.height/2};
     if(p?.classList.contains('row')&&y<mid(p))row.after(p);else if(n?.classList.contains('row')&&y>mid(n))row.before(n);else break;moved=true;place()}};
   const mv=e=>{if(e.pointerId===pid){y=e.clientY;step()}};
-  const roll=setInterval(()=>{const d=y<90?-9:y>innerHeight-170?9:0;if(d){scrollBy(0,d);step()}},16);
+  const roll=setInterval(()=>{const d=y<$('hd').offsetHeight+24?-9:y>innerHeight-170?9:0;if(d){scrollBy(0,d);step()}},16);
   const up=e=>{if(e.pointerId!==pid)return;clearInterval(roll);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);row.classList.remove('drag');document.body.classList.remove('dragging');if(moved)drop()};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
 const drop=()=>{const o=[...document.querySelectorAll('#list .hit')].map(b=>b.dataset.play),vis=new Set(o);let k=0;set.order=shown().map(t=>vis.has(t.id)?o[k++]:t.id);
