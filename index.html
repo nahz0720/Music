@@ -59,7 +59,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
   <div class="top"><h1>MY MUSIC</h1>
   <button class="ic" id="dsync" aria-label="구글 드라이브와 맞추기"><svg class="i"><path d="M19.500 9.500A8 8 0 005 8.300M4.500 4.500v4h4M4.500 14.500A8 8 0 0019 15.700M19.500 19.500v-4h-4"/></svg></button><button class="ic" id="more" aria-label="설정"><svg class="i" viewBox="0 0 24 24"><path d="M10.300 3h3.400l.5 2.500 1.700 1 2.400-.8 1.700 3-1.900 1.700v2l1.900 1.700-1.700 3-2.400-.8-1.700 1-.5 2.500h-3.400l-.5-2.500-1.700-1-2.400.8-1.700-3 1.900-1.700v-2L4 8.700l1.700-3 2.400.8 1.700-1z"/><circle cx="12" cy="11.400" r="2.900"/></svg></button></div>
   <div id="stage1" hidden><div id="slot"></div></div>
-  <nav class="pg" id="pg" hidden><button data-p="">Songs</button><button data-p="fav">Favorites</button></nav>
+  <nav class="pg" id="pg" hidden><button data-p="fav">Favorites</button><button data-p="">Songs</button></nav>
   <div class="gn" id="gn" hidden></div>
   <div id="list"></div>
 </main>
@@ -118,7 +118,7 @@ dialog{border:0;padding:20px 16px calc(20px + var(--b));margin:auto auto 0;width
 @media(min-width:700px){dialog{margin:auto;max-width:460px;border:1px solid #3a3a3a;padding:24px}}
 dialog::backdrop{background:#0008}
 dialog h3{margin:0 0 12px;font-weight:400;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
-dialog .m{display:block;width:100%;text-align:left;min-height:52px;border-bottom:1px solid var(--line);font-weight:400;overflow-wrap:anywhere}
+dialog .m{display:block;width:100%;text-align:left;min-height:52px;font-weight:400;overflow-wrap:anywhere}
 dialog .m.del{color:#ff8a75}
 dialog label{display:block;font-weight:400;font-size:15px;margin-bottom:12px}
 dialog label input,dialog label textarea{margin-top:5px;font-weight:400}
@@ -340,17 +340,23 @@ const tagged=async(id,art,pic,lyr)=>{lyr=lyr.replace(/\r\n?|[\v\f\x85\u2028\u202
 const HR=44100;let hallIR=null,cheers=null,wetQ=Promise.resolve();
 const hm=()=>set.hall?'h':'',hk=t=>t.dr+'|'+hm();
 // 함성: 버튼을 누를 때만 노래 위에 겹쳐 튼다. 드라이브의 '함성' 파일이 있으면 그걸, 없으면 CC0 녹음(CREDITS.md)을 쓴다
-let cx=null;
+// 공연장 울림 모양: 노래와 함성이 같이 쓴다
+const hallBuf=c=>{
+  if(!hallIR){hallIR=[0,1].map(ch=>{const L=Math.round(HR*2.6),a=new Float32Array(L);let y=0;for(let i=0;i<L;i++){const s=i/HR,g=Math.min(1,s/.02)*Math.exp(-s*2.7),k=.62*Math.exp(-s*1.5)+.10;y+=k*((Math.random()*2-1)-y);a[i]=y*g}
+      [[.013,.5],[.021,.42],[.034,.36],[.047,.28],[.063,.22],[.081,.17]].forEach(([s,g],i)=>a[Math.round(HR*(s+(ch?.0037:0)*(i%2?1:-1)+.004))]+=g*(i%2===ch?1:.55));return a})}
+  const b=c.createBuffer(2,hallIR[0].length,c.sampleRate);hallIR.forEach((a,i)=>b.copyToChannel(a,i));return b};
+let cx=null,cvb=null;
 const cheer=async()=>{const A=window.AudioContext||window.webkitAudioContext;cx||=new A;cx.resume().catch(()=>{});
   try{const b=await(cheers||=(async()=>{const my=(set.ch||'').split('|')[0],get1=async()=>(await fetch('crowd-cheer.mp3?2')).arrayBuffer(),dec=a=>new Promise((y,n)=>cx.decodeAudioData(a,y,n));return(my&&await drive.file(my).then(b=>b.arrayBuffer()).then(dec).catch(()=>null))||dec(await get1())})().catch(e=>{cheers=null;throw e}));
     const a=b.getChannelData(0),W=b.sampleRate*2;let m=0;if(!b.k){for(let i=0;i<a.length;i+=W/4|0){let e=0;for(let q=i;q<Math.min(a.length,i+W);q+=7)e+=a[q]*a[q];m=Math.max(m,e/W*7)}b.k=.2/Math.sqrt(m||1)}
-    const x=cx.createBufferSource(),g=cx.createGain(),n=cx.currentTime,d=Math.min(12,b.duration);x.buffer=b;g.gain.setValueAtTime(b.k,n);g.gain.setValueAtTime(b.k,n+d*.7);g.gain.linearRampToValueAtTime(0,n+d);x.connect(g);g.connect(cx.destination);x.start(n);x.stop(n+d);cheer.n=(cheer.n||0)+1;$('chr').classList.add('on');
-    x.onended=()=>{if(!--cheer.n){$('chr').classList.remove('on');cx.suspend().catch(()=>{})}}}catch{toast(navigator.onLine?'Failed to load cheers':'Please check your internet connection')}};
+    const x=cx.createBufferSource(),g=cx.createGain(),n=cx.currentTime,d=Math.min(12,b.duration);x.buffer=b;g.gain.setValueAtTime(b.k,n);g.gain.setValueAtTime(b.k,n+d*.7);g.gain.linearRampToValueAtTime(0,n+d);
+    // 마른 소리는 줄이고 살짝 늦은 울림을 크게 섞는다. 소리가 끝난 뒤에도 꼬리가 남는다
+    if(!cvb){const D=cx.createDelay(.2),C=cx.createConvolver(),dg=cx.createGain(),wg=cx.createGain();cvb=cx.createGain();D.delayTime.value=.035;C.buffer=hallBuf(cx);dg.gain.value=.5;wg.gain.value=1.5;cvb.connect(dg);dg.connect(cx.destination);cvb.connect(D);D.connect(C);C.connect(wg);wg.connect(cx.destination)}
+    x.connect(g);g.connect(cvb);x.start(n);x.stop(n+d);cheer.n=(cheer.n||0)+1;$('chr').classList.add('on');
+    x.onended=()=>{if(!--cheer.n){$('chr').classList.remove('on');setTimeout(()=>{if(!cheer.n)cx.suspend().catch(()=>{})},2800)}}}catch{toast(navigator.onLine?'Failed to load cheers':'Please check your internet connection')}};
 const wet=t=>{const mode=hm(),k=t.dr+'|'+mode;return wetQ=wetQ.catch(()=>{}).then(async()=>{if(!mode||mode!==hm()||ready.has(k))return ready.get(k);const b=await drive.file(t.dr),O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   const src=await new O(2,1,HR).decodeAudioData(await b.arrayBuffer()),n=src.length+Math.round(HR*1.6),c=new O(2,n,HR);
-  if(!hallIR){hallIR=[0,1].map(ch=>{const L=Math.round(HR*2.6),a=new Float32Array(L);let y=0;for(let i=0;i<L;i++){const s=i/HR,g=Math.min(1,s/.02)*Math.exp(-s*2.7),k=.62*Math.exp(-s*1.5)+.10;y+=k*((Math.random()*2-1)-y);a[i]=y*g}
-      [[.013,.5],[.021,.42],[.034,.36],[.047,.28],[.063,.22],[.081,.17]].forEach(([s,g],i)=>a[Math.round(HR*(s+(ch?.0037:0)*(i%2?1:-1)+.004))]+=g*(i%2===ch?1:.55));return a})}
-  const ir=c.createBuffer(2,hallIR[0].length,HR);hallIR.forEach((a,i)=>ir.copyToChannel(a,i));
+  const ir=hallBuf(c);
   const x=c.createBufferSource(),dry=c.createGain(),w=c.createGain(),de=c.createDelay(.1),hp=c.createBiquadFilter(),cv=c.createConvolver(),sh=c.createBiquadFilter();x.buffer=src;cv.buffer=ir;dry.gain.value=.92;w.gain.value=1;de.delayTime.value=.026;hp.type='highpass';hp.frequency.value=180;sh.type='highshelf';sh.frequency.value=6500;sh.gain.value=-1;
   x.connect(sh);sh.connect(dry);dry.connect(c.destination);x.connect(de);de.connect(hp);hp.connect(cv);cv.connect(w);w.connect(c.destination);x.start();
   const out=await c.startRendering(),A=out.getChannelData(0),B=out.getChannelData(1),S0=src.getChannelData(0);let pk=0,e0=0,e1=0;for(let i=0;i<n;i+=3){const p=Math.max(Math.abs(A[i]),Math.abs(B[i]));if(p>pk)pk=p;if(i<S0.length){e0+=S0[i]*S0[i];e1+=A[i]*A[i]}}
