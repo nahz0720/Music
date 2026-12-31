@@ -45,7 +45,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .lp>*{width:50%;height:50%;border-radius:50%;object-fit:cover;display:block}
 .lp::after{content:"";position:absolute;width:max(4px,2.6%);height:max(4px,2.6%);border-radius:50%;background:var(--bg)}
 @keyframes turn{to{transform:rotate(360deg)}}
-#mc .lp,#disc .lp{animation:turn 9s linear infinite paused}body.play #mc .lp,body.play #disc .lp{animation-play-state:running}
+#mc .lp,#disc .lp{animation:turn 9s linear infinite paused}body.play #mc .lp,body.play #disc .lp{animation-play-state:running}body.dr #slot .lp{animation:turn 9s linear infinite paused}body.dr.play #slot .lp{animation-play-state:running}
 .tx{flex:1}.tx b,.tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx b{font-weight:400;font-size:16px;line-height:1.35}.tx small{color:var(--sub);font-size:13px}
 .row.on b{font-weight:500}.row .ic{color:var(--sub);margin-right:-10px}.row .hand{margin-right:0;color:#6f6f6b}
@@ -82,7 +82,7 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .nm{display:flex;align-items:flex-end;gap:12px}.nm div{flex:1}.nm .ic{margin-right:-10px}
 .nm h2{font-size:32px;line-height:1.15;margin:0;font-weight:300;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .nm p{margin:6px 0 0;font-size:15px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#stage{height:200px;flex:none;margin-top:18px}
+#stage{height:200px;flex:none;margin-top:18px}body.dr #stage{height:0}
 #sk{margin-top:8px}
 input[type=range]{appearance:none;-webkit-appearance:none;background:linear-gradient(var(--ink) 0 0) 0 50%/var(--p,0%) 1px no-repeat,linear-gradient(#3a3a3a 0 0) 0 50%/100% 1px no-repeat;height:36px;padding:0;display:block}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border-radius:50%;background:var(--ink)}
@@ -126,6 +126,7 @@ dialog label input,dialog label textarea{margin-top:5px;font-weight:400}
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
 <input type="file" id="cover" accept="image/*" hidden>
+<audio id="au" loop playsinline preload="auto"></audio>
 
 <script>
 {
@@ -160,8 +161,8 @@ const cover=t=>{
   if(t.yt)return `<img alt="" src="https://i.ytimg.com/vi/${esc(t.yt)}/mqdefault.jpg" data-gen="${esc(t.id)}">`;
   if(t.img)return `<img alt="" src="${esc(t.img)}" data-gen="${esc(t.id)}">`;
   return shape(t)};
-const isYt=t=>!!(t?.yt||t?.ytl),src=t=>isYt(t)?'유튜브':'SUNO';
-const href=t=>t.yt?'https://www.youtube.com/watch?v='+t.yt:t.ytl?'https://www.youtube.com/playlist?list='+t.ytl:t.su?'https://suno.com/song/'+t.su:t.link;
+const isYt=t=>!!(t?.yt||t?.ytl),src=t=>isYt(t)?'유튜브':t.dr&&!t.su?'Drive':'SUNO';
+const href=t=>t.yt?'https://www.youtube.com/watch?v='+t.yt:t.ytl?'https://www.youtube.com/playlist?list='+t.ytl:t.su?'https://suno.com/song/'+t.su:t.dr?'https://drive.google.com/file/d/'+t.dr+'/view':t.link;
 const shape=t=>{let h=7;for(const c of t.id+t.title)h=(h*31+c.charCodeAt(0))>>>0;const [a,b,c]=PAL[h%7],k=(h>>>4)%4,r=(h>>>8)%4*90;
   const s=[`<circle cx="50" cy="50" r="36" fill="${b}"/><circle cx="50" cy="50" r="13" fill="${c}"/><circle cx="50" cy="50" r="4" fill="${a}"/>`,
   `<path d="M0 100A100 100 0 01100 0V100z" fill="${b}"/><path d="M50 100A50 50 0 01100 50V100z" fill="${c}"/>`,
@@ -180,9 +181,9 @@ const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="
 const draw=()=>{paint();top1();place()};
 const paint=()=>{const a=shown();$('list').innerHTML=a.length?a.map(rowH).join(''):`<div class="empty">${lp({id:'x',title:''})}<button class="ad" data-add>Add music</button></div>`};
 // 다른 기기에 붙여넣을 수 있게 목록 전체를 링크로 만든다 (아래 곡부터 적어야 순서가 같아진다)
-const listText=()=>shown().reverse().map(t=>{const h=new URLSearchParams({n:t.title,a:t.artist||''});if(t.su){if(t.dur)h.set('t',Math.round(t.dur));const m=(t.img||'').match(/([\w-]+\.jpeg)/);if(m)h.set('i',m[1])}return href(t)+(t.link||t.auto||t.ytl?'':'#'+h)}).join('\n');
+const listText=()=>shown().reverse().filter(t=>isYt(t)||t.su||t.link).map(t=>{const h=new URLSearchParams({n:t.title,a:t.artist||''});if(t.su){if(t.dur)h.set('t',Math.round(t.dur));const m=(t.img||'').match(/([\w-]+\.jpeg)/);if(m)h.set('i',m[1])}return href(t)+(t.link||t.auto||t.ytl?'':'#'+h)}).join('\n');
 const paste=v=>{if(!v){if(D.open&&$('paste'))D.close();return}
-  sheet('<form id="paste"><h3>Add music</h3><textarea id="url" rows="4" placeholder="SUNO or YouTube links" aria-label="SUNO or YouTube links" autocomplete="off"></textarea><div class="ok"><button type="button">Cancel</button><button class="p">Add</button></div></form>'+(tracks.length?'<button class="cp" id="cp">Copy my list</button>':''));
+  sheet('<form id="paste"><h3>Add music</h3><textarea id="url" rows="4" placeholder="SUNO or YouTube links" aria-label="SUNO or YouTube links" autocomplete="off"></textarea><div class="ok"><button type="button">Cancel</button><button class="p">Add</button></div></form>'+(tracks.length?'<button class="cp" id="cp">Copy my list</button>':'')+'<button class="cp" id="gd">Google Drive</button>');$('gd').onclick=drMenu;
   if($('cp'))$('cp').onclick=()=>navigator.clipboard.writeText(listText()).then(()=>{D.close();toast(tracks.length+'곡을 복사했어요')},()=>{$('url').value=listText();$('url').select();toast('직접 복사해 주세요')});
   $('paste').querySelector('[type=button]').onclick=()=>D.close();
   $('paste').onsubmit=e=>{e.preventDefault();if(addLinks($('url').value))paste(false)};
@@ -195,7 +196,7 @@ const start=(ids,id,shuffle=set.shuffle)=>{base=[...ids];
   set.shuffle=shuffle;saveK();load(queue[pos])};
 const DARK=()=>document.hidden&&(APPLE||/Android/.test(navigator.userAgent));
 const seekIdx=(d,wrap,dark)=>{for(let n=1;n<=queue.length;n++){let i=pos+d*n;if(i<0||i>=queue.length){if(!wrap)return -1;i=(i%queue.length+queue.length)%queue.length}
-  const t=byId(queue[i]);if(t&&!(dark&&isYt(t)!==isYt(cur)))return i}return -1};
+  const t=byId(queue[i]);if(t&&!(dark&&kind(t)!==kind(cur)))return i}return -1};
 // SUNO 플레이어는 끝났다고 알려주지 않아서 곡 길이로 끝나는 때를 잰다
 const APPLE=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.vendor.startsWith('Apple')&&navigator.maxTouchPoints>1);
 let sEnd=0,sLeft=0;
@@ -212,6 +213,7 @@ let prov=0,held=null;const tapped=()=>{const f=$('sb').querySelector('iframe');i
 addEventListener('blur',()=>setTimeout(tapped,0));if(APPLE)setInterval(tapped,300);
 const load=async id=>{prov=0;sEnd=0;sLeft=null;const t=byId(id),g=++gen;if(!t)return;
   cur=t;t.plays=(t.plays||0)+1;saveT(t);$('mini').hidden=false;setP(false);$('yt').classList.add('show');document.body.classList.add('pl');mark();now();
+  document.body.classList.toggle('dr',isDr(t));if(isDr(t)){$('yb').hidden=$('sb').hidden=true;$('sb').innerHTML='';$('yt').classList.remove('show');document.body.classList.remove('pl');try{yt?.stopVideo?.()}catch{}place();drPlay(t,g);return}drStop();
   $('yb').hidden=!isYt(t);$('sb').hidden=isYt(t);$('sb').innerHTML='';
   if(isYt(t))ytPlay(t,g);else{try{yt?.stopVideo?.()}catch{}
     if(t.su)$('sb').innerHTML=`<iframe src="https://suno.com/embed/${esc(t.su)}?autoplay=1&amp;theme=dark" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen; media-playback-while-not-visible 'none'"></iframe>`,$('sb').firstChild.onload=()=>{if(g===gen&&sLeft==null){dbg('플레이어 열림, 길이 '+(t.dur||'모름'));clock();setP(true);if(APPLE)prov=Date.now();if(!t.dur)toast('곡 길이를 몰라서 끝나도 자동으로 안 넘어가요')}},setTimeout(()=>{if(g===gen&&sLeft==null){dbg('열림 신호 없음');$('sb').firstChild?.onload?.()}},6000);else ext('sb',t)}};
@@ -220,17 +222,17 @@ const ext=(box,t)=>$(box).innerHTML=`<a target="_blank" rel="noopener" href="${e
 document.addEventListener('securitypolicyviolation',e=>{if(/frame/.test(e.effectiveDirective)&&cur&&!isYt(cur))ext('sb',cur)});
 const go=(d,auto)=>{dbg('다음으로 '+(auto?'자동':'직접')+' '+(pos+1)+'/'+queue.length);if(!queue.length)return;
   if(auto&&set.repeat==='one'){if(!isYt(cur))return load(cur.id);yt?.seekTo?.(0);yt?.playVideo?.();return}
-  if(d<0&&isYt(cur)&&time()>3){jump(0);return}
+  if(d<0&&(isYt(cur)||isDr(cur))&&time()>3){jump(0);return}
   const dark=DARK(),i=seekIdx(d,!auto||set.repeat==='all',dark);if(i<0){setP(false);return}pos=i;load(queue[i])};
-const time=()=>isYt(cur)?yt?.getCurrentTime?.()||0:cur?.dur&&(sEnd||sLeft)?Math.max(0,cur.dur+3-(sEnd?sEnd-Date.now():sLeft)/1000):0,dur=()=>isYt(cur)?yt?.getDuration?.()||0:cur?.dur||0;
-const jump=s=>{yt?.seekTo?.(s,true);tick()};
+const time=()=>isDr(cur)?live?au.currentTime:0:isYt(cur)?yt?.getCurrentTime?.()||0:cur?.dur&&(sEnd||sLeft)?Math.max(0,cur.dur+3-(sEnd?sEnd-Date.now():sLeft)/1000):0,dur=()=>isDr(cur)?(live&&isFinite(au.duration)&&au.duration)||cur.dur||0:isYt(cur)?yt?.getDuration?.()||0:cur?.dur||0;
+const jump=s=>{if(isDr(cur)){lastT=0;au.currentTime=s;tick();return}yt?.seekTo?.(s,true);tick()};
 // SUNO 플레이어는 재생 명령을 받지 않는다. 멈추기는 iframe을 잠깐 감추면 되고(크롬 계열), 이어 듣기는 플레이어의 ▶로만 된다
 const CANP=!!(document.permissionsPolicy||document.featurePolicy)?.features?.().includes('media-playback-while-not-visible');
-const toggle=()=>{if(isYt(cur)){playing?yt?.pauseVideo?.():yt?.playVideo?.();return}if(!cur)return;const f=$('sb').querySelector('iframe');
+const toggle=()=>{if(isDr(cur)){if(!live)load(cur.id);else if(au.paused)au.play().catch(()=>{});else au.pause();return}if(isYt(cur)){playing?yt?.pauseVideo?.():yt?.playVideo?.();return}if(!cur)return;const f=$('sb').querySelector('iframe');
   if(playing){if(CANP&&f){f.style.display='none';f.offsetWidth;setTimeout(()=>f.style.display='',350);if(sEnd){sLeft=Math.max(1,sEnd-Date.now());sEnd=0}setP(false)}else{gen++;hide();setP(false);tick()}}
   else if(f&&CANP){if(!$('full').classList.contains('open'))scrollTo({top:0,behavior:'smooth'});$('yt').classList.remove('hint');$('yt').offsetWidth;$('yt').classList.add('hint');toast('SUNO 플레이어의 ▶를 누르면 이어져요')}
   else load(cur.id)};
-const setP=v=>{playing=v;$('pa').innerHTML=(v?PAUSE:PLAY)+(v?'Pause':'Play');document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)&&!CANP?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)&&!CANP?'정지':'일시정지'):'재생')}};
+const setP=v=>{playing=v;$('pa').innerHTML=(v?PAUSE:PLAY)+(v?'Pause':'Play');document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)&&!isDr(cur)&&!CANP?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)&&!isDr(cur)&&!CANP?'정지':'일시정지'):'재생')}};
 let drag=false;
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;
   $('mb').style.width=p+'%';if(!drag){$('seek').value=p*10;$('seek').style.setProperty('--p',p+'%');$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);
@@ -243,11 +245,74 @@ const top1=()=>{const t=cur||shown()[0];$('stage1').hidden=$('mini').hidden=!t;i
   $('tt').textContent=set.name||'My Playlist';$('ts').textContent=set.desc||tracks.length+(tracks.length===1?' Song':' Songs');$('slot').innerHTML=lp(t);$('mt').textContent=t.title;$('ms').textContent=sub(t);$('mc').innerHTML=lp(t);if(!cur)$('mb').style.width=0};
 const now=()=>{top1();const t=cur;if(!t)return;
   $('mt').textContent=$('ft').textContent=t.title;$('ms').textContent=$('fs').textContent=sub(t);
-  $('disc').innerHTML=lp(t);$('sk').hidden=!isYt(t);
+  $('disc').innerHTML=lp(t);$('sk').hidden=!isYt(t)&&!isDr(t);
   $('fl').innerHTML=heart(t.like);$('fl').setAttribute('aria-pressed',!!t.like);
   $('shuf').classList.toggle('off',!set.shuffle);$('rep').classList.toggle('off',set.repeat==='off');$('rep').querySelector('em').textContent=set.repeat==='one'?'1':'';
   $('rep').setAttribute('aria-label',{off:'반복 끔',all:'전체 반복',one:'한 곡 반복'}[set.repeat]);$('shuf').setAttribute('aria-pressed',set.shuffle);
   tick();place()};
+/* ---------- 구글 드라이브 폴더의 MP3 ----------
+   폴더 주소와 API 키는 코드에 넣지 않고 기기와 내 Firebase 문서에만 저장한다. set.g={f:폴더,k:키,x:[목록에서 지운 파일]} */
+const au=$('au'),bad=new Set,ready=new Map,flying=new Map;
+const isDr=t=>!!t?.dr&&!(t.su&&bad.has(t.dr)),kind=t=>isYt(t)?'y':isDr(t)?'d':'s';
+const GAPI='https://www.googleapis.com/drive/v3/files',media=id=>GAPI+'/'+encodeURIComponent(id)+'?alt=media&key='+encodeURIComponent(set.g?.k||'');
+const drErr=async r=>{const s=JSON.stringify(await r.json().catch(()=>({})));return new Error(/API_KEY_INVALID|API key not valid/.test(s)?'API 키가 맞지 않아요':/API_KEY_SERVICE_BLOCKED/.test(s)?'API 키 제한에 Google Drive API를 넣어 주세요':/REFERRER_BLOCKED|referer/i.test(s)?'API 키의 웹사이트 제한을 확인해 주세요':/SERVICE_DISABLED|accessNotConfigured/.test(s)?'구글 설정에서 Google Drive API를 켜 주세요':r.status===404?'폴더를 찾지 못했어요. 링크 공유를 확인해 주세요':'구글 드라이브 오류 '+r.status)};
+const drive={at:0,busy:null,
+  on:()=>!!(set.g?.f&&set.g?.k),
+  async list(){const out=[];let p='';do{const r=await fetch(GAPI+'?'+new URLSearchParams({q:`'${set.g.f}' in parents and trashed=false`,fields:'nextPageToken,files(id,name,mimeType)',orderBy:'createdTime',pageSize:'1000',key:set.g.k,...(p?{pageToken:p}:{})}));if(!r.ok)throw await drErr(r);const j=await r.json();out.push(...(j.files||[]));p=j.nextPageToken||''}while(p);
+    return out.filter(f=>/^audio\//.test(f.mimeType||'')||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name))},
+  scan(){return drive.busy||=drive.scan1().finally(()=>drive.busy=null)},
+  async scan1(){if(!drive.on())return 0;const key=set.g.f+set.g.k,fs=await drive.list();if(!drive.on()||set.g.f+set.g.k!==key)return 0;drive.at=Date.now();bad.clear();if(!fs.length)return -1;let n=0;
+    const x=new Set(set.g.x||[]),has=new Set(tracks.map(t=>t.dr).filter(Boolean)),ids=new Set(fs.map(f=>f.id)),flat=s=>(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+    for(const[i,f]of fs.entries()){if(has.has(f.id)||x.has(f.id))continue;const name=f.name.normalize('NFC').replace(/\.\w{2,4}$/,'').replace(/ ?\(\d+\)$/,'').trim()||f.name;
+      // 같은 제목의 SUNO 곡이 있으면 새로 만들지 않고 그 곡에 파일을 붙인다 (커버·순서 유지)
+      let t=tracks.find(t=>t.su&&!t.dr&&flat(name)&&flat(t.title)===flat(name));if(t)t.dr=f.id;else{t={id:uid(),dr:f.id,title:name,artist:'',tags:[],at:Date.now()+i,auto:false};tracks.push(t)}has.add(f.id);n++;await saveT(t)}
+    // 폴더에서 뺀 파일
+    for(const t of[...tracks])if(t.dr&&!ids.has(t.dr)&&t!==cur){const id=t.dr;if(t.su){delete t.dr;await saveT(t)}else{queue=queue.filter((q,i)=>q!==t.id||(i<pos&&pos--,false));base=base.filter(q=>q!==t.id);tracks=tracks.filter(y=>y!==t);await del('tracks',t.id);saveK()}del('kv','f:'+id).catch(()=>{})}
+    draw();if(cur)now();return n},
+  // 이 기기에 저장된 파일을 쓰고, 없으면 받아서 저장한다
+  file(id){if(!flying.has(id))flying.set(id,(async()=>{let b=await get('kv','f:'+id).catch(()=>null);if(b)return b;const r=await fetch(media(id));if(!r.ok)throw await drErr(r);b=await r.blob();if(!/^audio\//.test(b.type))b=new Blob([b],{type:'audio/mpeg'});await put('kv','f:'+id,b).catch(()=>{});await tags(id,b).catch(()=>{});return b})().finally(()=>flying.delete(id)));return flying.get(id)},
+  async prep(t){if(!t||!isDr(t))return;const b=await drive.file(t.dr);if(!ready.has(t.dr))ready.set(t.dr,URL.createObjectURL(b));return ready.get(t.dr)},
+  tidy(...keep){for(const[k,u]of ready)if(!keep.includes(k)){URL.revokeObjectURL(u);ready.delete(k)}}};
+// MP3 안에 든 가수·커버 읽기
+const tags=async(id,b)=>{const u=new Uint8Array(await b.slice(0,3e6).arrayBuffer());if(u[0]!==73||u[1]!==68||u[2]!==51)return;const v=u[3],n4=(i,s)=>s?u[i]<<21|u[i+1]<<14|u[i+2]<<7|u[i+3]:(u[i]<<24|u[i+1]<<16|u[i+2]<<8|u[i+3])>>>0;if(v<3)return;
+  const end=Math.min(u.length,10+n4(6,true));let i=10,art='',pic=null;if(u[5]&64)i+=v===4?n4(10,true):4+n4(10);
+  while(i+10<end&&u[i]){const k=String.fromCharCode(...u.subarray(i,i+4)),n=n4(i+4,v===4),d=u.subarray(i+10,i+10+n);i+=10+n;if(!n||i>end)break;
+    if(k==='TPE1')art=new TextDecoder(['latin1','utf-16','utf-16be','utf-8'][d[0]]||'utf-8').decode(d.subarray(1)).replace(/\0/g,' ').trim();
+    if(k==='APIC'){let j=1;while(d[j])j++;const mime=String.fromCharCode(...d.subarray(1,j));j+=2;if(d[0]===1||d[0]===2){while(j<d.length&&(d[j]||d[j+1]))j+=2;j+=2}else{while(d[j])j++;j++}pic=new Blob([d.slice(j)],{type:/^image\//.test(mime)?mime:'image/jpeg'})}}
+  const t=tracks.find(t=>t.dr===id);if(!t)return;let c=false;if(art&&!t.artist){t.artist=art;c=true}if(pic?.size>200&&!t.cover&&!t.img){t.cover=pic;c=true}if(c){await saveT(t);draw();if(cur===t)now()}};
+
+/* 재생: 아이폰은 곡이 끝나면(ended) 화면이 꺼진 동안 다음 곡을 못 튼다. 그래서 되풀이로 틀어 두고 처음으로 돌아가는 순간 다음 곡으로 바꾼다 */
+const HUSH='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
+let live=false,lastT=0,viaNet=false;
+const session=v=>{try{navigator.audioSession.type=v?'playback':'auto'}catch{}const m=navigator.mediaSession;if(!m)return;const h=(k,f)=>{try{m.setActionHandler(k,v?f:null)}catch{}};
+  if(v){const c=cur.cover?urls.get(cur.id):cur.img;m.metadata=new MediaMetadata({title:cur.title,artist:cur.artist||'',album:set.name||'MY MUSIC',artwork:c?[{src:c,sizes:'512x512'}]:[]})}else m.metadata=null;
+  h('play',()=>au.play());h('pause',()=>au.pause());h('previoustrack',()=>go(-1));h('nexttrack',()=>go(1));h('seekto',e=>jump(e.seekTime));h('seekbackward',null);h('seekforward',null)};
+const drStop=()=>{if(!live&&au.paused)return;live=false;lastT=0;au.pause();session(false)};
+const drSet=(u,net)=>{lastT=0;viaNet=net;live=true;au.src=u;au.play().catch(e=>{if(e.name==='NotAllowedError')setP(false)})};
+const drPlay=async(t,g)=>{
+  if(ready.has(t.dr))drSet(ready.get(t.dr),false);
+  else if(document.hidden)drSet(media(t.dr),true);
+  else{live=false;au.src=HUSH;au.play().catch(()=>{}); // 누른 순간에 소리를 열어 둔다
+    const b=await get('kv','f:'+t.dr).catch(()=>null);if(g!==gen)return;if(b){ready.set(t.dr,URL.createObjectURL(b));drSet(ready.get(t.dr),false)}else drSet(media(t.dr),true)}};
+const drEnd=()=>{lastT=0;if(!live)return;dbg('MP3 끝');if(set.repeat==='one'){if(au.paused)au.play().catch(()=>{});return}au.pause();go(1,true)};
+au.addEventListener('timeupdate',()=>{if(!live)return;const t=au.currentTime,d=au.duration;if(t<1.5&&lastT>2&&lastT-t>2&&d&&lastT>d-2)return drEnd();lastT=t});
+au.addEventListener('seeking',()=>{if(live&&au.currentTime<1.5&&lastT>2&&au.duration&&lastT>au.duration-2)drEnd()});
+au.addEventListener('ended',drEnd);
+au.addEventListener('pause',()=>{if(live&&au.paused)setP(false)});
+au.addEventListener('loadedmetadata',()=>{if(live&&isDr(cur)&&!cur.dur&&isFinite(au.duration)){cur.dur=Math.round(au.duration*10)/10;saveT(cur)}});
+au.addEventListener('playing',()=>{if(!live||!isDr(cur))return;setP(true);session(true);const t=cur,g=gen;
+  // 다음 MP3를 미리 받아 둔다
+  const i=seekIdx(1,true,true),n=i>=0&&byId(queue[i]);drive.tidy(t.dr,n&&n.dr);drive.file(t.dr).catch(()=>{}).then(()=>g===gen&&drive.prep(n)).catch(()=>{})});
+au.addEventListener('error',()=>{if(!live||!isDr(cur))return;const t=cur,g=gen,net=viaNet;live=false;if(!net){setP(false);toast('이 파일은 재생하지 못했어요');return}
+  drive.prep(t).then(u=>{if(g===gen)drSet(u,false)},e=>{if(g!==gen)return;dbg('MP3 오류 '+e.message);setP(false);if(t.su&&navigator.onLine){bad.add(t.dr);load(t.id)}else toast(navigator.onLine?e.message.replace('폴더','파일'):'인터넷이 없고 저장된 곡도 아니에요')})});
+const saveAll=async()=>{const a=tracks.filter(t=>t.dr);let n=0;for(const t of a){try{toast(`저장하는 중 ${n+1}/${a.length}`);await drive.file(t.dr);n++}catch(e){toast(navigator.onLine?e.message:'인터넷 연결을 확인해 주세요');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(n+'곡을 이 기기에 저장했어요')};
+const drSay=n=>toast(n<0?'폴더에 음악 파일이 없어요':n?n+'곡을 가져왔어요':'새로운 곡이 없어요');
+const drForm=()=>form('Google Drive',[['f','폴더 링크',set.g?.f?'https://drive.google.com/drive/folders/'+set.g.f:''],['k','API 키',set.g?.k||'']],v=>{const f=v.f.match(/folders\/([\w-]{10,})/)?.[1]||v.f.match(/[?&]id=([\w-]{10,})/)?.[1]||v.f.match(/^[\w-]{20,}$/)?.[0];
+  if(!f){toast('폴더 링크를 확인해 주세요');return false}if(!/^[\w.-]{20,}$/.test(v.k)){toast('API 키를 확인해 주세요');return false}
+  set.g={f,k:v.k,x:set.g?.f===f?set.g.x||[]:[]};saveK();toast('드라이브에서 불러오는 중');drive.scan().then(drSay,e=>toast(navigator.onLine?e.message:'인터넷 연결을 확인해 주세요'))});
+const drMenu=()=>drive.on()?menu('Google Drive',[['새로고침',()=>drive.scan().then(drSay,e=>toast(e.message))],['이 기기에 모두 저장 (비행기용)',saveAll],['설정',drForm],['연결 끊기',()=>{set.g={f:'',k:'',x:[]};saveK();toast('연결을 끊었어요')},'del']]):drForm();
+const drAuto=()=>{if(drive.on()&&navigator.onLine&&Date.now()-drive.at>6e4)drive.scan().then(n=>n>0&&toast('드라이브에서 '+n+'곡을 가져왔어요'),e=>dbg('드라이브 '+e.message))};
+
 /* ---------- 유튜브 ---------- */
 const ytApi=()=>ytReady||=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytReady=null;no()};document.head.append(s)});
 const ytPlay=async(t,g)=>{
@@ -262,7 +327,7 @@ const ytPlay=async(t,g)=>{
       else if(e.data===2)setP(false);
       else if(e.data===0){const l=cur.ytl&&yt.getPlaylist?.();if(!l||yt.getPlaylistIndex()>=l.length-1)go(1,true)}},
     onError:()=>{if(cur?.ytl)return;toast('이 영상은 앱 안 재생이 막혀 있어요');setP(false)}}})};
-const hide=()=>{sEnd=0;sLeft=null;document.body.classList.remove('pl');$('yt').classList.remove('show');$('sb').innerHTML='';try{yt?.stopVideo?.()}catch{}};
+const hide=()=>{drStop();document.body.classList.remove('dr');sEnd=0;sLeft=null;document.body.classList.remove('pl');$('yt').classList.remove('show');$('sb').innerHTML='';try{yt?.stopVideo?.()}catch{}};
 const place=()=>{const b=$('yt').style;if(!cur)return;$('yt').classList.toggle('sm',!$('full').classList.contains('open'));
   if($('full').classList.contains('open')){const r=$('stage');Object.assign(b,{position:'fixed',zIndex:30,left:r.offsetLeft+24+'px',top:r.offsetTop+'px',width:r.offsetWidth-48+'px',height:'200px'})}
   else{const r=$('slot').getBoundingClientRect();Object.assign(b,{position:'absolute',zIndex:5,left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:'200px'})}};
@@ -281,22 +346,23 @@ const songMenu=(t,big)=>{
   menu(t.title,[[src(t)+' 앱에서 열기',()=>{const a=document.createElement('a');a.href=href(t);a.target='_blank';a.rel='noopener';a.click()}],['다음에 재생',()=>{if(!queue.length)return start([t.id],t.id);const at=queue.indexOf(t.id);if(at===pos)return;if(at>=0){queue.splice(at,1);if(at<pos)pos--}queue.splice(pos+1,0,t.id);toast('다음 곡으로 넣었어요')}],
   ['정보 수정',()=>edit(t)],['커버 바꾸기',()=>{$('cover').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;t.cover=f;const u=urls.get(t.id);if(u)URL.revokeObjectURL(u);urls.delete(t.id);await saveT(t);refresh()};$('cover').click()}],
   ...(big?[...(t.lyrics?[['가사',()=>sheet(`<h3>${esc(t.title)}</h3><p style="white-space:pre-wrap;font-size:18px;line-height:1.7;margin:0">${esc(t.lyrics)}</p>`)]]:[]),['다음 곡 보기',nextUp],[sleepMin?`취침 타이머 (${sleepMin}분)`:'취침 타이머',sleep]]:[]),['곡 삭제',()=>remove(t),'del']])};
-const edit=t=>form('정보 수정',[['title','제목',t.auto?'':t.title],['artist','가수',t.artist||''],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['url','링크',href(t)],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{if(v.title&&v.title!==t.title)t.ed=true;const k=parse(v.url);if(!k){toast('링크를 확인해 주세요');return false}if(!v.title)v.title=t.title;t.auto=false;if(href(t)!==href(k))for(const x of['yt','ytl','su','link','img','tries','got','dur'])delete t[x];delete v.url;Object.assign(t,v,k,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
+const edit=t=>form('정보 수정',[['title','제목',t.auto?'':t.title],['artist','가수',t.artist||''],['tags','태그 (쉼표로 구분)',(t.tags||[]).join(', ')],['url','링크',href(t)],['lyrics','가사',t.lyrics||'',1],['prompt','스타일 프롬프트',t.prompt||'',1],['memo','메모',t.memo||'',1]],v=>{if(v.title&&v.title!==t.title)t.ed=true;const k=parse(v.url);if(!k){toast('링크를 확인해 주세요');return false}if(!v.title)v.title=t.title;t.auto=false;if(href(t)!==href(k))for(const x of['yt','ytl','su','dr','link','img','tries','got','dur'])delete t[x];delete v.url;Object.assign(t,v,k,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
 const remove=async t=>{const w=lists.map(l=>l.ids.indexOf(t.id)),was=cur===t;
   if(was){gen++;hide();cur=null;setP(false);$('mini').hidden=true;full(false)}
   const qi=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(qi>=0&&qi<=pos)pos--;
-  tracks=tracks.filter(x=>x!==t);lists.forEach(l=>l.ids=l.ids.filter(x=>x!==t.id));await del('tracks',t.id);saveK();draw();
-  toast('삭제했어요',async()=>{await saveT(t);tracks.push(t);lists.forEach((l,i)=>{if(w[i]>=0)l.ids.splice(w[i],0,t.id)});saveK();draw()})};
+  tracks=tracks.filter(x=>x!==t);lists.forEach(l=>l.ids=l.ids.filter(x=>x!==t.id));await del('tracks',t.id);const skip=v=>{if(t.dr&&set.g)set.g={...set.g,x:(set.g.x||[]).filter(i=>i!==t.dr).concat(v?[t.dr]:[]).sort()}};skip(true);saveK();draw();
+  toast('삭제했어요',async()=>{skip(false);await saveT(t);tracks.push(t);lists.forEach((l,i)=>{if(w[i]>=0)l.ids.splice(w[i],0,t.id)});saveK();draw()})};
 
 /* ---------- 곡 추가 ---------- */
 const parse=u=>{let m;if(/youtu/.test(u)){
     if(m=u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/))return{yt:m[1]};
     if(m=u.match(/[?&]list=([\w-]+)/))return{ytl:m[1]};return null}
+  if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))return{dr:m[1]};
   if(m=u.match(/suno\.(?:com|ai)\/(?:song|embed)\/([0-9a-f-]{36})/i))return{su:m[1].toLowerCase()};
   if(m=u.match(/suno\.com\/s\/\w+/i))return{link:'https://'+m[0]};return null};
 // 짧은 SUNO 링크(suno.com/s/…)를 Microlink로 긴 주소로 바꾼다 (가입 없이 하루 5회)
 let busy=false;
-const need=t=>!isYt(t)&&(t.link||!t.got||!t.dur)&&(t.tries||0)<3;
+const need=t=>!isYt(t)&&!t.dr&&(t.link||!t.got||!t.dur)&&(t.tries||0)<3;
 const ask=async u=>{const r=await fetch('https://api.microlink.io/?data.page.selector=title&data.page.type=string&data.html.selector=html&data.html.attr=html&url='+encodeURIComponent(u));return{s:r.status,j:await r.json().catch(()=>({})),left:r.headers.get('x-rate-limit-remaining')}};
 const resolve=async tell=>{if(busy)return;busy=true;let ok=0,why='';
   for(;;){const t=shown().find(x=>need(x)&&!x.skip);if(!t)break;t.skip=true;
@@ -364,17 +430,17 @@ document.onkeydown=e=>{if(D.open||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.t
 /* ---------- PC·폰 연동 (MY PLAN과 같은 Firebase, users/{uid}/body/my-music 문서 하나) ----------
    마지막으로 맞춘 상태(base)와 이 기기·서버를 견줘 바뀐 쪽을 따른다 */
 const FBC={apiKey:'AIzaSyAbXlbmDq4yzqZwwpNrSCLBgC4Ch3NwBlM',authDomain:'nahz0720-plan.firebaseapp.com',projectId:'nahz0720-plan',storageBucket:'nahz0720-plan.firebasestorage.app',messagingSenderId:'604568636756',appId:'1:604568636756:web:3693961d119758daf04cc1'},FBV='https://www.gstatic.com/firebasejs/10.12.2/';
-const F=['yt','ytl','su','link','title','artist','tags','lyrics','prompt','memo','like','img','dur','got','auto','ed','at'];
+const F=['yt','ytl','su','dr','link','title','artist','tags','lyrics','prompt','memo','like','img','dur','got','auto','ed','at'];
 const keyOf=t=>href(t),pack=t=>{const o={};for(const f of F)if(t[f]!=null&&t[f]!==''&&t[f]!==false&&!(Array.isArray(t[f])&&!t[f].length))o[f]=t[f];return o};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),norm=o=>o&&Object.fromEntries(F.filter(f=>f in o).map(f=>[f,o[f]]));
 const byKey=t=>Object.fromEntries(Object.entries(t).sort((a,b)=>a[0]<b[0]?-1:1));
-const state=()=>({t:byKey(Object.fromEntries(shown().map(t=>[keyOf(t),pack(t)]))),o:shown().map(keyOf),n:set.name||'',d:set.desc||''});
+const state=()=>({t:byKey(Object.fromEntries(shown().map(t=>[keyOf(t),pack(t)]))),o:shown().map(keyOf),n:set.name||'',d:set.desc||'',g:set.g||null});
 const merge=(b,l,r)=>{const t={},pick=(B,L,R)=>same(L,R)?L:same(L,B)?R:L;
   for(const k of new Set([...Object.keys(l.t),...Object.keys(r.t)])){const B=norm(b.t[k]),L=norm(l.t[k]),R=norm(r.t[k]);let v=pick(B,L,R);if(!v&&L&&R)v=L;if(!v&&((R&&!same(R,B))||(L&&!same(L,B))))v=R||L;if(v)t[k]=v}
   const first=!b.o.length,o=[...(first?(r.o.length?r.o:l.o):pick(b.o,l.o,r.o))];
   const add=[...l.o,...r.o].filter((k,i,a)=>t[k]&&!o.includes(k)&&a.indexOf(k)===i);
-  return{t:byKey(t),o:[...add,...o].filter(k=>t[k]),n:first?r.n||l.n:pick(b.n,l.n,r.n),d:first?r.d||l.d:pick(b.d,l.d,r.d)}};
-const EMPTY={t:{},o:[],n:'',d:''};
+  return{t:byKey(t),o:[...add,...o].filter(k=>t[k]),n:first?r.n||l.n:pick(b.n,l.n,r.n),d:first?r.d||l.d:pick(b.d,l.d,r.d),g:!r.g||!l.g?l.g||r.g||null:first?r.g:pick(b.g,l.g,r.g)}};
+const EMPTY={t:{},o:[],n:'',d:'',g:null};
 const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,
   later(){if(!sync.ref||sync.muted)return;clearTimeout(sync.tm);sync.tm=setTimeout(()=>{if(!same(state(),sync.base))sync.now()},700)},
   ui(c){$('sync').className='ic '+c},
@@ -390,10 +456,10 @@ const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,
     catch(e){sync.ui('err');clearTimeout(sync.tm);sync.tm=setTimeout(()=>sync.now(),30000)}
     sync.run=false;if(sync.again){sync.again=false;sync.later()}},
   async apply(m){if(same(state(),m))return;sync.muted=true;try{const by=new Map(tracks.map(t=>[keyOf(t),t]));
-      for(const[k,v]of Object.entries(m.t)){let t=by.get(k);if(t&&same(pack(t),v))continue;if(t)for(const f of F)delete t[f];else{t={id:uid(),tags:[]};tracks.push(t)}Object.assign(t,{tags:[],artist:''},v);await put('tracks',t.id,t)}
+      for(const[k,v]of Object.entries(m.t)){let t=by.get(k);if(t&&same(pack(t),v))continue;if(t)for(const f of F)delete t[f];else{t={id:uid(),tags:[]};tracks.push(t)}Object.assign(t,{tags:[],artist:''},v);const dk=k.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(dk)t.dr=dk[1];await put('tracks',t.id,t)}
       for(const[k,t]of by)if(!m.t[k]){if(cur===t){gen++;hide();cur=null;setP(false);full(false)}const q=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(q>=0&&q<=pos)pos--;tracks=tracks.filter(x=>x!==t);await del('tracks',t.id)}
-      const id=new Map(tracks.map(t=>[keyOf(t),t.id]));set.order=m.o.map(k=>id.get(k)).filter(Boolean);set.name=m.n;set.desc=m.d;await saveK();refresh()}finally{sync.muted=false}}};
-addEventListener('online',()=>sync.later());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync.later()});
+      const id=new Map(tracks.map(t=>[keyOf(t),t.id]));set.order=m.o.map(k=>id.get(k)).filter(Boolean);set.name=m.n;set.desc=m.d;const ng=m.g&&(m.g.f!==set.g?.f||m.g.k!==set.g?.k);if(m.g)set.g=m.g;await saveK();refresh();if(ng){drive.at=0;setTimeout(drAuto,0)}}finally{sync.muted=false}}};
+addEventListener('online',()=>sync.later());document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync.later();drAuto()}});
 $('sync').onclick=async()=>{
   if(sync.ref){menu('Sync',[['Sync now',()=>sync.now().then(()=>toast('Synced'))],['Turn off on this device',()=>{sync.set(false);sync.off?.();sync.off=null;sync.ref=null;sync.ui('')},'del']]);return}
   sync.set(true);let L;try{L=await sync.lib()}catch{toast('인터넷 연결을 확인해 주세요');return}
@@ -404,7 +470,7 @@ $('sync').onclick=async()=>{
   $('lg').onsubmit=async e=>{e.preventDefault();const b=D.querySelector('.p');b.disabled=true;try{await L.U.setPersistence(L.au,L.U.browserLocalPersistence);await L.U.signInWithEmailAndPassword(L.au,$('lg_em').value.trim(),$('lg_pw').value);D.close();go()}catch(x){toast(/too-many/.test(x.code||'')?'여러 번 틀려서 잠시 막혔어요':/network/.test(x.code||'')?'인터넷 연결을 확인해 주세요':'이메일이나 비밀번호가 맞지 않아요')}b.disabled=false}};
 
 setP(false);
-(async()=>{db=await openDb();try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}}catch{}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('이 브라우저에는 저장되지 않아요');if(sync.want())sync.start().catch(()=>sync.ui('err'))})();
+(async()=>{db=await openDb();try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}}catch{}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('이 브라우저에는 저장되지 않아요');if(sync.want())sync.start().catch(()=>sync.ui('err'));drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>
 </body>
