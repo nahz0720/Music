@@ -128,6 +128,7 @@ dialog label input,dialog label textarea{margin-top:5px;font-weight:400}
 .et{margin:-4px 0 16px}.et button{font-size:16px}#f_lyrics{height:min(46vh,420px);line-height:1.6}
 .ok{display:flex;gap:8px;margin-top:6px}.ok button{flex:1;min-height:50px;border:1px solid #3a3a3a}
 .ok .p{background:var(--ink);color:var(--bg)}
+dialog .iv{margin:0 0 18px;color:var(--sub);font-size:15px}
 #toast{top:auto;width:auto;border:0;position:fixed;z-index:60;left:16px;right:16px;bottom:calc(88px + var(--b));margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:4px 6px 4px 16px;display:flex;align-items:center;min-height:48px}
 #toast span{flex:1}#toast button{padding:0 12px;font-weight:800}
 </style>
@@ -402,10 +403,22 @@ au.addEventListener('error',()=>{if(!live||!isDr(cur))return;const t=cur,g=gen,n
 const saveAll=async()=>{const a=tracks.filter(t=>t.dr);let n=0;if(set.ch)await drive.file(set.ch.split('|')[0]).catch(()=>{});for(const t of a){try{toast(`Saving (${n+1}/${a.length})`);await drive.file(t.dr);n++}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(`Saved ${songs(n)} to this device`)};
 const songs=n=>n+(n===1?' song':' songs');
 const drSay=n=>toast(n<0?'No music files in this folder':[n&&'Loaded '+songs(n),drive.gone&&'Removed '+songs(drive.gone),drive.ren&&`Updated ${drive.ren} song title${drive.ren===1?'':'s'}`].filter(Boolean).join(', ')||'Nothing changed');
-const drForm=()=>form('Google Drive',[['f','Folder link',set.g?.f?'https://drive.google.com/drive/folders/'+set.g.f:''],['k','API Key',set.g?.k||'']],v=>{const f=v.f.match(/folders\/([\w-]{10,})/)?.[1]||v.f.match(/[?&]id=([\w-]{10,})/)?.[1]||v.f.match(/^[\w-]{20,}$/)?.[0];
+const folderId=x=>x.match(/folders\/([\w-]{10,})/)?.[1]||x.match(/[?&]id=([\w-]{10,})/)?.[1]||x.match(/^[\w-]{20,}$/)?.[0];
+const drForm=()=>form('Google Drive',[['f','Folder link',set.g?.f?'https://drive.google.com/drive/folders/'+set.g.f:''],['k','API Key',set.g?.k||'']],v=>{const f=folderId(v.f);
   if(!f){toast('Please check the folder link');return false}if(!/^[\w.-]{20,}$/.test(v.k)){toast('Please check your API key');return false}
   set.g={f,k:v.k,x:set.g?.f===f?set.g.x||[]:[]};saveK();toast('Loading from Drive');drive.scan().then(drSay,e=>toast(navigator.onLine?e.message:'Please check your internet connection'))});
-const drMenu=()=>drive.on()?menu('Google Drive',[['Download all to this device',saveAll],['Settings',drForm],['Disconnect',()=>{set.g={f:'',k:'',x:[]};saveK();toast('Disconnected')},'del']]):drForm();
+// 친구 초대: 폴더와 키를 주소의 # 뒤에 담는다 (# 뒤는 서버로 보내지지 않는다). 받은 쪽은 열기만 하면 연결된다
+const invite=()=>form('Invite a friend',[['f',"Folder link for your friend",'']],v=>{const f=folderId(v.f),k=set.g.k;if(!f){toast('Please check the folder link');return false}
+  (async()=>{let n=0;try{const r=await fetch(GAPI+'?'+new URLSearchParams({q:`'${f}' in parents and trashed=false`,fields:'files(name,mimeType)',pageSize:'1000',key:k}));if(!r.ok)throw await drErr(r);n=((await r.json()).files||[]).filter(x=>/^audio\//.test(x.mimeType||'')||/\.(mp3|m4a|aac|wav|flac)$/i.test(x.name)).length}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection');return}
+    if(!n){toast('The folder is empty or not shared');return}
+    const u=location.origin+location.pathname+'#i='+f+'~'+k;sheet(`<h3>${songs(n)} ready</h3><p class="iv">Send this link only to your friend.</p><div class="ok"><button type="button">Cancel</button><button type="button" class="p">Copy link</button></div>`);const[c,q]=D.querySelectorAll('.ok button');c.onclick=()=>D.close();
+    q.onclick=async()=>{try{await navigator.clipboard.writeText(u);D.close();toast('Link copied')}catch{D.querySelector('.iv').innerHTML=`<textarea readonly>${esc(u)}</textarea>`;D.querySelector('.iv textarea').select()}}})()});
+const invited=()=>{const m=location.hash.match(/^#i=([\w-]{10,})~([\w.-]{20,})$/);if(!m)return;
+  // 아이폰은 홈 화면 앱이 저장소를 따로 쓴다. 이 주소 그대로 추가되게 해서 거기서도 스스로 연결한다
+  if(APPLE)document.querySelector('link[rel=manifest]')?.remove();else history.replaceState(null,'',location.pathname+location.search);
+  if(set.g?.f===m[1]||set.iv===m[1])return;if(drive.on()||tracks.length||sync.want()){toast('This device already has music connected');return}
+  set.g={f:m[1],k:m[2],x:[]};set.iv=m[1];saveK();toast('Loading from Drive');drive.at=Date.now();drive.scan().then(drSay,e=>toast(navigator.onLine?e.message:'Please check your internet connection'))};
+const drMenu=()=>drive.on()?menu('Google Drive',[['Download all to this device',saveAll],['Settings',drForm],['Invite a friend',invite],['Disconnect',()=>{set.g={f:'',k:'',x:[]};saveK();toast('Disconnected')},'del']]):drForm();
 const drAuto=()=>{if(drive.on()&&navigator.onLine&&Date.now()-drive.at>6e4)drive.scan().then(n=>(n>0||drive.ren||drive.gone)&&drSay(n),e=>dbg('드라이브 '+e.message))};
 
 /* ---------- 유튜브 ---------- */
@@ -555,7 +568,7 @@ const syncTap=async()=>{
   $('lg').onsubmit=async e=>{e.preventDefault();const b=D.querySelector('.p');b.disabled=true;try{await L.U.setPersistence(L.au,L.U.browserLocalPersistence);await L.U.signInWithEmailAndPassword(L.au,$('lg_em').value.trim(),$('lg_pw').value);D.close();go()}catch(x){toast(/too-many/.test(x.code||'')?'Too many failed attempts. Please try again later':/network/.test(x.code||'')?'Please check your internet connection':"The email or password doesn't match")}b.disabled=false}};
 
 setP(false);
-(async()=>{db=await openDb();try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}for(const t of tracks)if(GOLD[t.genre]){t.genre=GOLD[t.genre];saveT(t)}if(GOLD[set.gf])set.gf=GOLD[set.gf]}catch{}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('Cannot save in this browser');if(sync.want())sync.start().catch(()=>sync.ui('err'));drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+(async()=>{db=await openDb();try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}for(const t of tracks)if(GOLD[t.genre]){t.genre=GOLD[t.genre];saveT(t)}if(GOLD[set.gf])set.gf=GOLD[set.gf]}catch{}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('Cannot save in this browser');if(sync.want())sync.start().catch(()=>sync.ui('err'));invited();drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>
 </body>
