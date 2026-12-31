@@ -361,9 +361,9 @@ const wet=t=>{const mode=hm(),k=t.dr+'|'+mode;return wetQ=wetQ.catch(()=>{}).the
   if(mode!==hm())return;const u=URL.createObjectURL(new Blob([h,D],{type:'audio/wav'}));ready.set(k,u);return u})};
 // 듣던 자리에서 소리만 바꾼다
 const swap=u=>{const at=au.currentTime,run=!au.paused,g=gen;lastT=0;au.src=u;au.addEventListener('loadedmetadata',()=>{if(g!==gen)return;au.currentTime=at;if(run)au.play().catch(()=>{})},{once:true});au.load()};
-const hallCur=async()=>{const t=cur,g=gen,m0=hm();if(!set.hall||!isDr(t)||!live||document.hidden||au.src===ready.get(hk(t)))return;$('hall').classList.add('busy');try{const u=await wet(t);if(u&&g===gen&&m0===hm()&&live&&!document.hidden)swap(u)}catch{if(g===gen)toast('Venue effect unavailable')}if(m0===hm()||!set.hall)$('hall').classList.remove('busy')};
+const hallCur=async()=>{const t=cur,g=gen,m0=hm();if(!set.hall||!isDr(t)||!live||document.hidden||au.src===ready.get(hk(t)))return;$('hall').classList.add('busy');try{const u=await wet(t);if(u&&g===gen&&m0===hm()&&live&&!document.hidden)swap(u)}catch{if(g===gen)toast('Arena Mode unavailable')}if(m0===hm()||!set.hall)$('hall').classList.remove('busy')};
 const hallTap=async()=>{set.hall=set.hall?0:1;saveK();now();const t=cur,g=gen,nm='Arena Mode';if(set.hall){toast(ready.has(hk(t))?nm:'Creating the sound for Arena Mode');await hallCur();return}
-  toast('Off Arena Mode');if(live&&isDr(t)){const u=await drive.prep(t).catch(()=>null);if(u&&g===gen&&au.src!==u)swap(u)}};
+  toast('Arena Mode off');if(live&&isDr(t)){const u=await drive.prep(t).catch(()=>null);if(u&&g===gen&&au.src!==u)swap(u)}};
 
 /* 재생: 아이폰은 곡이 끝나면(ended) 화면이 꺼진 동안 다음 곡을 못 튼다. 그래서 되풀이로 틀어 두고 처음으로 돌아가는 순간 다음 곡으로 바꾼다 */
 const HUSH='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
@@ -396,7 +396,7 @@ const drSay=n=>toast(n<0?'No music files in this folder':[n&&'Loaded '+songs(n),
 const drForm=()=>form('Google Drive',[['f','Folder link',set.g?.f?'https://drive.google.com/drive/folders/'+set.g.f:''],['k','API Key',set.g?.k||'']],v=>{const f=v.f.match(/folders\/([\w-]{10,})/)?.[1]||v.f.match(/[?&]id=([\w-]{10,})/)?.[1]||v.f.match(/^[\w-]{20,}$/)?.[0];
   if(!f){toast('Please check the folder link');return false}if(!/^[\w.-]{20,}$/.test(v.k)){toast('Please check your API key');return false}
   set.g={f,k:v.k,x:set.g?.f===f?set.g.x||[]:[]};saveK();toast('Loading from Drive');drive.scan().then(drSay,e=>toast(navigator.onLine?e.message:'Please check your internet connection'))});
-const drMenu=()=>drive.on()?menu('Google Drive',[['Download all to this device',saveAll],['Setting',drForm],['Disconnect',()=>{set.g={f:'',k:'',x:[]};saveK();toast('Disconnected')},'del']]):drForm();
+const drMenu=()=>drive.on()?menu('Google Drive',[['Download all to this device',saveAll],['Settings',drForm],['Disconnect',()=>{set.g={f:'',k:'',x:[]};saveK();toast('Disconnected')},'del']]):drForm();
 const drAuto=()=>{if(drive.on()&&navigator.onLine&&Date.now()-drive.at>6e4)drive.scan().then(n=>(n>0||drive.ren||drive.gone)&&drSay(n),e=>dbg('드라이브 '+e.message))};
 
 /* ---------- 유튜브 ---------- */
