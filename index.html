@@ -303,6 +303,17 @@ const tagged=async(id,art,pic,lyr)=>{lyr=lyr.replace(/\r\n?|[\v\f\x85\u2028\u202
 // set.hall: 0 끔, 1 공연장, 2 공연장+함성
 const HR=44100;let hallIR=null,cheers=null,wetQ=Promise.resolve();
 const hm=()=>set.hall?set.hall===2?'c':'h':'',hk=t=>t.dr+'|'+hm();
+// 후렴 찾기: 화음이 비슷하게 되풀이되면서 크고 밝은 12초를 찾고, 그 근처에서 소리가 확 바뀌는 순간을 시작으로 본다
+const chorus=(b,want)=>{const L=b.getChannelData(0),r=b.numberOfChannels>1?b.getChannelData(1):L,sr=HR/4,N=4096,n=Math.floor(b.duration*2)-1;if(n<40)return[];
+  const cs=new Float32Array(N/2),sn=new Float32Array(N/2),win=new Float32Array(N),rev=new Uint16Array(N);for(let i=0;i<N/2;i++){cs[i]=Math.cos(2*Math.PI*i/N);sn[i]=Math.sin(2*Math.PI*i/N)}for(let i=0;i<N;i++){win[i]=.5-.5*Math.cos(2*Math.PI*i/N);let x=i,y=0;for(let k=0;k<12;k++){y=y<<1|x&1;x>>=1}rev[i]=y}
+  const re=new Float32Array(N),im=new Float32Array(N),C=[],E=[],H=[];
+  for(let f=0;f<n;f++){const at=Math.floor(f*HR/2);for(let i=0;i<N;i++){const k=at+i*4;let v=0;for(let j=0;j<4;j++)v+=(L[k+j]||0)+(r[k+j]||0);re[rev[i]]=v/8*win[i]}im.fill(0);
+    for(let z=2;z<=N;z<<=1){const h=z>>1,st=N/z;for(let i=0;i<N;i+=z)for(let j=0;j<h;j++){const a=i+j,q=a+h,c=cs[j*st],d=-sn[j*st],x=re[q]*c-im[q]*d,y=re[q]*d+im[q]*c;re[q]=re[a]-x;im[q]=im[a]-y;re[a]+=x;im[a]+=y}}
+    const c=new Float32Array(12);let e=0,hi=0;for(let i=20;i<N/2;i++){const m=re[i]*re[i]+im[i]*im[i],F=i*sr/N;e+=m;if(F>2200)hi+=m;if(F<2000)c[((Math.round(12*Math.log2(F/440))%12)+12)%12]+=Math.sqrt(m)}C.push(c);E.push(Math.sqrt(e));H.push(Math.sqrt(hi))}
+  const mean=new Float32Array(12);C.forEach(c=>{const k=Math.hypot(...c)||1;for(let i=0;i<12;i++){c[i]/=k;mean[i]+=c[i]/n}});C.forEach(c=>{for(let i=0;i<12;i++)c[i]-=mean[i];const k=Math.hypot(...c)||1;for(let i=0;i<12;i++)c[i]/=k});
+  const Z=a=>{const m=a.reduce((x,y)=>x+y,0)/n,d=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/n)||1;return a.map(x=>(x-m)/d)},eZ=Z(E),hZ=Z(H),W=24,av=(a,i,k)=>{let z=0,m=0;for(let j=Math.max(0,i);j<Math.min(n,i+k);j++){z+=a[j];m++}return m?z/m:0};
+  const sc=[];for(let i=Math.max(16,n*.1|0);i<Math.min(n-W,n*.86);i++){let best=0;for(let j=0;j<n-W;j++){if(Math.abs(i-j)<30)continue;let z=0;for(let k=0;k<W;k+=2)for(let q=0;q<12;q++)z+=C[i+k][q]*C[j+k][q];if(z>best)best=z}const up=av(eZ,i,8)-av(eZ,i-8,8)+(av(hZ,i,8)-av(hZ,i-8,8))*.7;sc.push([best/(W/2)*1.2+av(eZ,i,W)*.7+av(hZ,i,W)*.5+up*.55,i])}
+  sc.sort((a,b)=>b[0]-a[0]);const out=[];for(const[v0,i]of sc){if(out.length>=3||(want===1&&v0<sc[0][0]*.75))break;let at=i,m=-9;for(let k=Math.max(2,i-6);k<=Math.min(n-3,i+6);k++){const v=av(eZ,k,2)-av(eZ,k-2,2)+av(hZ,k,2)-av(hZ,k-2,2);if(v>m){m=v;at=k}}if(out.every(y=>Math.abs(y-at/2)>25))out.push(at/2)}return want===1&&out.length?[Math.min(...out)]:out};
 // 함성: 목소리 여럿(아/우 소리)+숨소리 섞인 웅성거림+박수+휘파람을 겹쳐 만든다. [함성, 잔잔한 객석]
 const crowd=async O=>{if(cheers)return cheers;const rnd=(a,b)=>a+Math.random()*(b-a),mk=async(D,big)=>{const c=new O(2,Math.round(HR*D),HR),out=c.createGain();out.connect(c.destination);
     const pan=g=>{if(!c.createStereoPanner)return g.connect(out);const q=c.createStereoPanner();q.pan.value=rnd(-.95,.95);g.connect(q);q.connect(out)};
@@ -322,13 +333,12 @@ const wet=t=>{const mode=hm(),k=t.dr+'|'+mode;return wetQ=wetQ.catch(()=>{}).the
   const ir=c.createBuffer(2,hallIR[0].length,HR);hallIR.forEach((a,i)=>ir.copyToChannel(a,i));
   const x=c.createBufferSource(),dry=c.createGain(),w=c.createGain(),de=c.createDelay(.1),hp=c.createBiquadFilter(),cv=c.createConvolver(),sh=c.createBiquadFilter();x.buffer=src;cv.buffer=ir;dry.gain.value=.92;w.gain.value=1;de.delayTime.value=.026;hp.type='highpass';hp.frequency.value=180;sh.type='highshelf';sh.frequency.value=6500;sh.gain.value=-1;
   x.connect(sh);sh.connect(dry);dry.connect(c.destination);x.connect(de);de.connect(hp);hp.connect(cv);cv.connect(w);w.connect(c.destination);x.start();
-  if(mode==='c'){const[big,low]=await crowd(O),d0=src.getChannelData(0),D=src.duration,q=[];for(let i=0;i+HR/2<d0.length;i+=HR/2){let e=0;for(let j=0;j<HR/2;j+=9)e+=d0[i+j]**2;q.push(Math.sqrt(e/(HR/18)))}
-    const all=Math.sqrt(q.reduce((a,x)=>a+x*x,0)/(q.length||1))||.05,avg=(a,b)=>{let z=0,m=0;for(let i=Math.max(0,a);i<Math.min(q.length,b);i++){z+=q[i];m++}return m?z/m:0},bus=c.createGain(),bw=c.createGain();bus.gain.value=all/.1;bw.gain.value=.55;bus.connect(c.destination);bus.connect(bw);bw.connect(cv);
+  {const[big,low]=await crowd(O),d0=src.getChannelData(0),D=src.duration,q=[],full=mode==='c';for(let i=0;i+HR/2<d0.length;i+=HR/2){let e=0;for(let j=0;j<HR/2;j+=9)e+=d0[i+j]**2;q.push(Math.sqrt(e/(HR/18)))}
+    const all=Math.sqrt(q.reduce((a,x)=>a+x*x,0)/(q.length||1))||.05,bus=c.createGain(),bw=c.createGain();bus.gain.value=all/.1;bw.gain.value=.55;bus.connect(c.destination);bus.connect(bw);bw.connect(cv);
     const put=(b,at,g,fi,hold,fo,loop)=>{const s=c.createBufferSource(),v=c.createGain();s.buffer=b;s.loop=!!loop;s.playbackRate.value=loop?1:.94+Math.random()*.12;v.gain.setValueAtTime(fi?0:g,at);if(fi)v.gain.linearRampToValueAtTime(g,at+fi);v.gain.setValueAtTime(g,at+fi+hold);v.gain.linearRampToValueAtTime(0,at+fi+hold+fo);s.connect(v);v.connect(bus);s.start(at);s.stop(at+fi+hold+fo)};
-    put(big,0,.62,0,1.2,4.2);put(low,0,.07,2,Math.max(1,D-4),2,true);
-    // 소리가 확 커지는 곳(후렴 등) 최대 3번
-    const up=[];for(let i=30;i<q.length-30;i++){const a=avg(i-8,i),b=avg(i,i+8);if(b>all*.95&&b>a*1.25)up.push([b/a,i/2])}up.sort((a,b)=>b[0]-a[0]);const got=[];for(const[,x]of up)if(got.length<3&&got.every(y=>Math.abs(x-y)>25))got.push(x);got.forEach(x=>put(big,Math.max(0,x-.6),.34,.7,1.6,4));
-    const E=Math.max(0,D-3.5);put(big,E,.72,2.2,2.8,3)}
+    if(full){put(big,0,.62,0,1.2,4.2);put(low,0,.07,2,Math.max(1,D-4),2,true)}
+    const ch=chorus(src,full?3:1);dbg('후렴 '+t.title+' '+ch.map(x=>fmt(x)));ch.forEach(x=>put(big,Math.max(0,x-.5),full?.36:.46,.6,1.8,4.2));
+    if(full){const E=Math.max(0,D-3.5);put(big,E,.72,2.2,2.8,3)}}
   const out=await c.startRendering(),A=out.getChannelData(0),B=out.getChannelData(1),S0=src.getChannelData(0);let pk=0,e0=0,e1=0;for(let i=0;i<n;i+=3){const p=Math.max(Math.abs(A[i]),Math.abs(B[i]));if(p>pk)pk=p;if(i<S0.length){e0+=S0[i]*S0[i];e1+=A[i]*A[i]}}
   const g=e1?Math.min(4,Math.sqrt(e0/e1)*1.14):1,Bk=64,nb=Math.ceil(n/Bk),lim=new Float32Array(nb+1).fill(1);if(pk*g>.97){const raw=new Float32Array(nb);for(let k=0;k<nb;k++){let m=0;for(let i=k*Bk,z=Math.min(n,i+Bk);i<z;i++)m=Math.max(m,Math.abs(A[i]),Math.abs(B[i]));raw[k]=Math.min(1,.96/(m*g||1))}
     for(let k=nb-1,x=1;k>=0;k--){x=Math.min(raw[k],x+(1-x)*.18);lim[k]=x}for(let k=0,x=1;k<nb;k++){x=Math.min(lim[k],x+(1-x)*.012);lim[k]=x}lim[nb]=lim[nb-1]}
@@ -338,7 +348,7 @@ const wet=t=>{const mode=hm(),k=t.dr+'|'+mode;return wetQ=wetQ.catch(()=>{}).the
 // 듣던 자리에서 소리만 바꾼다
 const swap=u=>{const at=au.currentTime,run=!au.paused,g=gen;lastT=0;au.src=u;au.addEventListener('loadedmetadata',()=>{if(g!==gen)return;au.currentTime=at;if(run)au.play().catch(()=>{})},{once:true});au.load()};
 const hallCur=async()=>{const t=cur,g=gen,m0=hm();if(!set.hall||!isDr(t)||!live||document.hidden||au.src===ready.get(hk(t)))return;$('hall').classList.add('busy');try{const u=await wet(t);if(u&&g===gen&&m0===hm()&&live&&!document.hidden)swap(u)}catch{if(g===gen)toast('이 곡에는 공연장 효과를 못 넣었어요')}if(m0===hm()||!set.hall)$('hall').classList.remove('busy')};
-const hallTap=async()=>{set.hall=set.hall===2?0:set.hall?2:1;saveK();now();const t=cur,g=gen,nm=set.hall===2?'공연장 + 함성':'공연장';if(set.hall){toast(ready.has(hk(t))?nm:nm+' 소리를 만드는 중');await hallCur();return}
+const hallTap=async()=>{set.hall=set.hall===2?0:set.hall?2:1;saveK();now();const t=cur,g=gen,nm=set.hall===2?'공연장 + 함성 많이':'공연장';if(set.hall){toast(ready.has(hk(t))?nm:nm+' 소리를 만드는 중');await hallCur();return}
   toast('공연장 끔');if(live&&isDr(t)){const u=await drive.prep(t).catch(()=>null);if(u&&g===gen&&au.src!==u)swap(u)}};
 
 /* 재생: 아이폰은 곡이 끝나면(ended) 화면이 꺼진 동안 다음 곡을 못 튼다. 그래서 되풀이로 틀어 두고 처음으로 돌아가는 순간 다음 곡으로 바꾼다 */
