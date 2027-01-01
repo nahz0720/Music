@@ -307,6 +307,8 @@ const au=$('au'),bad=new Set,seen=new Set,ready=new Map,flying=new Map;
 const isDr=t=>!!t?.dr&&!(t.su&&bad.has(t.dr)),kind=t=>isYt(t)?'y':isDr(t)?'d':'s';
 const GAPI='https://www.googleapis.com/drive/v3/files',media=id=>GAPI+'/'+encodeURIComponent(id)+'?alt=media&key='+encodeURIComponent(set.g?.k||'');
 // 연결이 끊기면(아이폰 '로드 실패') 잠깐 쉬었다 두 번 더 해 본다
+// 이름은 mp3인데 속은 m4a·webm인 파일이 있다. 사파리는 종류가 틀리면 못 트니 속을 보고 종류를 바로잡는다
+const sniff=async b=>{const a=new Uint8Array(await b.slice(0,12).arrayBuffer()),s=String.fromCharCode(...a),t=s.slice(4,8)==='ftyp'?'audio/mp4':s.startsWith('RIFF')?'audio/wav':s.startsWith('fLaC')?'audio/flac':s.startsWith('OggS')?'audio/ogg':s.startsWith('\x1aE\xdf\xa3')?'audio/webm':a[0]===255&&(a[1]&0xf6)===0xf0?'audio/aac':s.startsWith('ID3')||a[0]===255&&(a[1]&0xe0)===0xe0?'audio/mpeg':'';return t&&t!==b.type?new Blob([b],{type:t}):b};
 const gfetch=async(u,o)=>{for(let i=0;;i++)try{return await fetch(u,o)}catch(e){if(i<2&&navigator.onLine){await new Promise(r=>setTimeout(r,700+i*1300));continue}const x=new Error("Can't download from Google Drive. Turn off VPN or ad blocker and try again");x.net=true;throw x}};
 // API로 못 받을 때 쓰는 공개 링크 주소. 소리만 틀 수 있고 저장은 안 된다
 const alt=id=>'https://drive.usercontent.google.com/download?export=download&confirm=t&id='+encodeURIComponent(id);
@@ -338,9 +340,9 @@ const fresh=new Set;const drive={at:0,busy:null,md:{},ren:0,
   async check(fs){for(const f of fs){const k='m:'+f.id,old=await get('kv',k).catch(()=>null);if(old==null){if(await get('kv','f:'+f.id).catch(()=>null))await put('kv',k,f.md5Checksum||'').catch(()=>{});else if(fresh.has(f.id))await drive.file(f.id)}
     else if(old!==(f.md5Checksum||'')){fresh.add(f.id);await del('kv','f:'+f.id);if(cur?.dr!==f.id)for(const[r,u]of ready)if(r.split('|')[0]===f.id){URL.revokeObjectURL(u);ready.delete(r)}await drive.file(f.id)}}},
   // 이 기기에 저장된 파일을 쓰고, 없으면 받아서 저장한다
-  file(id){if(!flying.has(id))flying.set(id,(async()=>{let b=await get('kv','f:'+id).catch(()=>null);if(b){const t=tracks.find(t=>t.dr===id);if(t&&!t.lyrics&&!seen.has(id)){seen.add(id);await tags(id,b).catch(()=>{})}return b}seen.add(id);const r=await gfetch(media(id));if(!r.ok)throw await drErr(r);b=await r.blob();if(!/^audio\//.test(b.type))b=new Blob([b],{type:'audio/mpeg'});await put('kv','f:'+id,b).catch(()=>{});if(drive.md[id]!=null)put('kv','m:'+id,drive.md[id]).catch(()=>{});await tags(id,b).catch(()=>{});const t=tracks.find(t=>t.dr===id);if(t&&!t.dur){const a=new Audio,u=URL.createObjectURL(b);a.preload='metadata';a.onloadedmetadata=()=>{if(!t.dur&&isFinite(a.duration)){t.dur=Math.round(a.duration*10)/10;saveT(t);draw()}URL.revokeObjectURL(u)};a.onerror=()=>URL.revokeObjectURL(u);a.src=u}return b})().finally(()=>flying.delete(id)));return flying.get(id)},
+  file(id){if(!flying.has(id))flying.set(id,(async()=>{let b=await get('kv','f:'+id).catch(()=>null);if(b){const t=tracks.find(t=>t.dr===id);if(t&&!t.lyrics&&!seen.has(id)){seen.add(id);await tags(id,b).catch(()=>{})}return sniff(b)}seen.add(id);const r=await gfetch(media(id));if(!r.ok)throw await drErr(r);b=await r.blob();if(!/^audio\//.test(b.type))b=new Blob([b],{type:'audio/mpeg'});b=await sniff(b);await put('kv','f:'+id,b).catch(()=>{});if(drive.md[id]!=null)put('kv','m:'+id,drive.md[id]).catch(()=>{});await tags(id,b).catch(()=>{});const t=tracks.find(t=>t.dr===id);if(t&&!t.dur){const a=new Audio,u=URL.createObjectURL(b);a.preload='metadata';a.onloadedmetadata=()=>{if(!t.dur&&isFinite(a.duration)){t.dur=Math.round(a.duration*10)/10;saveT(t);draw()}URL.revokeObjectURL(u)};a.onerror=()=>URL.revokeObjectURL(u);a.src=u}return b})().finally(()=>flying.delete(id)));return flying.get(id)},
   async prep(t){if(!t||!isDr(t))return;const b=await drive.file(t.dr);if(!ready.has(t.dr))ready.set(t.dr,URL.createObjectURL(b));if(hm())await wet(t).catch(()=>{});return ready.get(t.dr)},
-  tidy(...keep){for(const[k,u]of ready)if(!keep.includes(k.split('|')[0])||(k.includes('|')&&k.split('|')[1]!==hm())){URL.revokeObjectURL(u);ready.delete(k)}}};
+  tidy(...keep){for(const[k,u]of ready)if(u!==au.src&&(!keep.includes(k.split('|')[0])||(k.includes('|')&&k.split('|')[1]!==hm()))){URL.revokeObjectURL(u);ready.delete(k)}}};
 // MP3 안에 든 가수·커버 읽기
 const tags=async(id,b)=>{const u=new Uint8Array(await b.slice(0,3e6).arrayBuffer());
   if(String.fromCharCode(...u.subarray(4,8))==='ftyp'){const z=b.size>3e6?new Uint8Array(await b.slice(-3e6).arrayBuffer()):null,find=n=>{for(const a of[u,z])if(a)for(let i=0;i<a.length-24;i++)if(a[i]===n[0]&&a[i+1]===n[1]&&a[i+2]===n[2]&&a[i+3]===n[3]&&a[i+8]===100&&a[i+9]===97&&a[i+10]===116&&a[i+11]===97){const s=(a[i+4]<<24|a[i+5]<<16|a[i+6]<<8|a[i+7])>>>0;return a.slice(i+20,i+4+s)}},T=n=>{const x=find(n);return x?new TextDecoder().decode(x).trim():''},c=find([99,111,118,114]);
@@ -374,6 +376,8 @@ const cheer=async()=>{const A=window.AudioContext||window.webkitAudioContext;cx|
     if(!cvb){const D=cx.createDelay(.2),C=cx.createConvolver(),dg=cx.createGain(),wg=cx.createGain();cvb=cx.createGain();D.delayTime.value=.035;C.buffer=hallBuf(cx);dg.gain.value=.5;wg.gain.value=1.5;cvb.connect(dg);dg.connect(cx.destination);cvb.connect(D);D.connect(C);C.connect(wg);wg.connect(cx.destination)}
     x.connect(g);g.connect(cvb);x.start(n);x.stop(n+d);cheer.n=(cheer.n||0)+1;$('chr').classList.add('on');
     x.onended=()=>{if(!--cheer.n){$('chr').classList.remove('on');setTimeout(()=>{if(!cheer.n)cx.suspend().catch(()=>{})},2800)}}}catch{toast(navigator.onLine?'Failed to load cheers':'Please check your internet connection')}};
+const wavOf=(A,B)=>{const n=A.length,h=new DataView(new ArrayBuffer(44)),W=(o,s)=>[...s].forEach((q,i)=>h.setUint8(o+i,q.charCodeAt(0))),D=new Int16Array(n*2);for(let i=0;i<n;i++){D[i*2]=Math.max(-1,Math.min(1,A[i]))*32767;D[i*2+1]=Math.max(-1,Math.min(1,B[i]))*32767}
+  W(0,'RIFF');h.setUint32(4,36+D.byteLength,true);W(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,2,true);h.setUint32(24,HR,true);h.setUint32(28,HR*4,true);h.setUint16(32,4,true);h.setUint16(34,16,true);W(36,'data');h.setUint32(40,D.byteLength,true);return new Blob([h,D],{type:'audio/wav'})};
 const wet=t=>{const mode=hm(),k=t.dr+'|'+mode;return wetQ=wetQ.catch(()=>{}).then(async()=>{if(!mode||mode!==hm()||ready.has(k))return ready.get(k);const b=await drive.file(t.dr),O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   const src=await new O(2,1,HR).decodeAudioData(await b.arrayBuffer()),hall=mode[0]==='h',bs=+(mode.match(/b(\d)/)?.[1]||0),n=src.length+(hall?Math.round(HR*1.6):0),c=new O(2,n,HR);
   const x=c.createBufferSource();x.buffer=src;let last=x;
@@ -385,9 +389,8 @@ const wet=t=>{const mode=hm(),k=t.dr+'|'+mode;return wetQ=wetQ.catch(()=>{}).the
   const out=await c.startRendering(),A=out.getChannelData(0),B=out.getChannelData(1),S0=src.getChannelData(0);let pk=0,e0=0,e1=0;for(let i=0;i<n;i+=3){const p=Math.max(Math.abs(A[i]),Math.abs(B[i]));if(p>pk)pk=p;if(i&&i<S0.length){const a=bs?S0[i]-S0[i-1]:S0[i],b=bs?A[i]-A[i-1]:A[i];e0+=a*a;e1+=b*b}}
   const g=e1?Math.min(4,Math.sqrt(e0/e1)*(hall?1.14:1)*10**(-bs*.2/20)):1,Bk=64,nb=Math.ceil(n/Bk),lim=new Float32Array(nb+1).fill(1);if(pk*g>.97){const raw=new Float32Array(nb);for(let k=0;k<nb;k++){let m=0;for(let i=k*Bk,z=Math.min(n,i+Bk);i<z;i++)m=Math.max(m,Math.abs(A[i]),Math.abs(B[i]));raw[k]=Math.min(1,.96/(m*g||1))}
     for(let k=nb-1,x=1;k>=0;k--){x=Math.min(raw[k],x+(1-x)*.18);lim[k]=x}for(let k=0,x=1;k<nb;k++){x=Math.min(lim[k],x+(1-x)*.012);lim[k]=x}lim[nb]=lim[nb-1]}
-  const h=new DataView(new ArrayBuffer(44)),W=(o,s)=>[...s].forEach((q,i)=>h.setUint8(o+i,q.charCodeAt(0))),D=new Int16Array(n*2);for(let i=0;i<n;i++){const k=i/Bk|0,f=(i%Bk)/Bk,G=g*(lim[k]*(1-f)+lim[k+1]*f);D[i*2]=Math.max(-1,Math.min(1,A[i]*G))*32767;D[i*2+1]=Math.max(-1,Math.min(1,B[i]*G))*32767}
-  W(0,'RIFF');h.setUint32(4,36+D.byteLength,true);W(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,2,true);h.setUint32(24,HR,true);h.setUint32(28,HR*4,true);h.setUint16(32,4,true);h.setUint16(34,16,true);W(36,'data');h.setUint32(40,D.byteLength,true);
-  if(mode!==hm())return;const u=URL.createObjectURL(new Blob([h,D],{type:'audio/wav'}));ready.set(k,u);return u})};
+  for(let i=0;i<n;i++){const k=i/Bk|0,f=(i%Bk)/Bk,G=g*(lim[k]*(1-f)+lim[k+1]*f);A[i]*=G;B[i]*=G}
+  if(mode!==hm())return;const u=URL.createObjectURL(wavOf(A,B));ready.set(k,u);return u})};
 // 듣던 자리에서 소리만 바꾼다
 const swap=u=>{const at=au.currentTime,run=!au.paused,g=gen;lastT=0;au.src=u;au.addEventListener('loadedmetadata',()=>{if(g!==gen)return;au.currentTime=at;if(run)au.play().catch(()=>{})},{once:true});au.load()};
 const fxBusy=v=>{$('hall').classList.toggle('busy',v&&!!set.hall);$('bas').classList.toggle('busy',v&&!!set.bass)};
@@ -407,14 +410,14 @@ const session=v=>{try{navigator.audioSession.type=v?'playback':'auto'}catch{}con
 const drStop=()=>{if(!live&&au.paused)return;live=false;lastT=0;au.pause();session(false)};
 // 바로 흘려받기가 4초 안에 시작되지 않으면(아이폰에서 막히는 경우) 파일을 통째로 받아서 튼다
 let nw=0,why='';const drFull=(t,g)=>drive.prep(t).then(u=>{if(g===gen)drSet(u,false)},e=>{if(g!==gen)return;dbg('MP3 오류 '+e.message);if(e.net&&navigator.onLine&&!t.su){why=e.message;drSet(alt(t.dr),'alt');return}live=false;setP(false);if(t.su&&navigator.onLine){bad.add(t.dr);load(t.id)}else toast(navigator.onLine?e.message.replace('Folder','File'):'You can only play songs saved on this device while offline')});
-const netWatch=(t,g)=>{clearTimeout(nw);nw=setTimeout(()=>{if(g!==gen||!live||!viaNet||au.currentTime>0)return;if(viaNet==='alt'){live=false;au.pause();setP(false);toast(why);return}viaNet=false;if(!document.hidden)toast('Loading…');drFull(t,g)},viaNet==='alt'?9000:4000)};
+const netWatch=(t,g)=>{clearTimeout(nw);nw=setTimeout(()=>{if(g!==gen||!live||!viaNet||au.currentTime>0)return;if(viaNet==='alt'){live=false;au.pause();setP(false);toast(why);return}viaNet='wait';if(!document.hidden)toast('Loading…');drFull(t,g)},viaNet==='alt'?9000:4000)};
 const drSet=(u,net)=>{lastT=0;viaNet=net;live=true;au.src=u;const g=gen;au.play().catch(e=>{if(e.name==='NotAllowedError'&&g===gen){setP(false);if(!document.hidden)toast('Tap ▶ to play')}});if(net)netWatch(cur,g)};
-const drPlay=async(t,g)=>{
+const drPlay=async(t,g)=>{tries.delete(t.dr);
   const h=hm()&&ready.get(hk(t));if(h)drSet(h,false);
   else if(ready.has(t.dr))drSet(ready.get(t.dr),false);
   else if(document.hidden)drSet(media(t.dr),true);
   else{live=false;au.src=HUSH;au.play().catch(()=>{}); // 누른 순간에 소리를 열어 둔다
-    const b=await get('kv','f:'+t.dr).catch(()=>null);if(g!==gen)return;if(b){ready.set(t.dr,URL.createObjectURL(b));drSet(ready.get(t.dr),false)}else drSet(media(t.dr),true)}};
+    const b=await get('kv','f:'+t.dr).catch(()=>null);if(g!==gen)return;if(b){ready.set(t.dr,URL.createObjectURL(await sniff(b)));if(g!==gen)return;drSet(ready.get(t.dr),false)}else drSet(media(t.dr),true)}};
 const drEnd=()=>{lastT=0;if(!live)return;if(sy){au.pause();syDraw();return}dbg('MP3 끝');if(set.repeat==='one'){if(au.paused)au.play().catch(()=>{});return}au.pause();go(1,true)};
 au.addEventListener('timeupdate',()=>{if(!live)return;const t=au.currentTime,d=au.duration;if(t<1.5&&lastT>2&&lastT-t>2&&d&&lastT>d-2)return drEnd();lastT=t});
 au.addEventListener('seeking',()=>{if(live&&au.currentTime<1.5&&lastT>2&&au.duration&&lastT>au.duration-2)drEnd()});
@@ -424,7 +427,16 @@ au.addEventListener('loadedmetadata',()=>{if(live&&isDr(cur)&&!cur.dur&&isFinite
 au.addEventListener('playing',()=>{if(!live||!isDr(cur))return;setP(true);session(true);const t=cur,g=gen;
   // 다음 MP3를 미리 받아 둔다
   const i=seekIdx(1,true,true),n=i>=0&&byId(queue[i]);drive.tidy(t.dr,n&&n.dr);drive.file(t.dr).catch(()=>{}).then(()=>g===gen&&hallCur()).then(()=>g===gen&&drive.prep(n)).catch(()=>{})});
-au.addEventListener('error',()=>{if(!live||!isDr(cur))return;const t=cur,g=gen,net=viaNet;live=false;if(net!==true){clearTimeout(nw);setP(false);toast(net?why:'Unable to play this file');return}
+// 저장된 파일로 못 틀 때: ① 새로 꺼내 보고 ② 드라이브에서 다시 받아 보고 ③ 소리를 풀어 WAV로 바꿔 본다
+const tries=new Map,unready=id=>{for(const[k,u]of ready)if(k.split('|')[0]===id){URL.revokeObjectURL(u);ready.delete(k)}};
+const rescue=async(t,g)=>{const n=(tries.get(t.dr)||0)+1;tries.set(t.dr,n);dbg('재생 실패 '+n+' '+(au.error?.code||'')+' '+t.title);unready(t.dr);let b=null;
+  try{if(n===2&&navigator.onLine){const old=await get('kv','f:'+t.dr);await del('kv','f:'+t.dr);try{b=await drive.file(t.dr)}catch{if(old)await put('kv','f:'+t.dr,old);b=null}}
+    b||=await drive.file(t.dr);if(g!==gen)return;
+    if(n>=3){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,s=await new O(2,1,HR).decodeAudioData(await b.arrayBuffer());if(g!==gen)return;b=wavOf(s.getChannelData(0),s.getChannelData(s.numberOfChannels>1?1:0))}
+    if(n<=3){const u=URL.createObjectURL(b);ready.set(t.dr,u);drSet(u,false);return}}catch(e){dbg('살리기 실패 '+e.message);if(g===gen&&n<3)return rescue(t,g)}
+  if(g!==gen)return;tries.delete(t.dr);setP(false);const k=b?.type?.split('/')[1]||'';toast(`Unable to play this file${k?` (${k}, ${(b.size/1048576).toFixed(1)}MB)`:''}`)};
+au.addEventListener('playing',()=>{if(live&&cur?.dr&&au.currentTime>.5)tries.delete(cur.dr)});
+au.addEventListener('error',()=>{if(!live||!isDr(cur))return;const t=cur,g=gen,net=viaNet;if(net==='wait')return;live=false;if(net==='alt'){clearTimeout(nw);setP(false);toast(why);return}if(!net){rescue(t,g);return}
   drFull(t,g)});
 const saveAll=async()=>{const a=tracks.filter(t=>t.dr);let n=0;if(set.ch)await drive.file(set.ch.split('|')[0]).catch(()=>{});for(const t of a){try{toast(`Saving (${n+1}/${a.length})`);await drive.file(t.dr);n++}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(`Saved ${songs(n)} to this device`)};
 const songs=n=>n+(n===1?' song':' songs');
