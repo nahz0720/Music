@@ -52,7 +52,6 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 .cv{position:relative;width:44px;height:44px;flex:none;overflow:hidden;border-radius:50%;background:var(--soft)}.cv>*{width:100%;height:100%;object-fit:cover;display:block}
 .row.on .cv::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#fff,#fff) 14px 29px/3px 9px no-repeat,linear-gradient(#fff,#fff) 20px 29px/3px 16px no-repeat,linear-gradient(#fff,#fff) 26px 29px/3px 6px no-repeat,#0008;background-position:14px 20px,20px 14px,26px 23px,0 0}
 body.play .row.on .cv::before{animation:eq .9s ease-in-out infinite alternate}@keyframes eq{50%{background-size:3px 15px,3px 7px,3px 13px,auto;background-position:14px 15px,20px 22px,26px 16px,0 0}to{background-size:3px 6px,3px 13px,3px 16px,auto;background-position:14px 23px,20px 16px,26px 13px,0 0}}
-.row .tm1{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
 .hand{width:32px;margin-left:-12px;color:#6f6f6b;touch-action:none;cursor:grab}
 .row.drag{background:var(--soft)}.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}.dragging #yt{pointer-events:none}
 /* CD: 커버 그림이 판 전체에 깔리고, 구멍·투명 고리·테두리는 ::after가 덮는다. 그림만 돈다 */
@@ -171,8 +170,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const PLAY='<svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>',STOP='<svg class="i" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>',PAUSE='<svg class="i" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg>';
 const heart=on=>`<svg viewBox="0 0 24 24" class="i ${on?'f':''}"><path d="M12 19.300L4.600 12.100a4.700 4.700 0 010-6.600 4.600 4.600 0 016.500 0l.9.9.9-.9a4.600 4.600 0 016.500 0 4.700 4.700 0 010 6.600z"/></svg>`;
-const INFO='<svg class="i f"><circle cx="5.500" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="18.500" cy="12" r=".8"/></svg>';
-const DOTS='<svg class="i f"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
+const INFO='<svg class="i f"><circle cx="12" cy="5.500" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="12" cy="18.500" r=".8"/></svg>';
+const DOTS='<svg class="i f"><circle cx="12" cy="5.500" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="12" cy="18.500" r=".8"/></svg>';
 
 /* ---------- 저장소: tracks(곡 링크·정보) / kv(재생목록·설정) ---------- */
 let db=null;const mem={tracks:new Map,kv:new Map};
@@ -219,7 +218,7 @@ const singer=n=>(n||'').replace(/ - (Topic|주제)$/,'').trim();
 const shown=()=>{const at=id=>{const i=(set.order||[]).indexOf(id);return i<0?-1:i};return [...tracks].sort((x,y)=>at(x.id)-at(y.id)||y.at-x.at)};
 const HAND='<button class="ic hand" aria-label="끌어서 순서 바꾸기"><svg class="i"><path d="M5 9h14M5 15h14"/></svg></button>';
 const lp=t=>`<span class="lp">${cover(t)}</span>`;
-const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}"><span class="cv">${cover(t)}</span><span class="tx"><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></span><span class="tm1">${t.dur?fmt(t.dur):''}</span></button><button class="ic ht${t.like?' on':''}" data-like="${esc(t.id)}" aria-label="즐겨찾기" aria-pressed="${!!t.like}">${heart(t.like)}</button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 정보">${t.dr?INFO:DOTS}</button></div>`;
+const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}"><span class="cv">${cover(t)}</span><span class="tx"><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></span></button><button class="ic ht${t.like?' on':''}" data-like="${esc(t.id)}" aria-label="즐겨찾기" aria-pressed="${!!t.like}">${heart(t.like)}</button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 정보">${t.dr?INFO:DOTS}</button></div>`;
 const draw=()=>{paint();top1();place()};
 // 장르: 고르면 목록과 재생이 그 장르만 된다
 const genres=()=>{const m=new Map;for(const t of shown())if(t.genre)m.set(t.genre,(m.get(t.genre)||0)+1);return[...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
@@ -674,7 +673,8 @@ const drop=()=>{const o=[...document.querySelectorAll('#list .hit')].map(b=>b.da
 
 /* ---------- 버튼 ---------- */
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('add'in d)return rForm();if('inv'in d)return pasteInv();if('gr'in d||'back'in d){const y=set.gy||0;if('gr'in d){set.gy=scrollY;set.gr=d.gr}else set.gr=null;saveK();draw();scrollTo({top:'gr'in d?0:y});return}
-  if(d.play){const vw=new Set(view().map(t=>t.id));if(cur?.id===d.play&&queue.length===view().length&&queue.every(i=>vw.has(i)))toggle();else if(cur?.id===d.play){base=view().map(t=>t.id);queue=set.shuffle?[cur.id,...mix(base.filter(x=>x!==cur.id))]:[...base];pos=set.shuffle?0:queue.indexOf(cur.id);toggle()}else start(view().map(t=>t.id),d.play)}
+  if(d.play){// 곡을 누르면 재생 화면이 아래에서 올라온다. 듣던 곡이면 끊지 않고 화면만 연다
+      const vw=view().map(t=>t.id);if(cur?.id!==d.play)start(vw,d.play);else{if(queue.length!==vw.length||!queue.every(i=>vw.includes(i))){base=vw;queue=set.shuffle?[cur.id,...mix(base.filter(x=>x!==cur.id))]:[...base];pos=set.shuffle?0:queue.indexOf(cur.id)}if(!playing)toggle()}full(true)}
   else if(d.like)like(byId(d.like));else if(d.menu)songMenu(byId(d.menu))};
 $('pg').onclick=e=>{const b=e.target.closest('button');if(!b)return;set.pg=b.dataset.p;set.gr=null;saveK();draw();scrollTo({top:0})};
 $('gn').onclick=e=>{const b=e.target.closest('button');if(!b)return;set.gf=b.dataset.g;saveK();draw();scrollTo({top:0})};
