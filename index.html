@@ -36,6 +36,8 @@ svg.f{fill:currentColor}
 <style>
 main{max-width:560px;margin:auto;padding:0 24px calc(110px + var(--b))}
 /* 이름에 ad를 쓰면 광고 차단 앱이 숨긴다 → gobtn */
+/* 재생 화면 위쪽: 접기 | 베이스·공연장·함성(가운데) | 곡 정보 */
+.fh .fx{flex:1;display:flex;justify-content:center;gap:10px}
 /* 제목·탭·장르는 위에 붙어 있고 목록만 움직인다 */
 #hd{position:sticky;top:0;z-index:8;background:var(--bg);margin:0 -24px;padding:calc(18px + var(--t)) 24px 0}#hd::after{content:'';position:absolute;inset:100% 0 auto;height:14px;background:linear-gradient(var(--bg),#0c0c0c00);pointer-events:none}
 .top{display:flex;align-items:center;margin-right:-10px}
@@ -115,9 +117,9 @@ input[type=range]::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:
 </style>
 <div class="dock" id="mini" hidden><div class="bar"><i id="mb"></i></div><div class="mini"><div class="np"><button class="hit" id="open"><span id="mc"></span><span class="tx"><b id="mt"></b><small id="ms"></small></span></button><div><button class="ic" id="ms1" aria-label="셔플"><svg class="i"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg></button><button class="ic" id="mv" aria-label="이전 곡"><svg class="i"><path d="M18 5L8 12l10 7zM5 5v14"/></svg></button><button class="ic" id="mp" aria-label="재생"></button><button class="ic" id="mn" aria-label="다음 곡"><svg class="i"><path d="M6 5l10 7-10 7zM19 5v14"/></svg></button></div></div></div></div>
 <section class="full" id="full" aria-label="재생 화면">
-  <div class="fh"><button class="ic" id="close" aria-label="접기"><svg class="i"><path d="M5 9l7 7 7-7"/></svg></button><div><button class="ic" id="fsy" aria-label="가사 싱크"><svg class="i"><path d="M4 6h16M4 11h8M4 16h5M20.500 16a4.500 4.500 0 11-9 0 4.500 4.500 0 019 0zM16 13.800V16l1.500 1"/></svg></button><button class="ic" id="fm" aria-label="곡 정보"></button></div></div>
+  <div class="fh"><button class="ic" id="close" aria-label="접기"><svg class="i"><path d="M5 9l7 7 7-7"/></svg></button><div class="fx"><button class="ic" id="bas" aria-label="베이스"><svg class="i"><path d="M6 3.500h12v17H6zM16 14.500a4 4 0 11-8 0 4 4 0 018 0zM12 14.400v.2M13.200 7a1.200 1.200 0 11-2.400 0 1.200 1.200 0 012.400 0z"/></svg></button><button class="ic" id="hall" aria-label="공연장 효과"><svg class="i"><path d="M3 19.500V12a9 9 0 0118 0v7.500M7 19.500V13a5 5 0 0110 0v6.500M11 19.500V14a1 1 0 012 0v5.500"/></svg></button><button class="ic" id="chr" aria-label="함성"><svg class="i"><path d="M4 10v4h3l8 4.500v-13L7 10zM18.500 9.500a4 4 0 010 5M7.500 14.500l1.200 4.500h2.300l-1-3.300"/></svg></button></div><button class="ic" id="fm" aria-label="곡 정보"></button></div>
   <button id="disc" aria-label="가사 보기"></button><div id="ly" tabindex="0" aria-label="가사"></div><button id="lm" aria-label="가사 전체 보기" hidden><span></span></button>
-  <div class="nm"><div><h2 id="ft"></h2><p id="fs"></p></div><button class="ic" id="chr" aria-label="함성"><svg class="i"><path d="M4 10v4h3l8 4.500v-13L7 10zM18.500 9.500a4 4 0 010 5M7.500 14.500l1.200 4.500h2.300l-1-3.300"/></svg></button><button class="ic" id="bas" aria-label="베이스"><svg class="i"><path d="M6 3.500h12v17H6zM16 14.500a4 4 0 11-8 0 4 4 0 018 0zM12 14.400v.2M13.200 7a1.200 1.200 0 11-2.400 0 1.200 1.200 0 012.400 0z"/></svg></button><button class="ic" id="hall" aria-label="공연장 효과"><svg class="i"><path d="M3 19.500V12a9 9 0 0118 0v7.500M7 19.500V13a5 5 0 0110 0v6.500M11 19.500V14a1 1 0 012 0v5.500"/></svg></button><button class="ic" id="fl" aria-label="즐겨찾기"></button></div>
+  <div class="nm"><div><h2 id="ft"></h2><p id="fs"></p></div><button class="ic" id="fl" aria-label="즐겨찾기"></button></div>
   <div id="stage"></div>
   <div id="sy" hidden><div class="sh"><button id="syx">Cancel</button><b>Synced lyrics</b><button id="sys">Save</button></div><div id="syl"></div><div class="sb"><button id="syb">Prev line</button><button id="syp">Pause</button></div><button id="syt"></button></div>
   <div id="sk"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치"><div class="tm"><span id="t0">0:00</span><span id="t1">0:00</span></div></div>
@@ -139,7 +141,7 @@ dialog label input,dialog label textarea{margin-top:5px;font-weight:400}
 .et{margin:-4px 0 16px}.et button{font-size:16px}#f_lyrics{height:min(46vh,420px);line-height:1.6}
 .ok{display:flex;gap:8px;margin-top:6px}.ok button{flex:1;min-height:50px;border:1px solid #3a3a3a}
 .ok .p{background:var(--ink);color:var(--bg)}
-dialog .iv{margin:0 0 18px;color:var(--sub);font-size:15px}
+dialog .syb{display:block;width:100%;border:1px solid #3a3a3a;margin:0 0 14px}dialog .syb[hidden]{display:none}dialog .iv{margin:0 0 18px;color:var(--sub);font-size:15px}
 #toast{top:auto;width:auto;border:0;position:fixed;z-index:60;left:16px;right:16px;bottom:calc(88px + var(--b));margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:4px 6px 4px 16px;display:flex;align-items:center;min-height:48px}
 #toast span{flex:1}#toast button{padding:0 12px;font-weight:800}
 </style>
@@ -296,7 +298,7 @@ const top1=()=>{const t=cur||view()[0]||shown()[0];$('mini').hidden=!t;$('ms1').
   $('slot').className=isYt(t)?'w':'';$('mt').textContent=t.title;$('ms').textContent=sub(t);$('mc').innerHTML=lp(t);if(!cur)$('mb').style.width=0};
 const now=()=>{top1();const t=cur;if(!t)return;
   $('mt').textContent=$('ft').textContent=t.title;$('ms').textContent=$('fs').textContent=sub(t);
-  $('disc').innerHTML=`<span class="glow">${cover(t)}</span>${lp(t)}`;lyDraw();$('bas').classList.toggle('off',!set.bass);$('hall').hidden=$('bas').hidden=$('chr').hidden=$('fsy').hidden=!isDr(t);$('fm').innerHTML=t.dr?INFO:DOTS;$('hall').classList.toggle('off',!set.hall);$('hall').setAttribute('aria-pressed',!!set.hall);$('sk').hidden=!isYt(t)&&!isDr(t);
+  $('disc').innerHTML=`<span class="glow">${cover(t)}</span>${lp(t)}`;lyDraw();$('bas').classList.toggle('off',!set.bass);$('hall').hidden=$('bas').hidden=$('chr').hidden=!isDr(t);$('fm').innerHTML=t.dr?INFO:DOTS;$('hall').classList.toggle('off',!set.hall);$('hall').setAttribute('aria-pressed',!!set.hall);$('sk').hidden=!isYt(t)&&!isDr(t);
   $('fl').innerHTML=heart(t.like);$('fl').setAttribute('aria-pressed',!!t.like);
   $('shuf').classList.toggle('off',!set.shuffle);$('rep').classList.toggle('off',set.repeat==='off');$('rep').querySelector('em').textContent=set.repeat==='one'?'1':'';
   $('rep').setAttribute('aria-label',{off:'반복 끔',all:'전체 반복',one:'한 곡 반복'}[set.repeat]);$('shuf').setAttribute('aria-pressed',set.shuffle);
@@ -513,7 +515,9 @@ const songMenu=t=>t.dr?edit(t):menu(t.title,[['Track Info',()=>edit(t)],
 const edit=(t,tab)=>{form('Track Info',[['title','Title',t.auto?'':t.title],['artist','Artist',t.artist||''],['genre','Genre',t.genre||''],['tags','Tag',(t.tags||[]).join(', ')],['lyrics','Lyrics',t.lyrics||'',1]],v=>{if(v.title&&v.title!==t.title)t.ed=true;if(!v.title)v.title=t.title;t.auto=false;Object.assign(t,v,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
   const F0=D.querySelector('form'),gi=$('f_genre'),gp=document.createElement('div');gp.className='gc';gp.innerHTML=genreAll().map(x=>`<button type="button">${esc(x)}</button>`).join('');gi.closest('label').after(gp);const gm=()=>gp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===gi.value.trim()));gi.oninput=gm;gp.onclick=e=>{const b=e.target.closest('button');if(!b)return;gi.value=gi.value.trim()===b.textContent?'':b.textContent;gm()};gm();
   // 정보 / 가사 탭
-  F0.querySelector('h3').insertAdjacentHTML('afterend','<nav class="pg et"><button type="button">Info</button><button type="button">Lyrics</button></nav>');const ly=$('f_lyrics').closest('label'),show=n=>{F0.querySelectorAll('label,.gc').forEach(x=>x.hidden=(x===ly)!==!!n);F0.querySelectorAll('.et button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)});if(!n)return;D.scrollTop=0;if(!$('f_lyrics').value)$('f_lyrics').focus()};
+  F0.querySelector('h3').insertAdjacentHTML('afterend','<nav class="pg et"><button type="button">Info</button><button type="button">Lyrics</button></nav>');const ly=$('f_lyrics').closest('label'),show=n=>{F0.querySelectorAll('label,.gc,.syb').forEach(x=>x.hidden=(x===ly||x.className==='syb')!==!!n);F0.querySelectorAll('.et button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)});if(!n)return;D.scrollTop=0;if(!$('f_lyrics').value)$('f_lyrics').focus()};
+  // 가사 탭에서 바로 싱크를 맞춘다: 쓰던 내용을 저장하고 연다
+  if(t.dr){const sb=document.createElement('button');sb.type='button';sb.className='syb';sb.textContent='Synced lyrics';ly.after(sb);sb.onclick=()=>{if(!$('f_lyrics').value.trim()){$('f_lyrics').focus();return}F0.requestSubmit();syOpen(t)}}
   F0.querySelectorAll('.et button').forEach((b,i)=>b.onclick=()=>show(i));show(tab?1:0)};
 const remove=async t=>{const w=lists.map(l=>l.ids.indexOf(t.id)),was=cur===t;
   if(was){gen++;hide();cur=null;setP(false);$('mini').hidden=true;full(false)}
@@ -575,7 +579,7 @@ $('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();
 $('disc').onclick=$('lm').onclick=()=>lyShow(true);$('ly').onclick=()=>lyShow(false);for(const k of['wheel','touchmove'])$('ly').addEventListener(k,()=>lyHold=Date.now()+5000,{passive:true});$('hall').onclick=hallTap;$('bas').onclick=bassOpen;$('chr').onclick=cheer;
 $('close').onclick=()=>full(false);$('pp').onclick=toggle;$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 $('fl').onclick=()=>like(cur);$('dsync').onclick=async()=>{if(!drive.on())return drForm();const b=$('dsync');b.disabled=true;b.classList.add('busy');try{if(sync.ref)await sync.now();drSay(await drive.scan())}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection')}b.disabled=false;b.classList.remove('busy')};
-$('more').onclick=()=>menu('Settings',[['Google Drive',drMenu],['Sync · '+(sync.st==='err'?'Error':sync.ref?'On':'Off'),syncTap]]);$('fm').onclick=()=>songMenu(cur);$('fsy').onclick=()=>syOpen(cur);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
+$('more').onclick=()=>menu('Settings',[['Google Drive',drMenu],['Sync · '+(sync.st==='err'?'Error':sync.ref?'On':'Off'),syncTap]]);$('fm').onclick=()=>songMenu(cur);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
 $('rep').onclick=()=>{set.repeat={all:'one',one:'off',off:'all'}[set.repeat];saveK();now()};
 document.onkeydown=e=>{if(sy&&!D.open){if(e.code==='Space'&&!e.repeat){e.preventDefault();syTap()}if(e.key==='Escape')syClose();return}if(D.open||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='Escape')full(false)};
 
