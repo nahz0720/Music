@@ -556,8 +556,8 @@ const mvSet=out=>{const v=out.filter(isVid).map(f=>({id:f.id,n:vKey(noExt(f.name
   if(JSON.stringify(v)!==JSON.stringify(vlist)){vlist=v;put('kv','vids',v).catch(()=>{});mvGo()}};
 const vurls=new Map,mvOf=t=>{if(!t||!isR(t.dr)||!vlist.length)return[];const a=vKey(noExt(t.dr.split('/').pop())),own=new Set(tracks.filter(x=>isR(x.dr)).map(x=>vKey(noExt(x.dr.split('/').pop()))));
   return vlist.map(v=>{if(v.n===a)return[0,v];const m=v.n.match(/^(.*?)[ -]*\(?(\d{1,2})\)?$/);return m&&m[1]===a&&!own.has(v.n)?[+m[2],v]:null}).filter(Boolean).sort((x,y)=>x[0]-y[0]).map(x=>x[1])};
-// 40MB까지는 기기에 받아 두고 되풀이한다(데이터를 한 번만 쓴다). 더 크면 보면서 받는다
-const vurl=async v=>{if(vurls.has(v.id))return vurls.get(v.id);let u='';if(v.s<=4e7){let b=await get('kv','f:'+v.id).catch(()=>null);if(!b){b=new Blob([await(await grab(v.id)).blob()],{type:v.t});await put('kv','f:'+v.id,b).catch(()=>{})}u=URL.createObjectURL(b)}else{if(!drive.su[v.id])throw new Error('no url');return media(v.id)}vurls.set(v.id,u);return u};
+// 100MB까지는 기기에 받아 두고 되풀이한다(데이터를 한 번만 쓴다). 더 크면 보면서 받는다
+const vurl=async v=>{if(vurls.has(v.id))return vurls.get(v.id);let u='';if(v.s<=1e8){let b=await get('kv','f:'+v.id).catch(()=>null);if(!b){b=new Blob([await(await grab(v.id)).blob()],{type:v.t});await put('kv','f:'+v.id,b).catch(()=>{})}u=URL.createObjectURL(b)}else{if(!drive.su[v.id])throw new Error('no url');return media(v.id)}vurls.set(v.id,u);return u};
 const VS=[...$('mvd').children],mv={k:'',list:[],i:0,a:0,long:false,ok:false,fade:0,tm:0};
 const mvOff=()=>{clearInterval(mv.tm);mv.tm=0;VS.forEach(v=>v.pause())};
 const mvGo=()=>{const B=document.body.classList,list=mvOf(cur),want=!!(list.length&&set.mv);$('seg').hidden=!list.length;$('seg').querySelectorAll('button').forEach(b=>{const on=!!b.dataset.mv===!!set.mv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
