@@ -338,8 +338,9 @@ const fresh=new Set;const drive={at:0,busy:null,dl:0,md:{},su:{},have:{},used:0,
       let t=tracks.find(t=>t.su&&!t.dr&&flat(name)&&flat(t.title)===flat(name));if(!t){t=tracks.find(t=>t.dr&&!ids.has(t.dr)&&flat(t.fn||t.title)===flat(name));if(t){const old=t.dr;t.dr=f.id;unready(old);
         // 구글에서 옮겨 온 곡: 이 기기에 저장해 둔 파일이 같은 크기면 그대로 이어 쓴다
         const b=await get('kv','f:'+old).catch(()=>null);if(b&&b.size===+f.size){await put('kv','f:'+f.id,b).catch(()=>{});await put('kv','m:'+f.id,f.md5Checksum||'').catch(()=>{})}del('kv','f:'+old).catch(()=>{})}}else t.dr=f.id;if(t)t.fn=name;else{t={id:uid(),dr:f.id,fn:name,title:name,artist:'',tags:[],at:Date.now()+i,auto:false};tracks.push(t)}has.add(f.id);n++;await saveT(t)}
-    // 폴더에서 뺀 파일
-    for(const t of[...tracks])if(t.dr&&isR(t.dr)&&!ids.has(t.dr)&&(t!==cur||!playing)){const id=t.dr;drive.gone++;if(t===cur){gen++;hide();cur=null;setP(false);full(false)}if(t.su){delete t.dr;await saveT(t)}else{queue=queue.filter((q,i)=>q!==t.id||(i<pos&&pos--,false));base=base.filter(q=>q!==t.id);tracks=tracks.filter(y=>y!==t);await del('tracks',t.id);saveK()}del('kv','f:'+id).catch(()=>{})}
+    // 폴더에서 뺀 파일, 그리고 내 드라이브에 없는 예전 구글 곡(올리는 중에는 그대로 둔다). 구글 곡의 정보는 이 기기에만 남겨 둔다
+    const og=upFiles.on?[]:tracks.filter(t=>t.dr&&!isR(t.dr)&&!ids.has(t.dr));if(og.length)await put('kv','old',[...(await get('kv','old').catch(()=>0)||[]),...og]).catch(()=>{});
+    for(const t of[...tracks])if(t.dr&&(isR(t.dr)||og.includes(t))&&!ids.has(t.dr)&&(t!==cur||!playing)){const id=t.dr;drive.gone++;if(t===cur){gen++;hide();cur=null;setP(false);full(false)}if(t.su){delete t.dr;await saveT(t)}else{queue=queue.filter((q,i)=>q!==t.id||(i<pos&&pos--,false));base=base.filter(q=>q!==t.id);tracks=tracks.filter(y=>y!==t);await del('tracks',t.id);saveK()}del('kv','f:'+id).catch(()=>{})}
     draw();if(cur)now();drive.check(fs).then(()=>drive.peek(fs)).catch(()=>{});return n},
   // 내용이 바뀐 파일은 다시 받는다 (가사·커버를 고쳐 올린 경우)
   // 커버·가수 읽기: 한 곡씩, 재생 준비 중이면 기다린다
