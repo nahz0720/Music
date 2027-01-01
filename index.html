@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>MY MUSIC</title>
-<meta name="claude:search" content="구글 드라이브 폴더의 음악을 모아 듣는 개인용 뮤직 앱. 끌어서 순서를 정하고 가사와 메모를 저장한다. 검은 바탕에 앨범 커버가 들어간 LP가 돌아가는 미니멀한 화면, music player, vinyl.">
+<meta name="claude:search" content="내 드라이브에 올린 음악을 모아 듣는 개인용 뮤직 앱. 끌어서 순서를 정하고 가사와 메모를 저장한다. 검은 바탕에 앨범 커버가 들어간 LP가 돌아가는 미니멀한 화면, music player, vinyl.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- 초대 링크로 열면 manifest를 빼서, 홈 화면에 초대 주소 그대로 추가되게 한다 (아이폰 홈 화면 앱은 저장소가 따로라 거기서 다시 연결해야 한다) -->
-<script>if(!/^#[ir]=/.test(location.hash)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}</script>
+<script>if(!/^#r=/.test(location.hash)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}</script>
 <meta name="theme-color" content="#0c0c0c">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
@@ -69,7 +69,7 @@ body.play .row.on .cv::before{animation:eq .9s ease-in-out infinite alternate}@k
 </style>
 <main>
   <div id="hd"><div class="top"><h1>MY MUSIC</h1>
-  <button class="ic" id="dsync" aria-label="구글 드라이브와 맞추기"><svg class="i"><path d="M19.500 9.500A8 8 0 005 8.300M4.500 4.500v4h4M4.500 14.500A8 8 0 0019 15.700M19.500 19.500v-4h-4"/></svg></button><button class="ic" id="more" aria-label="설정"><svg class="i" viewBox="0 0 24 24"><path d="M10.300 3h3.400l.5 2.500 1.700 1 2.400-.8 1.700 3-1.900 1.700v2l1.900 1.700-1.700 3-2.400-.8-1.700 1-.5 2.500h-3.400l-.5-2.500-1.700-1-2.400.8-1.700-3 1.900-1.700v-2L4 8.700l1.700-3 2.400.8 1.700-1z"/><circle cx="12" cy="11.400" r="2.900"/></svg></button></div>
+  <button class="ic" id="dsync" aria-label="내 드라이브와 맞추기"><svg class="i"><path d="M19.500 9.500A8 8 0 005 8.300M4.500 4.500v4h4M4.500 14.500A8 8 0 0019 15.700M19.500 19.500v-4h-4"/></svg></button><button class="ic" id="more" aria-label="설정"><svg class="i" viewBox="0 0 24 24"><path d="M10.300 3h3.400l.5 2.500 1.700 1 2.400-.8 1.700 3-1.900 1.700v2l1.900 1.700-1.700 3-2.400-.8-1.700 1-.5 2.500h-3.400l-.5-2.500-1.700-1-2.400.8-1.700-3 1.900-1.700v-2L4 8.700l1.700-3 2.400.8 1.700-1z"/><circle cx="12" cy="11.400" r="2.900"/></svg></button></div>
   <nav class="pg" id="pg" hidden><button data-p="fav">Favorites</button><button data-p="">Songs</button></nav>
   <div class="gn" id="gn" hidden></div></div>
   <div id="stage1" hidden><div id="slot"></div></div>
@@ -143,7 +143,7 @@ dialog label input,dialog label textarea{margin-top:5px;font-weight:400}
 .et{margin:-4px 0 16px}.et button{font-size:16px}#f_lyrics{height:min(46vh,420px);line-height:1.6}
 .ok{display:flex;gap:8px;margin-top:6px}.ok button{flex:1;min-height:50px;border:1px solid #3a3a3a}
 .ok .p{background:var(--ink);color:var(--bg)}
-dialog .syb{display:block;width:100%;border:1px solid #3a3a3a;margin:0 0 14px}dialog .syb[hidden]{display:none}dialog .iv{margin:0 0 18px;color:var(--sub);font-size:15px}
+dialog .dls{display:block;color:#ff8a75;margin:0 0 14px;text-align:left}dialog .syb{display:block;width:100%;border:1px solid #3a3a3a;margin:0 0 14px}dialog .syb[hidden]{display:none}dialog .iv{margin:0 0 18px;color:var(--sub);font-size:15px}
 #toast{top:auto;width:auto;border:0;position:fixed;z-index:60;left:16px;right:16px;bottom:calc(88px + var(--b));margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:4px 6px 4px 16px;display:flex;align-items:center;min-height:48px}
 #toast span{flex:1}#toast button{padding:0 12px;font-weight:800}
 </style>
@@ -209,7 +209,7 @@ const genres=()=>{const m=new Map;for(const t of shown())if(t.genre)m.set(t.genr
 const view=()=>{const a=shown();return set.pg==='fav'?a.filter(t=>t.like):set.gf?a.filter(t=>t.genre===set.gf):a};
 const paintG=()=>{const g=genres();if(set.gf&&!g.includes(set.gf))set.gf='';$('pg').hidden=!tracks.length;$('pg').querySelectorAll('button').forEach(b=>{const on=b.dataset.p===(set.pg||'');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('gn').hidden=!g.length||set.pg==='fav';$('gn').innerHTML=g.length?['',...g].map(x=>`<button data-g="${esc(x)}" class="${x===(set.gf||'')?'on':''}" aria-pressed="${x===(set.gf||'')}">${esc(x||'All')}</button>`).join(''):''};
 const GEN=['K-POP','Indie','Ballad','R&B','Hip-hop','Rock','Acoustic','Citypop','J-POP','Pop'],GOLD={'인디':'Indie','발라드':'Ballad','힙합':'Hip-hop','록':'Rock','어쿠스틱':'Acoustic','시티팝':'Citypop','팝':'Pop'},genreAll=()=>{const g=genres();return[...g,...GEN.filter(x=>!g.includes(x))]};
-const paint=()=>{paintG();const a=view();$('list').innerHTML=a.length?a.map(rowH).join(''):tracks.length?'':`<div class="empty">${lp({id:'x',title:''})}<button class="gobtn" data-inv>I have an invite link</button><button class="gobtn" data-add>Google Drive</button></div>`};
+const paint=()=>{paintG();const a=view();$('list').innerHTML=a.length?a.map(rowH).join(''):tracks.length?'':`<div class="empty">${lp({id:'x',title:''})}<button class="gobtn" data-inv>I have an invite link</button><button class="gobtn" data-add>My Drive</button></div>`};
 
 /* ---------- 재생 ---------- */
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -305,59 +305,54 @@ const now=()=>{top1();const t=cur;if(!t)return;
   $('shuf').classList.toggle('off',!set.shuffle);$('rep').classList.toggle('off',set.repeat==='off');$('rep').querySelector('em').textContent=set.repeat==='one'?'1':'';
   $('rep').setAttribute('aria-label',{off:'반복 끔',all:'전체 반복',one:'한 곡 반복'}[set.repeat]);$('shuf').setAttribute('aria-pressed',set.shuffle);
   tick();place()};
-/* ---------- 구글 드라이브 폴더의 MP3 ----------
-   폴더 주소와 API 키는 코드에 넣지 않고 기기와 내 Firebase 문서에만 저장한다. set.g={f:폴더,k:키,x:[목록에서 지운 파일]} */
+/* ---------- 내 드라이브(Cloudflare R2)의 음악 ----------
+   set.r={u:서버 주소,k:비밀 키,o:me|friend}. 키는 코드에 넣지 않고 기기와 내 Firebase 문서에만 저장한다.
+   곡의 dr은 'r2:music/이름.mp3'. 예전 구글 드라이브 곡(dr이 r2:로 시작하지 않음)은 같은 이름의 파일을 올리면 이어진다 */
 const au=$('au'),bad=new Set,seen=new Set,ready=new Map,flying=new Map;
 const isDr=t=>!!t?.dr&&!(t.su&&bad.has(t.dr)),kind=t=>isYt(t)?'y':isDr(t)?'d':'s';
-const GAPI='https://www.googleapis.com/drive/v3/files',media=id=>isR(id)?(set.r?.u||'')+(drive.su[id]||'/s/x'):GAPI+'/'+encodeURIComponent(id)+'?alt=media&key='+encodeURIComponent(set.g?.k||'');
-/* 내 드라이브(Cloudflare R2). set.r={u:서버 주소,k:비밀 키,o:me|friend}. 연결돼 있으면 구글 대신 이쪽에서 목록과 파일을 받는다. 곡의 dr은 'r2:music/이름.mp3' */
+const media=id=>isR(id)?(set.r?.u||'')+(drive.su[id]||'/s/x'):'data:,';
 const isR=id=>!!id&&id.startsWith('r2:'),R2=()=>!!(set.r?.u&&set.r?.k),rPath=p=>p.split('/').map(encodeURIComponent).join('/');
 const rErr=r=>new Error(r.status===401?'The My Drive key is wrong':r.status===404?'File not found':r.status===403?'This key can only listen':'My Drive error '+r.status);
 const rfetch=async(path,o={})=>{for(let i=0;;i++)try{return await fetch(set.r.u+path,{...o,headers:{...o.headers,Authorization:'Bearer '+set.r.k}})}catch(e){if(i<2&&navigator.onLine){await new Promise(r=>setTimeout(r,800+i*1500));continue}const x=new Error("Can't reach My Drive. Please try again");x.net=true;throw x}};
-const grab=async(id,o)=>{const r=isR(id)?await rfetch('/f/'+rPath(id.slice(3)),o):await gfetch(media(id),o);if(!r.ok)throw isR(id)?rErr(r):await drErr(r);return r};
-// 구글이 다운로드를 막으면 허가 표시(CORS) 없는 차단 페이지가 와서 연결 실패로 보인다. 다시 조르면 더 오래 막히니 파일은 재시도하지 않는다
+const grab=async(id,o)=>{if(!isR(id))throw new Error("This song isn't in My Drive yet. Use Add song files");const r=await rfetch('/f/'+rPath(id.slice(3)),o);if(!r.ok)throw rErr(r);return r};
 // 이름은 mp3인데 속은 m4a·webm인 파일이 있다. 사파리는 종류가 틀리면 못 트니 속을 보고 종류를 바로잡는다
 const sniff=async b=>{const a=new Uint8Array(await b.slice(0,12).arrayBuffer()),s=String.fromCharCode(...a),t=s.slice(4,8)==='ftyp'?'audio/mp4':s.startsWith('RIFF')?'audio/wav':s.startsWith('fLaC')?'audio/flac':s.startsWith('OggS')?'audio/ogg':s.startsWith('\x1aE\xdf\xa3')?'audio/webm':a[0]===255&&(a[1]&0xf6)===0xf0?'audio/aac':s.startsWith('ID3')||a[0]===255&&(a[1]&0xe0)===0xe0?'audio/mpeg':'';return t&&t!==b.type?new Blob([b],{type:t}):b};
 const flat=s=>(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const clean=q=>q.normalize('NFC').replace(/\.\w{2,4}$/,'').replace(/ ?\(\d+\)$/,'').trim()||q;
-const gfetch=async(u,o)=>{const m=/alt=media/.test(u);for(let i=0;;i++)try{return await fetch(u,o)}catch(e){if(!m&&i<1&&navigator.onLine){await new Promise(r=>setTimeout(r,1200));continue}const x=new Error(m?'Google has paused downloads for now. Add the song files yourself: Settings > Google Drive > Add song files':"Can't reach Google Drive. Turn off VPN or ad blocker and try again");x.net=true;throw x}};
-// API로 못 받을 때 쓰는 공개 링크 주소. 소리만 틀 수 있고 저장은 안 된다
-const alt=id=>'https://drive.usercontent.google.com/download?export=download&confirm=t&id='+encodeURIComponent(id);
-const drErr=async r=>{const s=JSON.stringify(await r.json().catch(()=>({})));return new Error(/API_KEY_INVALID|API key not valid/.test(s)?'Invalid API key':/API_KEY_SERVICE_BLOCKED/.test(s)?'Please add Google Drive API to your API key restrictions':/REFERRER_BLOCKED|referer/i.test(s)?"Please check your API key's website restrictions":/SERVICE_DISABLED|accessNotConfigured/.test(s)?'Please enable Google Drive API in your Google Cloud settings':r.status===404?'Folder not found. Please check your sharing settings':'Google Drive error '+r.status)};
 const fresh=new Set;const drive={at:0,busy:null,dl:0,md:{},su:{},have:{},used:0,ren:0,
-  on:()=>R2()||!!(set.g?.f&&set.g?.k),key:()=>R2()?set.r.u+set.r.k:(set.g?.f||'')+(set.g?.k||''),
+  on:()=>R2(),key:()=>(set.r?.u||'')+(set.r?.k||''),
   async rlist(){const r=await rfetch('/list');if(!r.ok)throw rErr(r);const j=await r.json();drive.used=j.total;drive.have={};if(set.r.o!==j.role){set.r={...set.r,o:j.role};saveK()}
     return j.files.filter(f=>j.role==='friend'||f.p.startsWith('music/')||!f.p.includes('/')).sort((a,b)=>a.at-b.at).map(f=>{const id='r2:'+f.p;drive.su[id]=f.u;drive.have[f.p.normalize('NFC')]=f.size;return{id,name:f.p.split('/').pop(),mimeType:f.type,md5Checksum:f.etag,size:f.size}})},
-  async list(){const out=R2()?await drive.rlist():[];let p='';if(!R2())do{const r=await gfetch(GAPI+'?'+new URLSearchParams({q:`'${set.g.f}' in parents and trashed=false`,fields:'nextPageToken,files(id,name,mimeType,md5Checksum,size)',orderBy:'createdTime',pageSize:'1000',key:set.g.k,...(p?{pageToken:p}:{})}));if(!r.ok)throw await drErr(r);const j=await r.json();out.push(...(j.files||[]));p=j.nextPageToken||''}while(p);
+  async list(){const out=await drive.rlist();
     // '함성'이라는 이름의 파일은 곡이 아니라 공연장 함성으로 쓴다
     const au1=out.filter(f=>/^audio\//.test(f.mimeType||'')||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name)),isC=f=>/^함성( ?\(\d+\))?\.\w+$/.test(f.name.normalize('NFC').trim()),c=au1.find(isC),k=c?c.id+'|'+(c.md5Checksum||''):'';
     if(k!==(set.ch||'')){const o=(set.ch||'').split('|')[0];if(o)del('kv','f:'+o).catch(()=>{});set.ch=k;saveK();cheers=null;for(const[r,u]of ready)if(r.includes('|')&&au.src!==u){URL.revokeObjectURL(u);ready.delete(r)}if(c)drive.file(c.id).catch(()=>{})}
     drive.n=au1.length;return au1.filter(f=>!isC(f))},
   scan(){return drive.busy||=drive.scan1().finally(()=>drive.busy=null)},
   async scan1(){if(!drive.on())return 0;const key=drive.key(),fs=await drive.list();if(!drive.on()||drive.key()!==key)return 0;drive.at=Date.now();bad.clear();drive.ren=drive.gone=0;if(!fs.length)return drive.n?0:-1;let n=0;for(const f of fs)drive.md[f.id]=f.md5Checksum||'';
-    const x=new Set(!R2()&&set.g?.x||[]),has=new Set(tracks.map(t=>t.dr).filter(Boolean)),ids=new Set(fs.map(f=>f.id));
+    const has=new Set(tracks.map(t=>t.dr).filter(Boolean)),ids=new Set(fs.map(f=>f.id));
     // 드라이브에서 이름을 바꾸면 제목도 따라 바꾼다
     for(const f of fs){const t=tracks.find(t=>t.dr===f.id);if(!t)continue;const name=clean(f.name);if(t.fn===name)continue;if(t.fn!=null?t.title!==name:!t.ed&&flat(t.title)!==flat(name)){t.title=name;t.ed=false;t.auto=false;drive.ren++}t.fn=name;await saveT(t)}
-    for(const[i,f]of fs.entries()){if(has.has(f.id)||x.has(f.id))continue;const name=clean(f.name);
+    for(const[i,f]of fs.entries()){if(has.has(f.id))continue;const name=clean(f.name);
       // 같은 제목의 SUNO 곡이 있으면 새로 만들지 않고 그 곡에 파일을 붙인다 (커버·순서 유지)
       let t=tracks.find(t=>t.su&&!t.dr&&flat(name)&&flat(t.title)===flat(name));if(!t){t=tracks.find(t=>t.dr&&!ids.has(t.dr)&&flat(t.fn||t.title)===flat(name));if(t){const old=t.dr;t.dr=f.id;unready(old);
         // 구글에서 옮겨 온 곡: 이 기기에 저장해 둔 파일이 같은 크기면 그대로 이어 쓴다
-        const b=await get('kv','f:'+old).catch(()=>null);if(b&&b.size===+f.size){await put('kv','f:'+f.id,b).catch(()=>{});await put('kv','m:'+f.id,f.md5Checksum||'').catch(()=>{})}else if(!R2())fresh.add(f.id);del('kv','f:'+old).catch(()=>{})}}else t.dr=f.id;if(t)t.fn=name;else{t={id:uid(),dr:f.id,fn:name,title:name,artist:'',tags:[],at:Date.now()+i,auto:false};tracks.push(t)}has.add(f.id);n++;await saveT(t)}
+        const b=await get('kv','f:'+old).catch(()=>null);if(b&&b.size===+f.size){await put('kv','f:'+f.id,b).catch(()=>{});await put('kv','m:'+f.id,f.md5Checksum||'').catch(()=>{})}del('kv','f:'+old).catch(()=>{})}}else t.dr=f.id;if(t)t.fn=name;else{t={id:uid(),dr:f.id,fn:name,title:name,artist:'',tags:[],at:Date.now()+i,auto:false};tracks.push(t)}has.add(f.id);n++;await saveT(t)}
     // 폴더에서 뺀 파일
-    for(const t of[...tracks])if(t.dr&&isR(t.dr)===R2()&&!ids.has(t.dr)&&(t!==cur||!playing)){const id=t.dr;drive.gone++;if(t===cur){gen++;hide();cur=null;setP(false);full(false)}if(t.su){delete t.dr;await saveT(t)}else{queue=queue.filter((q,i)=>q!==t.id||(i<pos&&pos--,false));base=base.filter(q=>q!==t.id);tracks=tracks.filter(y=>y!==t);await del('tracks',t.id);saveK()}del('kv','f:'+id).catch(()=>{})}
-    draw();if(cur)now();drive.check(fs).then(()=>drive.peek(fs)).catch(()=>{drive.cool=Date.now()+18e5});return n},
+    for(const t of[...tracks])if(t.dr&&isR(t.dr)&&!ids.has(t.dr)&&(t!==cur||!playing)){const id=t.dr;drive.gone++;if(t===cur){gen++;hide();cur=null;setP(false);full(false)}if(t.su){delete t.dr;await saveT(t)}else{queue=queue.filter((q,i)=>q!==t.id||(i<pos&&pos--,false));base=base.filter(q=>q!==t.id);tracks=tracks.filter(y=>y!==t);await del('tracks',t.id);saveK()}del('kv','f:'+id).catch(()=>{})}
+    draw();if(cur)now();drive.check(fs).then(()=>drive.peek(fs)).catch(()=>{});return n},
   // 내용이 바뀐 파일은 다시 받는다 (가사·커버를 고쳐 올린 경우)
-  // 커버·가수 읽기: 몰아서 받으면 구글이 다운로드를 막는다. 한 곡씩 쉬어 가며, 재생 준비 중이면 기다리고, 막히면 한동안 그만둔다
-  cool:0,pk:0,
-  async peek(fs){const N=6e5,me=++drive.pk;if(Date.now()<drive.cool)return;for(const f of fs){if(me!==drive.pk)return;const k='h:'+f.id,md=f.md5Checksum||'-',old=await get('kv',k).catch(()=>null);if(old===md||await get('kv','f:'+f.id).catch(()=>null))continue;if(old!=null)fresh.add(f.id);
-    await new Promise(r=>setTimeout(r,isR(f.id)?100:6000));while(drive.dl||document.hidden){await new Promise(r=>setTimeout(r,2000))}if(me!==drive.pk||Date.now()<drive.cool)return;
+  // 커버·가수 읽기: 한 곡씩, 재생 준비 중이면 기다린다
+  pk:0,
+  async peek(fs){const N=6e5,me=++drive.pk;for(const f of fs){if(me!==drive.pk)return;const k='h:'+f.id,md=f.md5Checksum||'-',old=await get('kv',k).catch(()=>null);if(old===md||await get('kv','f:'+f.id).catch(()=>null))continue;if(old!=null)fresh.add(f.id);
+    await new Promise(r=>setTimeout(r,100));while(drive.dl||document.hidden){await new Promise(r=>setTimeout(r,2000))}if(me!==drive.pk)return;
     const part=async(a,z)=>{return(await grab(f.id,{headers:{Range:`bytes=${a}-${z}`}})).blob()};let b=await part(0,N),S=+f.size||0;
     if(S>b.size&&new TextDecoder().decode(await b.slice(4,8).arrayBuffer())==='ftyp')b=new Blob([b,await part(Math.max(b.size,S-N),S-1)]);
     await tags(f.id,b).catch(()=>{});seen.add(f.id);await put('kv',k,md).catch(()=>{})}},
   async check(fs){for(const f of fs){const k='m:'+f.id,old=await get('kv',k).catch(()=>null);if(old==null){if(await get('kv','f:'+f.id).catch(()=>null))await put('kv',k,f.md5Checksum||'').catch(()=>{});else if(fresh.has(f.id))await drive.file(f.id)}
     else if(old!==(f.md5Checksum||'')){fresh.add(f.id);await del('kv','f:'+f.id);if(cur?.dr!==f.id)for(const[r,u]of ready)if(r.split('|')[0]===f.id){URL.revokeObjectURL(u);ready.delete(r)}await drive.file(f.id)}}},
   // 이 기기에 저장된 파일을 쓰고, 없으면 받아서 저장한다
-  file(id){if(!flying.has(id))flying.set(id,(async()=>{let b=await get('kv','f:'+id).catch(()=>null);if(b){const t=tracks.find(t=>t.dr===id);if(t&&!t.lyrics&&!seen.has(id)){seen.add(id);await tags(id,b).catch(()=>{})}return sniff(b)}seen.add(id);drive.dl++;try{b=await(await grab(id)).blob()}catch(e){if(!isR(id))drive.cool=Date.now()+18e5;throw e}finally{drive.dl--}if(!/^audio\//.test(b.type))b=new Blob([b],{type:'audio/mpeg'});b=await sniff(b);await put('kv','f:'+id,b).catch(()=>{});if(drive.md[id]!=null)put('kv','m:'+id,drive.md[id]).catch(()=>{});await tags(id,b).catch(()=>{});const t=tracks.find(t=>t.dr===id);if(t&&!t.dur){const a=new Audio,u=URL.createObjectURL(b);a.preload='metadata';a.onloadedmetadata=()=>{if(!t.dur&&isFinite(a.duration)){t.dur=Math.round(a.duration*10)/10;saveT(t);draw()}URL.revokeObjectURL(u)};a.onerror=()=>URL.revokeObjectURL(u);a.src=u}return b})().finally(()=>flying.delete(id)));return flying.get(id)},
+  file(id){if(!flying.has(id))flying.set(id,(async()=>{let b=await get('kv','f:'+id).catch(()=>null);if(b){const t=tracks.find(t=>t.dr===id);if(t&&!t.lyrics&&!seen.has(id)){seen.add(id);await tags(id,b).catch(()=>{})}return sniff(b)}seen.add(id);drive.dl++;try{b=await(await grab(id)).blob()}finally{drive.dl--}if(!/^audio\//.test(b.type))b=new Blob([b],{type:'audio/mpeg'});b=await sniff(b);await put('kv','f:'+id,b).catch(()=>{});if(drive.md[id]!=null)put('kv','m:'+id,drive.md[id]).catch(()=>{});await tags(id,b).catch(()=>{});const t=tracks.find(t=>t.dr===id);if(t&&!t.dur){const a=new Audio,u=URL.createObjectURL(b);a.preload='metadata';a.onloadedmetadata=()=>{if(!t.dur&&isFinite(a.duration)){t.dur=Math.round(a.duration*10)/10;saveT(t);draw()}URL.revokeObjectURL(u)};a.onerror=()=>URL.revokeObjectURL(u);a.src=u}return b})().finally(()=>flying.delete(id)));return flying.get(id)},
   async prep(t){if(!t||!isDr(t))return;const b=await drive.file(t.dr);if(!ready.has(t.dr))ready.set(t.dr,URL.createObjectURL(b));if(hm())await wet(t).catch(()=>{});return ready.get(t.dr)},
   tidy(...keep){for(const[k,u]of ready)if(u!==au.src&&(!keep.includes(k.split('|')[0])||(k.includes('|')&&k.split('|')[1]!==hm()))){URL.revokeObjectURL(u);ready.delete(k)}}};
 // MP3 안에 든 가수·커버 읽기
@@ -423,9 +418,9 @@ const session=v=>{try{navigator.audioSession.type=v?'playback':'auto'}catch{}con
   h('play',()=>au.play());h('pause',()=>au.pause());h('previoustrack',()=>go(-1));h('nexttrack',()=>go(1));h('seekto',e=>jump(e.seekTime));h('seekbackward',null);h('seekforward',null)};
 const drStop=()=>{if(!live&&au.paused)return;live=false;lastT=0;au.pause();session(false)};
 // 바로 흘려받기가 4초 안에 시작되지 않으면(아이폰에서 막히는 경우) 파일을 통째로 받아서 튼다
-let nw=0,why='';const drFail=(t,g,e)=>{if(g!==gen)return;dbg('MP3 오류 '+e.message);live=false;au.pause();setP(false);if(t.su&&navigator.onLine){bad.add(t.dr);load(t.id)}else toast(navigator.onLine?e.message.replace('Folder','File'):'You can only play songs saved on this device while offline')};
+let nw=0;const drFail=(t,g,e)=>{if(g!==gen)return;dbg('MP3 오류 '+e.message);live=false;au.pause();setP(false);if(t.su&&navigator.onLine){bad.add(t.dr);load(t.id)}else toast(navigator.onLine?e.message.replace('Folder','File'):'You can only play songs saved on this device while offline')};
 const drFull=(t,g)=>drive.file(t.dr).then(b=>{if(g!==gen)return;if(!ready.has(t.dr))ready.set(t.dr,URL.createObjectURL(b));drSet(ready.get(t.dr),false)},e=>drFail(t,g,e));
-const netWatch=(t,g)=>{clearTimeout(nw);nw=setTimeout(()=>{if(g!==gen||!live||!viaNet||au.currentTime>0)return;if(viaNet==='alt'){live=false;au.pause();setP(false);toast(why);return}viaNet='wait';if(!document.hidden)toast('Loading…');drFull(t,g)},viaNet==='alt'?9000:4000)};
+const netWatch=(t,g)=>{clearTimeout(nw);nw=setTimeout(()=>{if(g!==gen||!live||!viaNet||au.currentTime>0)return;viaNet='wait';if(!document.hidden)toast('Loading…');drFull(t,g)},4000)};
 const drSet=(u,net)=>{lastT=0;viaNet=net;live=true;au.src=u;const g=gen;au.play().catch(e=>{if(e.name==='NotAllowedError'&&g===gen){setP(false);if(!document.hidden)toast('Tap ▶ to play')}});if(net)netWatch(cur,g)};
 const drPlay=async(t,g)=>{tries.delete(t.dr);
   const h=hm()&&ready.get(hk(t));if(h)drSet(h,false);
@@ -454,9 +449,8 @@ const rescue=async(t,g)=>{const n=(tries.get(t.dr)||0)+1;tries.set(t.dr,n);dbg('
     if(n<=3){const u=URL.createObjectURL(b);ready.set(t.dr,u);drSet(u,false);return}}catch(e){dbg('살리기 실패 '+e.message);if(g===gen&&n<3)return rescue(t,g)}
   if(g!==gen)return;tries.delete(t.dr);setP(false);const k=b?.type?.split('/')[1]||'';toast(`Unable to play this file${k?` (${k}, ${(b.size/1048576).toFixed(1)}MB)`:''}`)};
 au.addEventListener('playing',()=>{if(live&&cur?.dr&&au.currentTime>.5)tries.delete(cur.dr)});
-au.addEventListener('error',()=>{if(!live||!isDr(cur))return;const t=cur,g=gen,net=viaNet;if(net==='wait')return;live=false;if(net==='alt'){clearTimeout(nw);setP(false);toast(why);return}if(!net){rescue(t,g);return}
+au.addEventListener('error',()=>{if(!live||!isDr(cur))return;const t=cur,g=gen,net=viaNet;if(net==='wait')return;live=false;if(!net){rescue(t,g);return}
   drFull(t,g)});
-// 가진 파일을 직접 넣기: 이름이 같은 곡의 저장본으로 둔다. 구글을 거치지 않아 막히지 않는다
 const upFiles=async a=>{if(!R2())return;if(set.r.o==='friend'){toast('This key can only listen');return}a=[...a].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name));if(!a.length){toast('No music files found');return}if(upFiles.on){toast('Still uploading. Please wait');return}
   upFiles.on=true;const miss=[];let n=0,up=0;const Q=[...a],say=()=>toast(`Uploading (${n}/${a.length}). Keep this open`);say();
   try{if(!Object.keys(drive.have).length)await drive.rlist();
@@ -477,52 +471,18 @@ const rInvite=()=>form('Invite a friend',[['k','Friend key (KEY_FRIEND)','']],v=
   (async()=>{try{const r=await fetch(set.r.u+'/list',{headers:{Authorization:'Bearer '+v.k}});if(!r.ok)throw rErr(r);const j=await r.json();if(j.role!=='friend')throw new Error('Use the friend key, not yours');if(!j.files.length)throw new Error('The friend folder is empty');
     const l=location.origin+location.pathname+'#r='+new URL(set.r.u).host+'~'+encodeURIComponent(v.k);linkSheet(j.files.length,l)}catch(e){toast(e.message)}})()});
 const rMenu=()=>R2()?menu('My Drive'+(drive.used?' · '+rUsed():''),[...(set.r.o==='friend'?[]:[['Add song files',addFiles]]),['Download all to this device',saveAll],...(set.r.o==='friend'?[]:[['Invite a friend',rInvite]]),['Settings',rForm],['Disconnect',()=>{set.r={u:'',k:'',o:''};saveK();toast('Disconnected')},'del']]):rForm();
-const addFiles=()=>{const q=document.createElement('input');q.type='file';q.multiple=true;q.accept='audio/*,.mp3,.m4a,.wav,.flac,.aac';q.style.display='none';document.body.append(q);
-  q.onchange=async()=>{const a=[...q.files];q.remove();if(R2()){upFiles(a);return}let ok=0;const miss=[];const key=x=>flat(x.normalize('NFC')),had=new Set;
-    for(const f of a){const k=key(clean(f.name.normalize('NFC'))),T=tracks.filter(t=>t.dr&&(key(t.fn||t.title)===k||key(t.title)===k));if(!T.length){miss.push(f.name);continue}toast(`Adding (${ok+1}/${a.length})`);
-      // 파일 앱이 준 것은 나중에 못 읽을 수 있어 내용을 복사해 둔다
-      try{const b=await sniff(new Blob([await f.arrayBuffer()],{type:f.type||'audio/mpeg'}));for(const t of T){unready(t.dr);await put('kv','f:'+t.dr,b);had.add(t.id);if(drive.md[t.dr]!=null)await put('kv','m:'+t.dr,drive.md[t.dr]);await tags(t.dr,b).catch(()=>{})}ok++}catch(e){miss.push(f.name);dbg('넣기 실패 '+e.message)}}
-    navigator.storage?.persist?.().catch?.(()=>{});refresh();const left=tracks.filter(t=>t.dr).length;let n=0;for(const t of tracks)if(t.dr&&await get('kv','f:'+t.dr).catch(()=>null))n++;
-    sheet(`<h3>Added ${songs(ok)}</h3><p class="iv" style="white-space:pre-line">${n} of ${songs(left)} ready on this device${miss.length?esc('\n\nNot in the list:\n'+miss.slice(0,8).join('\n')+(miss.length>8?'\n…':'')):''}</p><div class="ok"><button type="button" class="p">Done</button></div>`);D.querySelector('.ok button').onclick=()=>D.close()};q.click()};
-const saveAll=async()=>{const a=tracks.filter(t=>t.dr);let n=0;if(set.ch)await drive.file(set.ch.split('|')[0]).catch(()=>{});for(const t of a){try{toast(`Saving (${n+1}/${a.length})`);const had=await get('kv','f:'+t.dr).catch(()=>null);await drive.file(t.dr);n++;if(!had&&!isR(t.dr))await new Promise(r=>setTimeout(r,3000))}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(`Saved ${songs(n)} to this device`)};
+const addFiles=()=>{const q=document.createElement('input');q.type='file';q.multiple=true;q.accept='audio/*,.mp3,.m4a,.wav,.flac,.aac';q.style.display='none';document.body.append(q);q.onchange=()=>{const a=[...q.files];q.remove();upFiles(a)};q.click()};
+const saveAll=async()=>{const a=tracks.filter(t=>isR(t.dr));let n=0;if(set.ch)await drive.file(set.ch.split('|')[0]).catch(()=>{});for(const t of a){try{toast(`Saving (${n+1}/${a.length})`);await drive.file(t.dr);n++}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(`Saved ${songs(n)} to this device`)};
 const songs=n=>n+(n===1?' song':' songs');
 const drSay=n=>toast(n<0?'No music files in this folder':[n&&'Loaded '+songs(n),drive.gone&&'Removed '+songs(drive.gone),drive.ren&&`Updated ${drive.ren} song title${drive.ren===1?'':'s'}`].filter(Boolean).join(', ')||'Nothing changed');
-const folderId=x=>x.match(/folders\/([\w-]{10,})/)?.[1]||x.match(/[?&]id=([\w-]{10,})/)?.[1]||x.match(/^[\w-]{20,}$/)?.[0];
-const drForm=()=>form('Google Drive',[['f','Folder link',set.g?.f?'https://drive.google.com/drive/folders/'+set.g.f:''],['k','API Key',set.g?.k||'']],v=>{const w=inv(v.f);if(w){joinIn(w);return}const f=folderId(v.f);
-  if(!f){toast('Please check the folder link');return false}if(!/^[\w.-]{20,}$/.test(v.k)){toast('Please check your API key');return false}
-  set.g={f,k:v.k,x:set.g?.f===f?set.g.x||[]:[]};saveK();toast('Loading from Drive');drive.scan().then(drSay,e=>toast(navigator.onLine?e.message:'Please check your internet connection'))});
-// 친구 초대: 폴더와 키를 주소의 # 뒤에 담는다 (# 뒤는 서버로 보내지지 않는다). 받은 쪽은 열기만 하면 연결된다
 const linkSheet=(n,u)=>{sheet(`<h3>${songs(n)} ready</h3><p class="iv">Send this link only to your friend.</p><div class="ok"><button type="button">Cancel</button><button type="button" class="p">Copy link</button></div>`);const[c,q]=D.querySelectorAll('.ok button');c.onclick=()=>D.close();
   q.onclick=async()=>{try{await navigator.clipboard.writeText(u);D.close();toast('Link copied')}catch{D.querySelector('.iv').innerHTML=`<textarea readonly>${esc(u)}</textarea>`;D.querySelector('.iv textarea').select()}}};
-const invite=()=>form('Invite a friend',[['f',"Folder link for your friend",'']],v=>{const f=folderId(v.f),k=set.g.k;if(!f){toast('Please check the folder link');return false}
-  (async()=>{let n=0;try{const r=await gfetch(GAPI+'?'+new URLSearchParams({q:`'${f}' in parents and trashed=false`,fields:'files(name,mimeType)',pageSize:'1000',key:k}));if(!r.ok)throw await drErr(r);n=((await r.json()).files||[]).filter(x=>/^audio\//.test(x.mimeType||'')||/\.(mp3|m4a|aac|wav|flac)$/i.test(x.name)).length}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection');return}
-    if(!n){toast('The folder is empty or not shared');return}
-    linkSheet(n,location.origin+location.pathname+'#i='+f+'.'+k)})()});
-const inv=x=>{const q=x.match(/#r=([\w.-]+\.[a-z]{2,})~([\w.%-]{20,})/i);if(q)return{r:1,u:'https://'+q[1],k:decodeURIComponent(q[2])};const m=x.match(/#i=([\w-]{10,})[~.]([\w.-]{20,})/);return m&&{f:m[1],k:m[2]}};
-const joinIn=v=>{if(v.r){rJoin(v);return}set.g={f:v.f,k:v.k,x:[]};set.iv=v.f;saveK();toast('Loading from Drive');drive.at=Date.now();drive.scan().then(drSay,e=>toast(navigator.onLine?e.message:'Please check your internet connection'))};
-const invited=()=>{const v=inv(location.hash);if(!v)return;
-  // 내 드라이브 초대: 구글 폴더로 듣던 친구는 그대로 갈아탄다. 내 계정으로 맞추는 기기나 올릴 수 있는 기기는 건드리지 않는다
-  if(v.r){if(set.r?.k===v.k&&set.r?.u===v.u)return;if(sync.want()||(R2()&&set.r.o!=='friend')){toast('This device already has music connected');return}rJoin(v);return}
-  if(set.g?.f===v.f||set.iv===v.f)return;
-  if(drive.on()||tracks.length||sync.want()){toast('This device already has music connected');return}joinIn(v)};
+const inv=x=>{const q=x.match(/#r=([\w.-]+\.[a-z]{2,})~([\w.%-]{20,})/i);return q&&{u:'https://'+q[1],k:decodeURIComponent(q[2])}};
+const invited=()=>{const v=inv(location.hash);if(!v||(set.r?.k===v.k&&set.r?.u===v.u))return;
+  // 내 계정으로 맞추는 기기나 올릴 수 있는 기기는 건드리지 않는다
+  if(sync.want()||(R2()&&set.r.o!=='friend')){toast('This device already has music connected');return}rJoin(v)};
 addEventListener('hashchange',invited);
-const pasteInv=()=>form('Invite link',[['l','Paste the link you received','']],v=>{const x=inv(v.l);if(!x){toast('Please check the invite link');return false}joinIn(x)});
-// 연결 검사: 어디서 막히는지 단계별로 보여 준다. 키와 폴더 주소는 표시하지 않는다
-const drTest=async()=>{const L=[],show=end=>sheet(`<h3>Connection check</h3><p class="iv" style="white-space:pre-line">${esc(L.join('\n'))}${end?'':'\n…'}</p><div class="ok"><button type="button" class="p">Close</button></div>`)||(D.querySelector('.ok button').onclick=()=>D.close());
-  const lim=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('시간 초과')),ms))]);
-  const hit=async(name,u,o)=>{const t0=Date.now();let m;try{const r=await lim(fetch(u,{cache:'no-store',...o}),12000);const j=r.ok?null:await r.json().catch(()=>null);m=r.ok?'정상 '+r.status:'거절 '+r.status+' '+(j?.error?.errors?.[0]?.reason||j?.error?.status||'')}
-      catch(e){m='끊김 ('+e.message+')';try{await lim(fetch(u,{mode:'no-cors',cache:'no-store'}).then(r=>r.body?.cancel?.()),12000);m+=' / 구글이 막음'}catch{m+=' / 폰이나 인터넷에서 막음'}}
-      L.push(name+': '+m+' '+((Date.now()-t0)/1000).toFixed(1)+'초');show()};
-  const snd=(name,u)=>new Promise(y=>{const a=new Audio,t0=Date.now(),z=m=>{clearTimeout(k);a.oncanplay=a.onerror=null;a.removeAttribute('src');a.load();L.push(name+': '+m+' '+((Date.now()-t0)/1000).toFixed(1)+'초');show();y()},k=setTimeout(()=>z('시간 초과'),12000);a.preload='auto';a.muted=true;a.oncanplay=()=>z('정상');a.onerror=()=>z('실패 '+(a.error?.code||''));a.src=u;a.load()});
-  const v=navigator.userAgent.match(/OS (\d+[_\d]*) like/)?.[1].replace(/_/g,'.');L.push((v?'iOS '+v:navigator.platform)+(matchMedia('(display-mode:standalone)').matches||navigator.standalone?' · 홈 화면 앱':' · 브라우저')+(/KAKAO/i.test(navigator.userAgent)?' (카톡)':'')+' · v2');show();
-  const q=cur?.dr?cur:tracks.find(t=>t.dr);let id=q?.dr;
-  await hit('1 목록',GAPI+'?'+new URLSearchParams({q:`'${set.g.f}' in parents and trashed=false`,fields:'files(id)',pageSize:'1',key:set.g.k}));
-  if(!id){L.push('곡이 없어서 여기까지만 검사했어요');show(true);return}
-  await hit('2 파일 정보',GAPI+'/'+id+'?fields=name,size,mimeType&key='+set.g.k);
-  try{const j=await(await fetch(GAPI+'/'+id+'?fields=name,size,mimeType&key='+set.g.k)).json();if(j.size)L.push('   '+(j.mimeType||'')+' '+(j.size/1048576).toFixed(1)+'MB')}catch{}
-  await hit('3 파일 앞부분',media(id),{headers:{Range:'bytes=0-999'}});await hit('4 파일 받기',media(id));
-  await snd('5 바로 재생',media(id));await snd('6 다른 주소로 재생',alt(id));L.push('끝. 이 화면을 캡처해 주세요');show(true)};
-const drMenu=()=>drive.on()?menu('Google Drive',[['Add song files',addFiles],['Download all to this device',saveAll],['Connection check',drTest],['Settings',drForm],['Invite a friend',invite],['Disconnect',()=>{set.g={f:'',k:'',x:[]};saveK();toast('Disconnected')},'del']]):menu('Google Drive',[['I have an invite link',pasteInv],['Folder link and API key',drForm]]);
+const pasteInv=()=>form('Invite link',[['l','Paste the link you received','']],v=>{const x=inv(v.l);if(!x){toast('Please check the invite link');return false}rJoin(x)});
 const drAuto=()=>{if(drive.on()&&navigator.onLine&&Date.now()-drive.at>6e4)drive.scan().then(n=>(n>0||drive.ren||drive.gone)&&drSay(n),e=>dbg('드라이브 '+e.message))};
 
 /* ---------- 유튜브 ---------- */
@@ -562,15 +522,21 @@ const songMenu=t=>t.dr?edit(t):menu(t.title,[['Track Info',()=>edit(t)],
 const edit=(t,tab)=>{form('Track Info',[['title','Title',t.auto?'':t.title],['artist','Artist',t.artist||''],['genre','Genre',t.genre||''],['tags','Tag',(t.tags||[]).join(', ')],['lyrics','Lyrics',t.lyrics||'',1]],v=>{if(v.title&&v.title!==t.title)t.ed=true;if(!v.title)v.title=t.title;t.auto=false;Object.assign(t,v,{tags:[...new Set(v.tags.split(/[,，#]/).map(x=>x.trim()).filter(Boolean))]});saveT(t);refresh()});
   const F0=D.querySelector('form'),gi=$('f_genre'),gp=document.createElement('div');gp.className='gc';gp.innerHTML=genreAll().map(x=>`<button type="button">${esc(x)}</button>`).join('');gi.closest('label').after(gp);const gm=()=>gp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===gi.value.trim()));gi.oninput=gm;gp.onclick=e=>{const b=e.target.closest('button');if(!b)return;gi.value=gi.value.trim()===b.textContent?'':b.textContent;gm()};gm();
   // 정보 / 가사 탭
-  F0.querySelector('h3').insertAdjacentHTML('afterend','<nav class="pg et"><button type="button">Info</button><button type="button">Lyrics</button></nav>');const ly=$('f_lyrics').closest('label'),show=n=>{F0.querySelectorAll('label,.gc,.syb').forEach(x=>x.hidden=(x===ly||x.className==='syb')!==!!n);F0.querySelectorAll('.et button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)});if(!n)return;D.scrollTop=0;if(!$('f_lyrics').value)$('f_lyrics').focus()};
+  F0.querySelector('h3').insertAdjacentHTML('afterend','<nav class="pg et"><button type="button">Info</button><button type="button">Lyrics</button></nav>');const ly=$('f_lyrics').closest('label'),show=n=>{const dx=F0.querySelector('.dls');if(dx)dx.hidden=!!n;F0.querySelectorAll('label,.gc,.syb').forEach(x=>x.hidden=(x===ly||x.className==='syb')!==!!n);F0.querySelectorAll('.et button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)});if(!n)return;D.scrollTop=0;if(!$('f_lyrics').value)$('f_lyrics').focus()};
   // 가사 탭에서 바로 싱크를 맞춘다: 쓰던 내용을 저장하고 연다
   if(t.dr){const sb=document.createElement('button');sb.type='button';sb.className='syb';sb.textContent='Synced lyrics';ly.after(sb);sb.onclick=()=>{if(!$('f_lyrics').value.trim()){$('f_lyrics').focus();return}F0.requestSubmit();syOpen(t)}}
+  if(t.dr&&set.r?.o!=='friend'){const x=document.createElement('button');x.type='button';x.className='dls';x.textContent='Delete song';F0.querySelector('.ok').before(x);x.onclick=()=>delSong(t)}
   F0.querySelectorAll('.et button').forEach((b,i)=>b.onclick=()=>show(i));show(tab?1:0)};
+// 곡 지우기: 내 드라이브의 파일, 이 기기에 저장한 것, 목록에서 모두 없앤다. 다른 기기에는 Sync로 전해진다
+const delSong=t=>{sheet(`<h3>Delete “${esc(t.title)}”?</h3><p class="iv">${isR(t.dr)?"The file will be deleted from My Drive too. This can't be undone.":"It will be removed from the list. This can't be undone."}</p><div class="ok"><button type="button">Cancel</button><button type="button" class="p">Delete</button></div>`);const[c,y]=D.querySelectorAll('.ok button');c.onclick=()=>D.close();
+  y.onclick=async()=>{y.disabled=true;try{if(isR(t.dr)){const r=await rfetch('/f/'+rPath(t.dr.slice(3)),{method:'DELETE'});if(!r.ok)throw rErr(r)}}catch(e){y.disabled=false;toast(navigator.onLine?e.message:'Please check your internet connection');return}
+    D.close();if(t===cur){gen++;drStop();hide();cur=null;setP(false);full(false)}unready(t.dr);if(isR(t.dr)){delete drive.have[t.dr.slice(3).normalize('NFC')];delete drive.su[t.dr]}
+    queue=queue.filter((q,i)=>q!==t.id||(i<pos&&pos--,false));base=base.filter(q=>q!==t.id);tracks=tracks.filter(x=>x!==t);for(const k of['f:','m:','h:'])del('kv',k+t.dr).catch(()=>{});await del('tracks',t.id);saveK();refresh();toast('Deleted')}};
 const remove=async t=>{const w=lists.map(l=>l.ids.indexOf(t.id)),was=cur===t;
   if(was){gen++;hide();cur=null;setP(false);$('mini').hidden=true;full(false)}
   const qi=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(qi>=0&&qi<=pos)pos--;
-  tracks=tracks.filter(x=>x!==t);lists.forEach(l=>l.ids=l.ids.filter(x=>x!==t.id));await del('tracks',t.id);const skip=v=>{if(t.dr&&set.g)set.g={...set.g,x:(set.g.x||[]).filter(i=>i!==t.dr).concat(v?[t.dr]:[]).sort()}};skip(true);saveK();draw();
-  toast('Deleted',async()=>{skip(false);await saveT(t);tracks.push(t);lists.forEach((l,i)=>{if(w[i]>=0)l.ids.splice(w[i],0,t.id)});saveK();draw()})};
+  tracks=tracks.filter(x=>x!==t);lists.forEach(l=>l.ids=l.ids.filter(x=>x!==t.id));await del('tracks',t.id);saveK();draw();
+  toast('Deleted',async()=>{await saveT(t);tracks.push(t);lists.forEach((l,i)=>{if(w[i]>=0)l.ids.splice(w[i],0,t.id)});saveK();draw()})};
 
 /* ---------- 곡 추가 ---------- */
 const parse=u=>{let m;if(/youtu/.test(u)){
@@ -613,7 +579,7 @@ const drop=()=>{const o=[...document.querySelectorAll('#list .hit')].map(b=>b.da
   saveK();draw()};
 
 /* ---------- 버튼 ---------- */
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('add'in d)return drForm();if('inv'in d)return pasteInv();
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('add'in d)return rForm();if('inv'in d)return pasteInv();
   if(d.play){const vw=new Set(view().map(t=>t.id));if(cur?.id===d.play&&queue.length===view().length&&queue.every(i=>vw.has(i)))toggle();else if(cur?.id===d.play){base=view().map(t=>t.id);queue=set.shuffle?[cur.id,...mix(base.filter(x=>x!==cur.id))]:[...base];pos=set.shuffle?0:queue.indexOf(cur.id);toggle()}else start(view().map(t=>t.id),d.play)}
   else if(d.like)like(byId(d.like));else if(d.menu)songMenu(byId(d.menu))};
 $('pg').onclick=e=>{const b=e.target.closest('button');if(!b)return;set.pg=b.dataset.p;saveK();draw();scrollTo({top:0})};
@@ -626,7 +592,7 @@ $('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();
 $('disc').onclick=$('lm').onclick=()=>lyShow(true);$('ly').onclick=()=>lyShow(false);for(const k of['wheel','touchmove'])$('ly').addEventListener(k,()=>lyHold=Date.now()+5000,{passive:true});$('hall').onclick=hallTap;$('chr').onclick=cheer;
 $('close').onclick=()=>full(false);$('pp').onclick=toggle;$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 $('fl').onclick=()=>like(cur);$('dsync').onclick=async()=>{if(!drive.on())return rMenu();const b=$('dsync');b.disabled=true;b.classList.add('busy');try{if(sync.ref)await sync.now();drSay(await drive.scan())}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection')}b.disabled=false;b.classList.remove('busy')};
-$('more').onclick=()=>menu('Settings',[['My Drive',rMenu],...(R2()?[]:[['Google Drive',drMenu]]),['Sync · '+(sync.st==='err'?'Error':sync.ref?'On':'Off'),syncTap]]);$('fm').onclick=()=>songMenu(cur);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
+$('more').onclick=()=>menu('Settings',[['My Drive',rMenu],['Sync · '+(sync.st==='err'?'Error':sync.ref?'On':'Off'),syncTap]]);$('fm').onclick=()=>songMenu(cur);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
 $('rep').onclick=()=>{set.repeat={all:'one',one:'off',off:'all'}[set.repeat];saveK();now()};
 document.onkeydown=e=>{if(sy&&!D.open){if(e.code==='Space'&&!e.repeat){e.preventDefault();syTap()}if(e.key==='Escape')syClose();return}if(D.open||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='Escape')full(false)};
 
@@ -637,14 +603,14 @@ const F=['yt','ytl','su','dr','fn','genre','link','title','artist','tags','lyric
 const keyOf=t=>href(t),pack=t=>{const o={};for(const f of F)if(t[f]!=null&&(t[f]!==''||f==='genre')&&t[f]!==false&&!(Array.isArray(t[f])&&!t[f].length))o[f]=t[f];return o};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),norm=o=>o&&Object.fromEntries(F.filter(f=>f in o).map(f=>[f,o[f]]));
 const byKey=t=>Object.fromEntries(Object.entries(t).sort((a,b)=>a[0]<b[0]?-1:1));
-const state=()=>({t:byKey(Object.fromEntries(shown().map(t=>[keyOf(t),pack(t)]))),o:shown().map(keyOf),n:set.name||'',d:set.desc||'',g:set.g||null,r:set.r||null});
+const state=()=>({t:byKey(Object.fromEntries(shown().map(t=>[keyOf(t),pack(t)]))),o:shown().map(keyOf),n:set.name||'',d:set.desc||'',g:null,r:set.r||null});
 // 옛 버전이 열린 기기는 장르를 모른 채 빼고 올린다. 장르가 '없는' 건 모르는 것으로 보고 채우고, 지운 건 ''로 남긴다
-const fillG=(b,r)=>({...r,r:r.r??b.r??null,t:Object.fromEntries(Object.entries(r.t).map(([k,v])=>[k,v.genre==null&&b.t[k]?.genre!=null?norm({...v,genre:b.t[k].genre}):v]))});
+const fillG=(b,r)=>({...r,g:null,r:r.r??b.r??null,t:Object.fromEntries(Object.entries(r.t).map(([k,v])=>[k,v.genre==null&&b.t[k]?.genre!=null?norm({...v,genre:b.t[k].genre}):v]))});
 const merge=(b,l,r)=>{const t={},pick=(B,L,R)=>same(L,R)?L:same(L,B)?R:L;
   for(const k of new Set([...Object.keys(l.t),...Object.keys(r.t)])){const G=[b,l,r].map(o=>o.t[k]?.genre),gr=G[2]??G[0]??G[1],gl=G[1]??G[0]??gr,gb=G[0]??gl,wg=(o,g)=>o&&norm(g==null?o:{...o,genre:g}),B=wg(b.t[k],gb),L=wg(l.t[k],gl),R=wg(r.t[k],gr);let v=pick(B,L,R);if(!v&&L&&R)v=L;if(!v&&((R&&!same(R,B))||(L&&!same(L,B))))v=R||L;if(v)t[k]=v}
   const first=!b.o.length,o=[...(first?(r.o.length?r.o:l.o):pick(b.o,l.o,r.o))];
   const add=[...l.o,...r.o].filter((k,i,a)=>t[k]&&!o.includes(k)&&a.indexOf(k)===i);
-  return{t:byKey(t),o:[...add,...o].filter(k=>t[k]),n:first?r.n||l.n:pick(b.n,l.n,r.n),d:first?r.d||l.d:pick(b.d,l.d,r.d),g:!r.g||!l.g?l.g||r.g||null:first?r.g:pick(b.g,l.g,r.g),r:!r.r||!l.r?l.r||r.r||null:first?r.r:pick(b.r,l.r,r.r)}};
+  return{t:byKey(t),o:[...add,...o].filter(k=>t[k]),n:first?r.n||l.n:pick(b.n,l.n,r.n),d:first?r.d||l.d:pick(b.d,l.d,r.d),g:null,r:!r.r||!l.r?l.r||r.r||null:first?r.r:pick(b.r,l.r,r.r)}};
 const EMPTY={t:{},o:[],n:'',d:'',g:null,r:null};
 const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,pend:false,fix:0,
   later(){if(!sync.ref||sync.muted)return;clearTimeout(sync.tm);sync.tm=setTimeout(()=>{if(sync.pend||!same(state(),sync.base))sync.now()},700)},
@@ -662,8 +628,8 @@ const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,pen
     sync.run=false;if(sync.again){sync.again=false;sync.later()}},
   async apply(m){if(same(state(),m))return;sync.muted=true;try{const by=new Map(tracks.map(t=>[keyOf(t),t]));
       for(const[k,v]of Object.entries(m.t)){let t=by.get(k);if(t&&same(pack(t),v))continue;if(t)for(const f of F)delete t[f];else{t={id:uid(),tags:[]};tracks.push(t)}Object.assign(t,{tags:[],artist:''},v);const dk=k.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(dk)t.dr=dk[1];await put('tracks',t.id,t)}
-      for(const[k,t]of by)if(!m.t[k]){if(cur===t){gen++;hide();cur=null;setP(false);full(false)}const q=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(q>=0&&q<=pos)pos--;tracks=tracks.filter(x=>x!==t);await del('tracks',t.id)}
-      const id=new Map(tracks.map(t=>[keyOf(t),t.id]));set.order=m.o.map(k=>id.get(k)).filter(Boolean);set.name=m.n;set.desc=m.d;const ng=m.g&&(m.g.f!==set.g?.f||m.g.k!==set.g?.k);const nr=m.r&&(m.r.u!==set.r?.u||m.r.k!==set.r?.k);if(m.g)set.g=m.g;if(m.r)set.r=m.r;await saveK();refresh();if(ng||nr){drive.at=0;setTimeout(drAuto,0)}}finally{sync.muted=false}}};
+      for(const[k,t]of by)if(!m.t[k]){if(cur===t){gen++;hide();cur=null;setP(false);full(false)}const q=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(q>=0&&q<=pos)pos--;tracks=tracks.filter(x=>x!==t);if(t.dr)for(const k of['f:','m:','h:'])del('kv',k+t.dr).catch(()=>{});await del('tracks',t.id)}
+      const id=new Map(tracks.map(t=>[keyOf(t),t.id]));set.order=m.o.map(k=>id.get(k)).filter(Boolean);set.name=m.n;set.desc=m.d;const nr=m.r&&(m.r.u!==set.r?.u||m.r.k!==set.r?.k);if(m.r)set.r=m.r;await saveK();refresh();if(nr){drive.at=0;setTimeout(drAuto,0)}}finally{sync.muted=false}}};
 addEventListener('online',()=>sync.later());document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync.later();drAuto()}});
 const syncTap=async()=>{
   if(sync.ref){menu('Sync',[['Sync now',()=>sync.now().then(()=>drive.on()?drive.scan().then(drSay):toast('Synced')).catch(e=>toast(e.message))],['Turn off on this device',()=>{sync.set(false);sync.off?.();sync.off=null;sync.ref=null;sync.ui('')},'del']]);return}
@@ -675,7 +641,7 @@ const syncTap=async()=>{
   $('lg').onsubmit=async e=>{e.preventDefault();const b=D.querySelector('.p');b.disabled=true;try{await L.U.setPersistence(L.au,L.U.browserLocalPersistence);await L.U.signInWithEmailAndPassword(L.au,$('lg_em').value.trim(),$('lg_pw').value);D.close();go()}catch(x){toast(/too-many/.test(x.code||'')?'Too many failed attempts. Please try again later':/network/.test(x.code||'')?'Please check your internet connection':"The email or password doesn't match")}b.disabled=false}};
 
 setP(false);
-(async()=>{db=await openDb();try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}for(const t of tracks)if(GOLD[t.genre]){t.genre=GOLD[t.genre];saveT(t)}if(GOLD[set.gf])set.gf=GOLD[set.gf]}catch{}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('Cannot save in this browser');if(sync.want())sync.start().catch(()=>sync.ui('err'));invited();drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+(async()=>{db=await openDb();try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}if('g'in set||'iv'in set){delete set.g;delete set.iv;saveK()}for(const t of tracks)if(GOLD[t.genre]){t.genre=GOLD[t.genre];saveT(t)}if(GOLD[set.gf])set.gf=GOLD[set.gf]}catch{}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('Cannot save in this browser');if(sync.want())sync.start().catch(()=>sync.ui('err'));invited();drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>
 </body>
