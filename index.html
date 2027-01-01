@@ -95,7 +95,7 @@ body.wait #pp::after{--k:8px;--q:17px;--u:6px;background-color:#0000}
 .full>*{width:100%;max-width:480px;margin-inline:auto;padding-inline:24px;position:relative}
 
 /* 재생 화면: 커버를 흐리게 깔고 어둡게 눌러 둔다(#bg). 두 장을 겹쳐 곡이 바뀔 때 부드럽게 넘어간다 */
-.full{--pc:#141414;--sub:#ffffffb8;background:var(--pc)}#bg{isolation:isolate;position:absolute;inset:0;max-width:none;padding:0;margin:0;overflow:hidden;pointer-events:none}#bg i{position:absolute;inset:-2%;background:center/cover no-repeat;opacity:0;transition:opacity .6s}#bg i.on{opacity:1}#bg i.raw{inset:-12%;filter:blur(30px) brightness(.38) saturate(1.3)}#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 30%,#0006)}
+.full{--pc:#141414;--sub:#ffffffb8;background:var(--pc)}#bg{isolation:isolate;position:absolute;inset:0;max-width:none;padding:0;margin:0;overflow:hidden;pointer-events:none}#bg i{position:absolute;inset:-2%;background:center/cover no-repeat;opacity:0;transition:opacity .6s}#bg i.on{opacity:1}#bg i.raw{inset:-12%;filter:blur(30px) brightness(.38) saturate(1.3)}#bg::after{content:"";position:absolute;inset:0;background:#0c0c0cb3}
 /* 아이폰의 시계 칸은 앱 밖이라 늘 검정(--bg)이다. 배경 위쪽을 같은 검정에서 서서히 시작해 경계선이 보이지 않게 한다 */
 .ios #bg::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:210px;background:linear-gradient(#0c0c0c,#0c0c0cf2 10%,#0c0c0cc7 27%,#0c0c0c80 50%,#0c0c0c38 73%,#0c0c0c0f 90%,#0c0c0c00)}
 
