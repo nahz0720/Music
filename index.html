@@ -243,7 +243,7 @@ const go=(d,auto)=>{dbg('다음으로 '+(auto?'자동':'직접')+' '+(pos+1)+'/'
   if(d<0&&(isYt(cur)||isDr(cur))&&time()>3){jump(0);return}
   const dark=DARK(),i=seekIdx(d,!auto||set.repeat==='all',dark);if(i<0){setP(false);return}pos=i;load(queue[i])};
 const time=()=>isDr(cur)?live?au.currentTime:0:isYt(cur)?yt?.getCurrentTime?.()||0:cur?.dur&&(sEnd||sLeft)?Math.max(0,cur.dur+3-(sEnd?sEnd-Date.now():sLeft)/1000):0,dur=()=>isDr(cur)?(live&&isFinite(au.duration)&&au.duration)||cur.dur||0:isYt(cur)?yt?.getDuration?.()||0:cur?.dur||0;
-const jump=s=>{if(isDr(cur)){lastT=0;au.currentTime=s;tick();return}yt?.seekTo?.(s,true);tick()};
+const jump=s=>{if(isDr(cur)){lastT=0;if(sw&&sw.g===gen)sw.at=s;au.currentTime=s;tick();return}yt?.seekTo?.(s,true);tick()};
 // SUNO 플레이어는 재생 명령을 받지 않는다. 멈추기는 iframe을 잠깐 감추면 되고(크롬 계열), 이어 듣기는 플레이어의 ▶로만 된다
 const CANP=!!(document.permissionsPolicy||document.featurePolicy)?.features?.().includes('media-playback-while-not-visible');
 const toggle=()=>{if(isDr(cur)){if(!live)load(cur.id);else if(au.paused)au.play().catch(()=>{});else au.pause();return}if(isYt(cur)){playing?yt?.pauseVideo?.():yt?.playVideo?.();return}if(!cur)return;const f=$('sb').querySelector('iframe');
@@ -392,7 +392,8 @@ const wet=t=>{const mode=hm(),k=t.dr+'|'+mode;return wetQ=wetQ.catch(()=>{}).the
   for(let i=0;i<n;i++){const k=i/Bk|0,f=(i%Bk)/Bk,G=g*(lim[k]*(1-f)+lim[k+1]*f);A[i]*=G;B[i]*=G}
   if(mode!==hm())return;const u=URL.createObjectURL(wavOf(A,B));ready.set(k,u);return u})};
 // 듣던 자리에서 소리만 바꾼다
-const swap=u=>{const at=au.currentTime,run=!au.paused,g=gen;lastT=0;au.src=u;au.addEventListener('loadedmetadata',()=>{if(g!==gen)return;au.currentTime=at;if(run)au.play().catch(()=>{})},{once:true});au.load()};
+// 바꾸는 도중에 또 바꾸면 au의 위치가 0이라, 가려던 자리(sw)를 기억해 둔다
+let sw=null;const swap=u=>{const me=sw={at:sw&&sw.g===gen?sw.at:au.currentTime,run:sw&&sw.g===gen?sw.run:!au.paused,g:gen};lastT=0;au.src=u;au.addEventListener('loadedmetadata',()=>{if(sw!==me)return;sw=null;if(me.g!==gen)return;au.currentTime=me.at;if(me.run)au.play().catch(()=>{})},{once:true});au.load()};
 const fxBusy=v=>{$('hall').classList.toggle('busy',v&&!!set.hall);$('bas').classList.toggle('busy',v&&!!set.bass)};
 const hallCur=async()=>{const t=cur,g=gen,m0=hm();if(!m0||!isDr(t)||!live||document.hidden||au.src===ready.get(hk(t)))return;fxBusy(true);try{const u=await wet(t);if(u&&g===gen&&m0===hm()&&live&&!document.hidden)swap(u)}catch{if(g===gen)toast(set.hall?'Arena Mode unavailable':'Bass unavailable')}if(m0===hm()||!hm())fxBusy(false)};
 // 효과를 바꾼 뒤: 남은 효과가 있으면 그 소리로, 없으면 원래 소리로
