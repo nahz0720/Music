@@ -529,7 +529,7 @@ const setMenu=()=>{const me=set.r?.o!=='friend',on=R2();menu('Settings',[...(on?
   // 자동 맞춤은 켜져 있으면 메뉴에 보이지 않는다. 로그인이 필요하거나 오류일 때만 나온다
   ...(!me?[]:!sync.ref?[['Log in to sync devices',syncTap]]:sync.st==='err'?[['Sync error. Try again',syncTap]]:[]),
   ...(on?[['Disconnect My Drive',()=>{set.r={u:'',k:'',o:''};saveK();toast('Disconnected')},'del']]:[])]);
-  if(on&&drive.used){const u=document.createElement('small');u.className='use';u.textContent=rUsed()+' used';D.querySelector('h3').append(u)}};
+  if(on&&me&&drive.used>8e9){/* 무료 10GB에 가까울 때만 알려 준다 */const u=document.createElement('small');u.className='use';u.textContent=rUsed()+' used';D.querySelector('h3').append(u)}};
 const saveAll=async()=>{const a=tracks.filter(t=>isR(t.dr));let n=0;if(set.ch)await drive.file(set.ch.split('|')[0]).catch(()=>{});for(const t of a){try{toast(`Saving (${n+1}/${a.length})`);await drive.file(t.dr);n++}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(`Saved ${songs(n)} to this device`)};
 const songs=n=>n+(n===1?' song':' songs');
 const drSay=n=>toast(n<0?'No music files in this folder':[n&&'Loaded '+songs(n),drive.gone&&'Removed '+songs(drive.gone),drive.ren&&`Updated ${drive.ren} song title${drive.ren===1?'':'s'}`].filter(Boolean).join(', ')||'Nothing changed');
