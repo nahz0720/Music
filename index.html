@@ -309,10 +309,10 @@ $('seek').onchange=e=>{drag=false;jump(dur()*e.target.value/1000)};
 const mark=()=>document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('on',r.querySelector('[data-play]')?.dataset.play===cur?.id));
 const top1=()=>{const t=cur||view()[0]||shown()[0];$('mini').hidden=!t;$('ms1').classList.toggle('off',!set.shuffle);$('ms1').setAttribute('aria-pressed',set.shuffle);$('stage1').hidden=!cur||isDr(cur)||!document.body.classList.contains('pl');if(!t)return;
   $('slot').className=isYt(t)?'w':'';$('mt').textContent=t.title;$('ms').textContent=sub(t);$('mc').innerHTML=lp(t);if(!cur)$('mb').style.width=0};
-// 재생 화면 배경: 커버를 48칸으로 줄여 한 번만 흐리게 만든다. 이미 기기에 있는 커버라 데이터를 쓰지 않는다.
+// 재생 화면 배경: 커버를 작게 줄여 한 번만 흐리게 만든다. 이미 기기에 있는 커버라 데이터를 쓰지 않는다.
 // 밝은 커버에서도 흰 글씨가 읽히도록 가장 밝은 곳을 기준으로 눌러 둔다
-const fogs=new WeakMap,fog=src=>{const N=48,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#222';x.fillRect(0,0,N,N);const w=src.naturalWidth||1,h=src.naturalHeight||1,m=Math.min(w,h);x.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,N,N);
-  const im=x.getImageData(0,0,N,N),d=im.data,r=5;let a=Float32Array.from(d);const at=(i,j)=>Math.max(0,Math.min(N-1,i))*4+Math.max(0,Math.min(N-1,j))*4*N;
+const fogs=new WeakMap,fog=src=>{const N=96,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#222';x.fillRect(0,0,N,N);const w=src.naturalWidth||1,h=src.naturalHeight||1,m=Math.min(w,h);x.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,N,N);
+  const im=x.getImageData(0,0,N,N),d=im.data,r=3;/* 3 = 화면에서 블러 약 30px. 2면 21px, 5면 48px */let a=Float32Array.from(d);const at=(i,j)=>Math.max(0,Math.min(N-1,i))*4+Math.max(0,Math.min(N-1,j))*4*N;
   for(let p=0;p<3;p++)for(const v of[0,1]){const b=new Float32Array(a.length);for(let j=0;j<N;j++)for(let i=0;i<N;i++)for(let q=-r;q<=r;q++){const o=v?at(i,j+q):at(i+q,j),t=(j*N+i)*4;for(let k=0;k<3;k++)b[t+k]+=a[o+k]/(2*r+1)}a=b}
   const lin=v=>(v/255)**2.2,L=[];for(let i=0;i<a.length;i+=4){const g=(a[i]+a[i+1]+a[i+2])/3;for(let k=0;k<3;k++)a[i+k]=Math.max(0,Math.min(255,g+(a[i+k]-g)*1.35));L.push(.2126*lin(a[i])+.7152*lin(a[i+1])+.0722*lin(a[i+2]))}
   const top=L.sort((p,q)=>p-q)[L.length*.95|0],K=Math.min(.72,(.1/Math.max(top,.001))**(1/2.2));for(let i=0;i<a.length;i+=4){for(let k=0;k<3;k++)d[i+k]=a[i+k]*K;d[i+3]=255}x.putImageData(im,0,0);return c.toDataURL()};
