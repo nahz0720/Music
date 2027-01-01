@@ -583,7 +583,7 @@ const full=v=>{$('full').classList.toggle('open',v);place();if(v)tick()};
 let tid;const toast=(m,undo)=>{const e=$('toast');e.innerHTML=`<span>${esc(m)}</span>${undo?'<button>Undo</button>':''}`;e.hidden=false;try{e.popover='manual';if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch{}if(undo)e.querySelector('button').onclick=()=>{e.hidden=true;undo()};clearTimeout(tid);tid=setTimeout(()=>e.hidden=true,undo?6000:2600)};
 const D=$('dlg');// 바깥에서 누르기 시작했을 때만 닫는다 (글자를 드래그하다 바깥에서 손을 떼도 안 닫히게)
 let dOut=false;D.onpointerdown=e=>{dOut=e.target===D};D.onclick=e=>{if(e.target===D&&dOut)D.close()};
-const sheet=h=>{D.innerHTML=h;if(!D.open)D.showModal();/* 첫 칸에 커서가 저절로 잡히지 않게 */D.tabIndex=-1;D.focus();D.scrollTop=0};
+const sheet=h=>{D.onpaste=D.oncopy=null;D.innerHTML=h;if(!D.open)D.showModal();/* 첫 칸에 커서가 저절로 잡히지 않게 */D.tabIndex=-1;D.focus();D.scrollTop=0};
 const menu=(title,items)=>{sheet(`<h3>${esc(title)}</h3>`+items.map((x,i)=>`<button class="m ${x[2]||''}" data-i="${i}">${esc(x[0])}</button>`).join(''));D.querySelectorAll('.m').forEach(b=>b.onclick=()=>{D.close();items[b.dataset.i][1]()})};
 const form=(title,fields,ok)=>{sheet(`<form><h3>${esc(title)}</h3>${fields.map(f=>`<label>${esc(f[1])}${f[3]?`<textarea id="f_${f[0]}">${esc(f[2])}</textarea>`:`<input id="f_${f[0]}" value="${esc(f[2])}" autocomplete="off">`}</label>`).join('')}<div class="ok"><button type="button">Cancel</button><button class="p">Save</button></div></form>`);
   D.querySelector('.ok [type=button]').onclick=()=>D.close();D.querySelector('form').onsubmit=e=>{e.preventDefault();if(ok(Object.fromEntries(fields.map(f=>[f[0],$('f_'+f[0]).value.trim()])))!==false)D.close()}};
@@ -601,7 +601,13 @@ const edit=(t,tab)=>{let np=null;form('Track Info',[['title','Title',t.auto?'':t
   F0.querySelector('h3').insertAdjacentHTML('afterend',`<div class="ih">${t.dr&&set.r?.o!=='friend'?`<button type="button" class="cvb" aria-label="커버 바꾸기">${lp(t)}</button>`:lp(t)}<div><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></div><button type="button" class="ic ihh" aria-label="즐겨찾기"></button></div>`);
   // 하트는 Save를 누르지 않아도 바로 반영된다
   const hb=F0.querySelector('.ihh'),hd=()=>{hb.innerHTML=heart(t.like);hb.setAttribute('aria-pressed',!!t.like)};hb.onclick=()=>{like(t);hd()};hd();
-  const cb=F0.querySelector('.cvb');if(cb)cb.onclick=()=>{const q=document.createElement('input');q.type='file';q.accept='image/*';q.style.display='none';document.body.append(q);q.onchange=async()=>{const f=q.files[0];q.remove();if(!f)return;try{np=await shrink(f);const r=new FileReader;r.onload=()=>{F0.querySelector('.ih .lp').innerHTML=`<img alt="" src="${r.result}">`};r.readAsDataURL(np)}catch{toast("This image can't be opened")}};q.click()};
+  const cb=F0.querySelector('.cvb');if(cb){const pick=async f=>{try{np=await shrink(f);const r=new FileReader;r.onload=()=>{F0.querySelector('.ih .lp').innerHTML=`<img alt="" src="${r.result}">`};r.readAsDataURL(np)}catch{toast("This image can't be opened")}};
+    cb.onclick=()=>{const q=document.createElement('input');q.type='file';q.accept='image/*';q.style.display='none';document.body.append(q);q.onchange=()=>{const f=q.files[0];q.remove();if(f)pick(f)};q.click()};
+    // 복사한 이미지를 붙여넣으면 커버가 된다. 칸에 글자를 붙여넣는 중이면 글자가 먼저다
+    const typing=e=>/^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+    D.onpaste=e=>{const f=[...e.clipboardData.items].find(x=>x.kind==='file'&&x.type.startsWith('image/'))?.getAsFile();if(!f||(typing(e)&&e.clipboardData.getData('text/plain')))return;e.preventDefault();pick(f)};
+    // 글자를 고르지 않고 복사하면 이 커버를 복사한다 (다른 곡에 붙여넣기)
+    D.oncopy=e=>{const b=np||t.cover;if(typing(e)||String(getSelection())||!b||!window.ClipboardItem)return;e.preventDefault();navigator.clipboard.write([new ClipboardItem({'image/png':createImageBitmap(b).then(m=>{const c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);return new Promise(r=>c.toBlob(r,'image/png'))})})]).then(()=>toast('Cover copied'),()=>{})}}
   // 정보 / 가사 탭
   F0.querySelector('.ih').insertAdjacentHTML('afterend','<nav class="pg et"><button type="button" data-t="Info">Info</button><button type="button" data-t="Lyrics">Lyrics</button></nav>');const ly=$('f_lyrics').closest('label'),show=n=>{F0.querySelectorAll('label,.gc,.syb').forEach(x=>x.hidden=(x===ly||x.className==='syb')!==!!n);F0.querySelectorAll('.et button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)});if(!n)return;D.scrollTop=0;if(!$('f_lyrics').value)$('f_lyrics').focus()};
   // 가사 탭에서 바로 싱크를 맞춘다: 쓰던 내용을 저장하고 연다
