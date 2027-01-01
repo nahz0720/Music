@@ -104,7 +104,7 @@ body.wait #pp::after{--k:8px;--q:17px;--u:6px;background-color:#0000}
 #dw{flex:1;min-height:130px;margin-block:14px 0;padding:0 0 32px!important;box-sizing:border-box;display:grid;place-items:center;container-type:size;touch-action:none}#dw>*{grid-area:1/1}#dk{--D:min(77cqw,100cqh,370px);width:var(--D);height:var(--D);position:relative}#dk>*{position:absolute}
 #ring{inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#ffffff40;stroke-width:1.3}#rp{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:0 100}#rk{fill:var(--ink);stroke:none;transform-origin:150px 150px;transition:r .15s}#dw.grab #rk{r:8px}.noseek #ring{display:none}
 #disc{isolation:isolate;inset:7.2%;border-radius:50%;padding:0;min-height:0}/* 재생 버튼 자리도 커버가 이어지고, 버튼만 살짝 어둡다 */
-#disc .lp{--d:calc(var(--D)*.856)}body:not(.mv,.wait) #pp{background:#00000073}#disc .lp::after{z-index:2;background:none;box-shadow:inset 0 0 0 1px #ffffffa6,inset 0 0 0 5px #ffffff26,inset 0 0 0 6px #0003,inset 0 -14px 30px #0005,inset 0 10px 24px #ffffff26}
+#disc .lp{--d:calc(var(--D)*.856)}body:not(.mv,.wait) #pp{background:#000000b3}#disc .lp::after{z-index:2;background:none;box-shadow:inset 0 0 0 1px #ffffffa6,inset 0 0 0 5px #ffffff26,inset 0 0 0 6px #0003,inset 0 -14px 30px #0005,inset 0 10px 24px #ffffff26}
 #pp{inset:37.5%;min-height:0;padding:0;display:grid;place-items:center;border:1px solid #ffffffbf;border-radius:50%;background:none;box-shadow:0 0 0 4px #ffffff1f;color:#fff}#pp svg{width:42%;height:42%}body.wait #pp svg{opacity:0}body.wait #disc .lp::before{background:#000000a8;animation:none}
 /* 뮤비: 세로 영상은 화면 전체에, 가로 영상은 CD 자리에 깔고 게이지는 직선이 된다. 영상만 보기는 body.bare */
 #seg{position:absolute;left:50%;top:7px;transform:translateX(-50%);display:flex;border:1px solid #ffffff33;border-radius:99px;padding:3px;background:#ffffff14;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#seg button{min-height:0;height:28px;padding:0 15px;font-size:13px;border-radius:99px;color:#ffffffa6}#seg button.on{background:#ffffff2e;color:#fff;font-weight:600}#seg.load button.on{animation:wait 1s infinite}
@@ -206,9 +206,13 @@ const put=(s,k,v)=>db?tx(s,'readwrite',o=>o.put(v,k)):Promise.resolve(mem[s].set
 const get=(s,k)=>db?tx(s,'readonly',o=>o.get(k)):Promise.resolve(mem[s].get(k));
 const del=(s,k)=>db?tx(s,'readwrite',o=>o.delete(k)):Promise.resolve(mem[s].delete(k));
 const all=s=>db?tx(s,'readonly',o=>o.getAll()):Promise.resolve([...mem[s].values()]);
-// 커버 그림이 끊긴 연결에 묶여 있으면 곡 저장까지 막힌다. 그때는 그림을 새로 떠서(안 되면 저장돼 있던 것으로) 다시 저장한다
-const fresh1=b=>b.arrayBuffer().then(a=>new Blob([a],{type:b.type})),putT=async t=>{try{return await put('tracks',t.id,t)}catch(e){if(!t.cover||/Quota/.test(e?.name||''))throw e;t.cover=await fresh1(t.cover).catch(async x=>{const o=await get('tracks',t.id);if(!o?.cover)throw x;return fresh1(o.cover)});return put('tracks',t.id,t)}};
-const saveT=t=>putT(t).then(()=>sync.later(),e=>{dbg('저장 실패 '+(e?.name||'')+' '+(e?.message||''));toast(/Quota/.test(e?.name||'')?'This device is out of space':'Failed to save to device')});
+// 아이폰은 저장소에 넣어 둔 그림(Blob)을 나중에 못 읽기도 하고, 그러면 곡 저장까지 막힌다.
+// 그래서 커버는 바이트(cv)로 넣고, 열 때 그림으로 되돌린다. 그림을 끝내 못 읽으면 글자만이라도 저장하고 커버는 파일에서 다시 읽는다
+const bufs=new WeakMap,thaw=t=>{if(t.cv){const b=new Blob([t.cv.b],{type:t.cv.t||'image/jpeg'});bufs.set(b,t.cv.b);t.cover=b;delete t.cv}return t};
+const putT=async t=>{const c=t.cover;let b=c&&bufs.get(c);if(c&&!b){const rd=x=>Promise.race([x.arrayBuffer(),new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),4000))]);b=await rd(c).catch(async()=>{const o=await get('tracks',t.id).catch(()=>null);return o?.cv?.b||(o?.cover?rd(o.cover).catch(()=>null):null)});if(b)bufs.set(c,b);else if(t.cover===c){dbg('커버를 못 읽음 '+t.title);t.cover=null;if(t.dr)del('kv','h:'+t.dr).catch(()=>{})}}
+  const o={...t};delete o.cover;const B=t.cover&&bufs.get(t.cover);if(B)o.cv={b:B,t:t.cover.type};return put('tracks',t.id,o)};
+// 한 번 실패하면 잠시 뒤 다시 해 보고, 그래도 안 될 때만 알린다
+const saveT=t=>putT(t).catch(async e=>{if(/Quota/.test(e?.name||''))throw e;dbg('저장 다시 '+(e?.name||'')+' '+(e?.message||''));await new Promise(r=>setTimeout(r,2500));if(!tracks.includes(t))return;await reopen();return putT(t)}).then(()=>sync.later(),e=>{dbg('저장 실패 '+(e?.name||'')+' '+(e?.message||''));toast(/Quota/.test(e?.name||'')?'This device is out of space':'Failed to save to device ('+(e?.name||'error')+')')});
 const saveK=()=>put('kv','state',{lists,set}).then(()=>sync.later(),()=>{});
 
 let tracks=[],lists=[],set={sort:'new',shuffle:false,repeat:'all'};
@@ -781,7 +785,7 @@ const resolve=async tell=>{if(busy)return;busy=true;let ok=0,why='';
       if(!t.artist)t.artist=String(r.j.data.page||'').match(/ by ((?:(?! by ).)+) \| Suno$/)?.[1]||'';
       if(/^https:\/\//.test(r.j.data.image?.url||''))t.img=r.j.data.image.url;ok++}
     catch{why='Reloading song info later';break}
-    finally{const c={...t};delete c.skip;if(tracks.includes(t))put('tracks',t.id,c).catch(()=>{});refresh()}}
+    finally{const c={...t};delete c.skip;if(tracks.includes(t))putT(c).catch(()=>{});refresh()}}
   tracks.forEach(t=>delete t.skip);busy=false;if(tell||ok)toast([ok&&'Add '+songs(ok),why].filter(Boolean).join(', ')||'No link to change')};
 const info=t=>fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(href(t))).then(r=>r.json()).then(d=>{if(!d.title)return;if(t.auto){t.title=d.title;t.auto=false}if(t.artist==null)t.artist=singer(d.author_name);saveT(t);refresh()}).catch(()=>{});
 
@@ -869,7 +873,7 @@ const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,pen
     catch(e){sync.ui('err');clearTimeout(sync.tm);sync.tm=setTimeout(()=>sync.now(),30000)}
     sync.run=false;if(sync.again){sync.again=false;sync.later()}},
   async apply(m){if(same(state(),m))return;sync.muted=true;try{const by=new Map(tracks.map(t=>[keyOf(t),t]));
-      for(const[k,v]of Object.entries(m.t)){let t=by.get(k);if(t&&same(pack(t),v))continue;if(t)for(const f of F)delete t[f];else{t={id:uid(),tags:[]};tracks.push(t)}Object.assign(t,{tags:[],artist:''},v);const dk=k.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(dk)t.dr=dk[1];await put('tracks',t.id,t)}
+      for(const[k,v]of Object.entries(m.t)){let t=by.get(k);if(t&&same(pack(t),v))continue;if(t)for(const f of F)delete t[f];else{t={id:uid(),tags:[]};tracks.push(t)}Object.assign(t,{tags:[],artist:''},v);const dk=k.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(dk)t.dr=dk[1];await putT(t)}
       for(const[k,t]of by)if(!m.t[k]){if(cur===t){gen++;hide();cur=null;setP(false);full(false)}const q=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(q>=0&&q<=pos)pos--;tracks=tracks.filter(x=>x!==t);if(t.dr)for(const k of['f:','m:','h:'])del('kv',k+t.dr).catch(()=>{});await del('tracks',t.id)}
       const id=new Map(tracks.map(t=>[keyOf(t),t.id]));set.order=m.o.map(k=>id.get(k)).filter(Boolean);set.name=m.n;set.desc=m.d;const nr=m.r&&(m.r.u!==set.r?.u||m.r.k!==set.r?.k);if(m.r)set.r=m.r;if(m.p)set.p=m.p;await saveK();refresh();if(nr){drive.at=0;setTimeout(drAuto,0)}}finally{sync.muted=false}}};
 addEventListener('online',()=>sync.later());document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync.later();drAuto()}});
@@ -883,7 +887,7 @@ const syncTap=async()=>{
   $('lg').onsubmit=async e=>{e.preventDefault();const b=D.querySelector('.p');b.disabled=true;try{await L.U.setPersistence(L.au,L.U.browserLocalPersistence);await L.U.signInWithEmailAndPassword(L.au,$('lg_em').value.trim(),$('lg_pw').value);D.close();go()}catch(x){toast(/too-many/.test(x.code||'')?'Too many failed attempts. Please try again later':/network/.test(x.code||'')?'Please check your internet connection':"The email or password doesn't match")}b.disabled=false}};
 
 setP(false);
-(async()=>{db=await openDb();let bad0=false;try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}if('g'in set||'iv'in set){delete set.g;delete set.iv;saveK()}for(const t of tracks)if(GOLD[t.genre]){t.genre=GOLD[t.genre];saveT(t)}if(GOLD[set.gf])set.gf=GOLD[set.gf]}catch{bad0=true}if(bad0){toast('Please close and reopen the app');return}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('Cannot save in this browser');if(sync.want())sync.start().catch(()=>sync.ui('err'));invited();drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+(async()=>{db=await openDb();let bad0=false;try{tracks=(await all('tracks')).map(thaw);setTimeout(async()=>{for(const t of[...tracks])if(t.cover&&!bufs.has(t.cover)&&tracks.includes(t))await putT(t).catch(()=>{})},4000);/* 전에 그림으로 저장한 커버를 한 번 바꿔 둔다 */const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}if('g'in set||'iv'in set){delete set.g;delete set.iv;saveK()}for(const t of tracks)if(GOLD[t.genre]){t.genre=GOLD[t.genre];saveT(t)}if(GOLD[set.gf])set.gf=GOLD[set.gf]}catch{bad0=true}if(bad0){toast('Please close and reopen the app');return}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('Cannot save in this browser');if(sync.want())sync.start().catch(()=>sync.ui('err'));invited();drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>
 </body>
