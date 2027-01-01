@@ -57,8 +57,8 @@ body.play .row.on .cv::before{animation:eq .9s ease-in-out infinite alternate}@k
 .row.drag{background:var(--soft)}.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}.dragging #yt{pointer-events:none}
 /* CD: 커버 그림이 판 전체에 깔리고, 구멍·투명 고리·테두리는 ::after가 덮는다. 그림만 돈다 */
 /* 곡을 받는 동안: 커버를 어둡게 하고 점 세 개 (목록·아래 막대·재생 화면 CD) */
-body.wait .row.on .cv::before,body.wait #mc .lp::before,body.wait #disc .lp::before{content:"";position:absolute;inset:0;z-index:3;border-radius:50%;--k:5px;--q:9px;--u:3px;--o:radial-gradient(closest-side,#fff 88%,#fff0);background:var(--o) calc(50% - var(--q)) 50%/var(--k) var(--k) no-repeat,var(--o) 50% 50%/var(--k) var(--k) no-repeat,var(--o) calc(50% + var(--q)) 50%/var(--k) var(--k) no-repeat,#000000a8;animation:dots 1.1s ease-in-out infinite}
-body.wait #disc .lp::before{--k:11px;--q:24px;--u:8px}
+body.wait .row.on .cv::before,body.wait #mc .lp::before,body.wait #disc .lp::before,body.wait #pp::after{content:"";position:absolute;inset:0;z-index:3;border-radius:50%;--k:5px;--q:9px;--u:3px;--o:radial-gradient(closest-side,#fff 88%,#fff0);background:var(--o) calc(50% - var(--q)) 50%/var(--k) var(--k) no-repeat,var(--o) 50% 50%/var(--k) var(--k) no-repeat,var(--o) calc(50% + var(--q)) 50%/var(--k) var(--k) no-repeat,#000000a8;animation:dots 1.1s ease-in-out infinite}
+body.wait #pp::after{--k:8px;--q:17px;--u:6px;background-color:#0000}
 @keyframes dots{0%,70%,100%{background-position:calc(50% - var(--q)) 50%,50% 50%,calc(50% + var(--q)) 50%,0 0}18%{background-position:calc(50% - var(--q)) calc(50% - var(--u)),50% 50%,calc(50% + var(--q)) 50%,0 0}34%{background-position:calc(50% - var(--q)) 50%,50% calc(50% - var(--u)),calc(50% + var(--q)) 50%,0 0}50%{background-position:calc(50% - var(--q)) 50%,50% 50%,calc(50% + var(--q)) calc(50% - var(--u)),0 0}}
 .lp{--d:58px;display:block;position:relative;width:var(--d);height:var(--d);border-radius:50%;flex:none}
 .lp>*{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
@@ -101,8 +101,9 @@ body.wait #disc .lp::before{--k:11px;--q:24px;--u:8px}
 /* CD와 둘레 게이지(디자인 캔버스 2안, 390x844 기준): 둘레 300, CD 257, 재생 버튼 75. 세 개가 --D 하나로 같이 커지고 작아진다 */
 #dw{flex:1;min-height:130px;margin-block:14px 0;padding:0 0 32px!important;box-sizing:border-box;display:grid;place-items:center;container-type:size;touch-action:none}#dw>*{grid-area:1/1}#dk{--D:min(77cqw,100cqh,370px);width:var(--D);height:var(--D);position:relative}#dk>*{position:absolute}
 #ring{inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#ffffff40;stroke-width:1.3}#rp{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:0 100}#rk{fill:var(--ink);stroke:none;transform-origin:150px 150px;transition:r .15s}#dw.grab #rk{r:8px}.noseek #ring{display:none}
-#disc{isolation:isolate;inset:7.2%;border-radius:50%;padding:0;min-height:0}#disc .lp{--d:calc(var(--D)*.856)}#disc .lp::after{z-index:2;background:none;box-shadow:inset 0 0 0 1px #ffffffa6,inset 0 0 0 5px #ffffff26,inset 0 0 0 6px #0003,inset 0 -14px 30px #0005,inset 0 10px 24px #ffffff26}
-#pp{inset:37.5%;min-height:0;padding:0;display:grid;place-items:center;border:1px solid #ffffffbf;border-radius:50%;background:#0c0c0c8c;color:#fff}#pp svg{width:42%;height:42%}body.wait #pp{opacity:0}
+#disc{isolation:isolate;inset:7.2%;border-radius:50%;padding:0;min-height:0}/* 재생 버튼 자리는 CD 구멍처럼 뚫려 뒤 배경이 비친다 */
+#disc .lp{--d:calc(var(--D)*.856);-webkit-mask:radial-gradient(closest-side,#0000 28.8%,#000 29.2%);mask:radial-gradient(closest-side,#0000 28.8%,#000 29.2%)}#disc .lp::after{z-index:2;background:none;box-shadow:inset 0 0 0 1px #ffffffa6,inset 0 0 0 5px #ffffff26,inset 0 0 0 6px #0003,inset 0 -14px 30px #0005,inset 0 10px 24px #ffffff26}
+#pp{inset:37.5%;min-height:0;padding:0;display:grid;place-items:center;border:1px solid #ffffffbf;border-radius:50%;background:none;box-shadow:0 0 0 4px #ffffff1f;color:#fff}#pp svg{width:42%;height:42%}body.wait #pp svg{opacity:0}body.wait #disc .lp::before{background:#000000a8;animation:none}
 #prev,#next{width:48px;height:64px;z-index:1}#prev{justify-self:start;margin-left:2px}#next{justify-self:end;margin-right:2px}#prev svg,#next svg{width:30px;height:30px}
 #seek{left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}.kb #seek:focus-visible~*,.kb #dk:has(#seek:focus-visible) #rk{r:8px}
 .fh{display:flex;justify-content:space-between;padding-inline:12px!important}.fh{z-index:1}.fh svg{filter:drop-shadow(0 0 4px #000c)}
@@ -174,12 +175,17 @@ const DOTS='<svg class="i f"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="1
 /* ---------- 저장소: tracks(곡 링크·정보) / kv(재생목록·설정) ---------- */
 let db=null;const mem={tracks:new Map,kv:new Map};
 const openDb=()=>new Promise(r=>{try{const q=indexedDB.open('mymusic-links',1);q.onupgradeneeded=()=>['tracks','kv'].forEach(s=>q.result.createObjectStore(s));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
-const tx=(s,mode,f)=>new Promise((ok,no)=>{const t=db.transaction(s,mode),q=f(t.objectStore(s));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)});
+const tx1=(s,mode,f)=>new Promise((ok,no)=>{const t=db.transaction(s,mode),q=f(t.objectStore(s));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error||new Error('abort'))});
+// 아이폰은 앱이 뒤에 있는 동안 저장소 연결을 끊기도 한다. 실패하면 연결을 새로 열고 다시 한다
+let reop=null;const reopen=()=>reop||=(async()=>{const n=await openDb();if(n){try{db.close()}catch{}db=n}})().finally(()=>reop=null);
+const tx=async(s,mode,f)=>{for(let i=0;;i++)try{return await tx1(s,mode,f)}catch(e){if(i>2||/Quota|DataClone/.test(e?.name||''))throw e;dbg('저장소 다시 열기 '+(e?.name||'')+' '+(e?.message||''));if(i)await new Promise(r=>setTimeout(r,400*i));await reopen()}};
 const put=(s,k,v)=>db?tx(s,'readwrite',o=>o.put(v,k)):Promise.resolve(mem[s].set(k,v));
 const get=(s,k)=>db?tx(s,'readonly',o=>o.get(k)):Promise.resolve(mem[s].get(k));
 const del=(s,k)=>db?tx(s,'readwrite',o=>o.delete(k)):Promise.resolve(mem[s].delete(k));
 const all=s=>db?tx(s,'readonly',o=>o.getAll()):Promise.resolve([...mem[s].values()]);
-const saveT=t=>put('tracks',t.id,t).then(()=>sync.later(),()=>toast('Failed to save to device'));
+// 커버 그림이 끊긴 연결에 묶여 있으면 곡 저장까지 막힌다. 그때는 그림을 새로 떠서(안 되면 저장돼 있던 것으로) 다시 저장한다
+const fresh1=b=>b.arrayBuffer().then(a=>new Blob([a],{type:b.type})),putT=async t=>{try{return await put('tracks',t.id,t)}catch(e){if(!t.cover||/Quota/.test(e?.name||''))throw e;t.cover=await fresh1(t.cover).catch(async x=>{const o=await get('tracks',t.id);if(!o?.cover)throw x;return fresh1(o.cover)});return put('tracks',t.id,t)}};
+const saveT=t=>putT(t).then(()=>sync.later(),e=>{dbg('저장 실패 '+(e?.name||'')+' '+(e?.message||''));toast(/Quota/.test(e?.name||'')?'This device is out of space':'Failed to save to device')});
 const saveK=()=>put('kv','state',{lists,set}).then(()=>sync.later(),()=>{});
 
 let tracks=[],lists=[],set={sort:'new',shuffle:false,repeat:'all'};
@@ -728,7 +734,7 @@ const syncTap=async()=>{
   $('lg').onsubmit=async e=>{e.preventDefault();const b=D.querySelector('.p');b.disabled=true;try{await L.U.setPersistence(L.au,L.U.browserLocalPersistence);await L.U.signInWithEmailAndPassword(L.au,$('lg_em').value.trim(),$('lg_pw').value);D.close();go()}catch(x){toast(/too-many/.test(x.code||'')?'Too many failed attempts. Please try again later':/network/.test(x.code||'')?'Please check your internet connection':"The email or password doesn't match")}b.disabled=false}};
 
 setP(false);
-(async()=>{db=await openDb();try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}if('g'in set||'iv'in set){delete set.g;delete set.iv;saveK()}for(const t of tracks)if(GOLD[t.genre]){t.genre=GOLD[t.genre];saveT(t)}if(GOLD[set.gf])set.gf=GOLD[set.gf]}catch{}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('Cannot save in this browser');if(sync.want())sync.start().catch(()=>sync.ui('err'));invited();drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+(async()=>{db=await openDb();let bad0=false;try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}if('g'in set||'iv'in set){delete set.g;delete set.iv;saveK()}for(const t of tracks)if(GOLD[t.genre]){t.genre=GOLD[t.genre];saveT(t)}if(GOLD[set.gf])set.gf=GOLD[set.gf]}catch{bad0=true}if(bad0){toast('Please close and reopen the app');return}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('Cannot save in this browser');if(sync.want())sync.start().catch(()=>sync.ui('err'));invited();drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>
 </body>
