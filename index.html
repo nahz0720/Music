@@ -117,7 +117,7 @@ body.mv #dw{flex:none;height:126px;min-height:0;container-type:normal;padding:0!
 body.mv #seek{inset:0 24px auto;width:calc(100% - 48px);height:32px;opacity:1;pointer-events:auto;padding:0;appearance:none;-webkit-appearance:none;background:linear-gradient(var(--ink) 0 0) 0 50%/var(--p,0%) 1px no-repeat,linear-gradient(#ffffff47 0 0) 0 50%/100% 1px no-repeat}#seek::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--ink)}#seek::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--ink)}
 .full>:is(.fh,.nm,#lm,#dw,.ct){transition:opacity .3s}body.bare.mv .full>:is(.fh,.nm,#lm,#ly,#dw,.ct){opacity:0;pointer-events:none!important}body.bare.mv :is(#dw,.ct,.fh) *{pointer-events:none!important}body.bare.mv #mvd::after{opacity:0}
 body.bare.mv.wide #mvd{position:fixed;inset:0;z-index:4;max-width:none;max-height:none;width:100%;height:100%;aspect-ratio:auto;margin:0;background:#000}body.bare.mv.wide #mvd video{object-fit:contain}@media(orientation:portrait) and (max-width:699px){body.bare.mv.wide #mvd{inset:50% auto auto 50%;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
-.solo :is(.nm,#lm,.ct,#seg,#fm){display:none!important}body.solo.mv.tall #dw{margin-top:auto}body.solo.mv .full{padding-bottom:calc(20px + var(--b))}
+/* 뮤비만 볼 때 X는 늘 보인다 */#mx{display:none;position:absolute;z-index:2;left:14px;top:14px;width:44px;min-height:44px;height:44px;place-items:center;border-radius:50%;background:#0006;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff}.solo #mx,body.bare.mv #mx{display:grid}.solo :is(.nm,#lm,.ct,.fh){display:none!important}body.solo.mv.tall #dw{margin-top:auto}body.solo.mv .full{padding-bottom:calc(20px + var(--b))}
 #prev,#next{width:48px;height:64px;z-index:1}#prev{justify-self:start;margin-left:2px}#next{justify-self:end;margin-right:2px}#prev svg,#next svg{width:30px;height:30px}
 #seek{left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}.kb #seek:focus-visible~*,.kb #dk:has(#seek:focus-visible) #rk{r:8px}
 .fh{display:flex;justify-content:space-between;padding-inline:12px!important}.fh{z-index:1}.fh svg{filter:drop-shadow(0 0 4px #000c)}
@@ -141,7 +141,7 @@ body.bare.mv.wide #mvd{position:fixed;inset:0;z-index:4;max-width:none;max-heigh
 #yt a{color:var(--ink);display:grid;place-items:center;height:100%;background:var(--soft)}
 </style>
 <div class="dock" id="mini" hidden><div class="bar"><i id="mb"></i></div><div class="mini"><div class="np"><button class="hit" id="open"><span id="mc"></span><span class="tx"><b id="mt"></b><small id="ms"></small></span></button><div><button class="ic" id="ms1" aria-label="셔플"><svg class="i"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg></button><button class="ic" id="mv" aria-label="이전 곡"><svg class="i"><path d="M18 5L8 12l10 7zM5 5v14"/></svg></button><button class="ic" id="mp" aria-label="재생"></button><button class="ic" id="mn" aria-label="다음 곡"><svg class="i"><path d="M6 5l10 7-10 7zM19 5v14"/></svg></button></div></div></div></div>
-<section class="full" id="full" aria-label="재생 화면"><div id="bg" aria-hidden="true"><i></i><i></i></div><div id="mvd"><video muted playsinline disableremoteplayback></video><video muted playsinline disableremoteplayback></video></div>
+<section class="full" id="full" aria-label="재생 화면"><div id="bg" aria-hidden="true"><i></i><i></i></div><div id="mvd"><video muted playsinline disableremoteplayback></video><video muted playsinline disableremoteplayback></video><button id="mx" aria-label="뮤비 닫고 노래로"><svg class="i"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="fh"><button class="ic" id="close" aria-label="접기"><svg class="i"><path d="M5 9l7 7 7-7"/></svg></button><span class="sp"></span><div id="seg" role="group" aria-label="CD·뮤비" hidden><button data-mv="">CD</button><button data-mv="1">MV</button></div><button class="ic" id="fm" aria-label="곡 정보"></button></div>
   <div class="nm"><h2 id="ft"></h2><p id="fs"></p></div>
   <button id="lm" aria-label="가사 전체 보기" hidden><span></span></button><div id="ly" tabindex="0" aria-label="가사"></div>
@@ -563,7 +563,7 @@ const vurls=new Map,mvOf=t=>{if(!t||!isR(t.dr)||!vlist.length)return[];const a=v
   return vlist.map(v=>{if(v.n===a)return[0,v];const m=v.n.match(/^(.*?)[ -]*\(?(\d{1,2})\)?$/);return m&&m[1]===a&&!own.has(v.n)?[+m[2],v]:null}).filter(Boolean).sort((x,y)=>x[0]-y[0]).map(x=>x[1])};
 // 100MB까지는 기기에 받아 두고 되풀이한다(데이터를 한 번만 쓴다). 더 크면 보면서 받는다
 const vurl=async v=>{if(vurls.has(v.id))return vurls.get(v.id);let u='';if(v.s<=1e8){let b=await get('kv','f:'+v.id).catch(()=>null);if(!b){b=new Blob([await(await grab(v.id)).blob()],{type:v.t});await put('kv','f:'+v.id,b).catch(()=>{})}u=URL.createObjectURL(b)}else{if(!drive.su[v.id])throw new Error('no url');return media(v.id)}vurls.set(v.id,u);return u};
-const VS=[...$('mvd').children],mv={k:'',list:[],i:0,a:0,long:false,ok:false,fade:0,tm:0};
+const VS=[...$('mvd').querySelectorAll('video')],mv={k:'',list:[],i:0,a:0,long:false,ok:false,fade:0,tm:0};
 const sndOf=new Map,mvHas=async(v,u)=>{if(sndOf.has(v.id))return sndOf.get(v.id);const rd=async(a,z)=>u.startsWith('blob:')?(await(await fetch(u)).blob()).slice(a,z):(await grab(v.id,{headers:{Range:`bytes=${a}-${z-1}`}})).blob(),tx=async b=>new TextDecoder('latin1').decode(await b.arrayBuffer());
   const has=x=>/hdlr[^]{8}soun|A_(OPUS|VORBIS|AAC)/.test(x),r=has(await tx(await rd(0,Math.min(v.s,3e6))))||(v.s>3e6&&has(await tx(await rd(Math.max(3e6,v.s-6e6),v.s))));sndOf.set(v.id,r);return r};
 const soloOff=go=>{if(!mv.snd)return;const v=VS[0],B=document.body.classList;mv.snd=false;clearTimeout(mv.ht);v.pause();v.muted=true;v.loop=false;B.remove('solo','bare');const back=mv.back;mv.back=false;if(!go)return;if(back&&live)au.play().catch(()=>{});else setP(false);if(mv.ok&&!mv.long)mvNext(mv.k);mvGo();tick()};
@@ -593,6 +593,7 @@ $('seg').onclick=e=>{const b=e.target.closest('button');if(!b||!!b.dataset.mv===
   // 아이폰은 누른 순간에 재생을 허락받아 두어야 한다
   if(set.mv)VS.forEach(v=>{v.muted=true;v.src=HUSH;v.play().catch(()=>{})});mvGo();tick()};
 // 배경 뮤비를 누르면 뮤비만 보기. 뮤비만 볼 때 누르면 버튼이 나왔다 들어간다
+$('mx').onclick=e=>{e.stopPropagation();if(mv.snd)soloOff(true);document.body.classList.remove('bare')};
 $('mvd').onclick=()=>{const B=document.body.classList;if(B.contains('ly'))return lyShow(false);if(mv.snd){B.toggle('bare');return soloHide()}if(B.contains('bare'))return B.remove('bare');soloOn()};
 const upFiles=async a=>{if(!R2())return;if(set.r.o==='friend'){toast('This key can only listen');return}a=[...a].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name)||isVid(f));if(!a.length){toast('No music files found');return}if(upFiles.on){toast('Still uploading. Please wait');return}
   upFiles.on=true;const miss=[];let n=0,up=0;const Q=[...a],say=()=>toast(`Uploading (${n}/${a.length}). Keep this open`);say();
@@ -623,7 +624,8 @@ const setMenu=()=>{const me=set.r?.o!=='friend',on=R2();menu('Settings',[...(on?
   if(on&&me&&drive.used>8e9){/* 무료 10GB에 가까울 때만 알려 준다 */const u=document.createElement('small');u.className='use';u.textContent=rUsed()+' used';D.querySelector('h3').append(u)}};
 const saveAll=async()=>{const a=tracks.filter(t=>isR(t.dr));let n=0;if(set.ch)await drive.file(set.ch.split('|')[0]).catch(()=>{});for(const t of a){try{toast(`Saving (${n+1}/${a.length})`);await drive.file(t.dr);n++}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(`Saved ${songs(n)} to this device`)};
 const songs=n=>n+(n===1?' song':' songs');
-const drSay=n=>toast(n<0?'No music files in this folder':[n&&'Loaded '+songs(n),drive.gone&&'Removed '+songs(drive.gone),drive.ren&&`Updated ${drive.ren} song title${drive.ren===1?'':'s'}`].filter(Boolean).join(', ')||'Nothing changed');
+// 바뀐 게 없으면 아무 말도 하지 않는다
+const drSay=n=>{const m=n<0?'No music files in this folder':[n&&'Loaded '+songs(n),drive.gone&&'Removed '+songs(drive.gone),drive.ren&&`Updated ${drive.ren} song title${drive.ren===1?'':'s'}`].filter(Boolean).join(', ');if(m)toast(m)};
 const linkSheet=(n,u)=>{sheet(`<h3>${songs(n)} ready</h3><p class="iv">Send this link only to your friend.</p><div class="ok"><button type="button">Cancel</button><button type="button" class="p">Copy link</button></div>`);const[c,q]=D.querySelectorAll('.ok button');c.onclick=()=>D.close();
   q.onclick=async()=>{try{await navigator.clipboard.writeText(u);D.close();toast('Link copied')}catch{D.querySelector('.iv').innerHTML=`<textarea readonly>${esc(u)}</textarea>`;D.querySelector('.iv textarea').select()}}};
 const inv=x=>{const q=x.match(/#r=([\w.-]+\.[a-z]{2,})~([\w.%-]{20,})/i);return q&&{u:'https://'+q[1],k:decodeURIComponent(q[2])}};
@@ -752,7 +754,7 @@ $('open').onclick=()=>cur?full(true):cue();
 $('ms1').onclick=()=>{if(cur)return $('shuf').onclick();const a=(view().length?view():shown()).map(t=>t.id);if(a.length)start(a,a[Math.floor(Math.random()*a.length)],true)};
 $('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();$('mn').onclick=()=>cur?go(1):first();
 $('disc').onclick=toggle;$('fm').onclick=()=>cur&&songMenu(cur);$('lm').onclick=()=>lyShow(true);$('ly').onclick=()=>lyShow(false);for(const k of['wheel','touchmove'])$('ly').addEventListener(k,()=>lyHold=Date.now()+5000,{passive:true});$('hall').onclick=hallTap;
-$('close').onclick=()=>mv.snd?soloOff(true):full(false);
+$('close').onclick=()=>full(false);
 // 목록을 맨 위에서 아래로 당겼다 놓으면 새로고침 (손가락으로만)
 {let y0=null,x0=0,d=0,on=false,busy=false;const M=document.querySelector('main'),L=$('list'),I=$('ptr').firstElementChild,put=(h,an)=>{L.style.transition=I.style.transition=an?'transform .25s ease,opacity .25s':'none';L.style.transform=h?`translateY(${h}px)`:'';I.style.opacity=Math.min(1,h/56);if(!busy)I.style.transform=`rotate(${h*4}deg)`};
   M.addEventListener('touchstart',e=>{y0=null;if(busy||e.touches.length>1||scrollY>0||!drive.on()||e.target.closest('.hand,#hd .gn'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;on=false},{passive:true});
