@@ -618,8 +618,14 @@ const rForm=()=>form('My Drive',[['u','Server address',set.r?.u||''],['k','Key',
 const rInvite=()=>form('Invite a friend',[['k','Friend key (KEY_FRIEND)','']],v=>{if(v.k===set.r.k){toast('Use the friend key, not yours');return false}if(v.k.length<20){toast('Please check the key');return false}
   (async()=>{try{const r=await fetch(set.r.u+'/list',{headers:{Authorization:'Bearer '+v.k}});if(!r.ok)throw rErr(r);const j=await r.json();if(j.role!=='friend')throw new Error('Use the friend key, not yours');if(!j.files.length)throw new Error('The friend folder is empty');
     const l=location.origin+location.pathname+'#r='+new URL(set.r.u).host+'~'+encodeURIComponent(v.k);linkSheet(j.files.length,l)}catch(e){toast(e.message)}})()});
+// 새 버전이 올라오면 알아서 바꾼다. 아이폰 홈 화면 앱은 나갔다 와도 예전 화면을 그대로 들고 있어서 직접 확인한다.
+// 노래가 나오거나 창이 열려 있을 때는 기다렸다가, 앱을 내려놓거나 다시 열 때 바꾼다
+const upd={at:0,ready:0,idle:()=>!playing&&!mv.snd&&!D.open&&!$('full').classList.contains('open')&&!upFiles.on&&!document.body.classList.contains('dragging'),
+  go(){let last='';try{last=localStorage.getItem('mm-up')||''}catch{}if(!upd.ready||!upd.idle()||last===String(upd.ready))return false;try{localStorage.setItem('mm-up',String(upd.ready));if(localStorage.getItem('mm-up')!==String(upd.ready))return false}catch{return false}location.reload();return true},
+  async check(now){if(!navigator.onLine||(!now&&Date.now()-upd.at<3e4))return false;upd.at=Date.now();try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),n=Date.parse(r.headers.get('last-modified')||''),c=Date.parse(document.lastModified);if(!r.ok||!n||!c||n-c<2000)return false;upd.ready=n;return upd.go()}catch{return false}}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)upd.go();else upd.check()});setInterval(()=>{if(!document.hidden)upd.check()},6e5);
 // 새 곡 불러오기와 기기끼리 맞추기를 한 번에. 설정의 Sync now와 목록 당기기가 같이 쓴다
-const syncAll=async()=>{if(!drive.on())return rForm();try{if(sync.ref)await sync.now();drSay(await drive.scan())}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection')}};
+const syncAll=async()=>{if(!drive.on())return rForm();try{if(sync.ref)await sync.now();drSay(await drive.scan());setTimeout(()=>upd.check(true),1500)}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection')}};
 const setMenu=()=>{const me=set.r?.o!=='friend',on=R2();menu('Settings',[...(on?[['Sync now',()=>{toast('Syncing');syncAll()}],['Download for offline',saveAll],...(me?[['Invite a friend',rInvite]]:[])]:[['Connect My Drive',rForm],['I have an invite link',pasteInv]]),
   // 자동 맞춤은 켜져 있으면 메뉴에 보이지 않는다. 로그인이 필요하거나 오류일 때만 나온다
   ...(!me?[]:!sync.ref?[['Log in to sync devices',syncTap]]:sync.st==='err'?[['Sync error. Try again',syncTap]]:[]),
