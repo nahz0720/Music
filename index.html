@@ -427,8 +427,8 @@ const putTag=(t,quiet,pic)=>{if(pic&&!/\.mp3$/i.test(t.dr))toast('Saved on this 
   return tagQ=tagQ.then(async()=>{const done=()=>{set.pw=(set.pw||[]).filter(x=>x!==id);set.pc=(set.pc||[]).filter(x=>x!==id);saveK()};
     try{if(!tracks.includes(t)||t.dr!==id)return done();let b=await get('kv','f:'+id).catch(()=>null);const mk=await get('kv','m:'+id).catch(()=>null);
       if(!b||!mk||mk!==drive.md[id])b=await(await grab(id)).blob();const pc=set.pc?.includes(id)&&t.cover,n=await retag(b,t.artist||'',t.album||'',pc||null);if(!n){done();if(!quiet)toast("Saved in the app. This file's info can't be edited");return}if(n===b)return done();
-      if(!quiet)toast('Saving to My Drive');const r=await rfetch('/f/'+rPath(path),{method:'PUT',headers:{'Content-Type':'audio/mpeg'},body:n});if(!r.ok)throw rErr(r);const j=await r.json();
-      drive.md[id]=j.etag;drive.have[path.normalize('NFC')]=j.size;await put('kv','f:'+id,n).catch(()=>{});await put('kv','m:'+id,j.etag).catch(()=>{});await put('kv','h:'+id,j.etag+'|a').catch(()=>{});done();if(!quiet)toast('Saved to My Drive')}
+      const r=await rfetch('/f/'+rPath(path),{method:'PUT',headers:{'Content-Type':'audio/mpeg'},body:n});if(!r.ok)throw rErr(r);const j=await r.json();
+      drive.md[id]=j.etag;drive.have[path.normalize('NFC')]=j.size;await put('kv','f:'+id,n).catch(()=>{});await put('kv','m:'+id,j.etag).catch(()=>{});await put('kv','h:'+id,j.etag+'|a').catch(()=>{});done()}
     catch(e){dbg('정보 쓰기 '+e.message);if(!quiet)toast('Saved in the app. My Drive will be updated later')}})};
 const putLater=()=>{for(const id of set.pw||[]){const t=tracks.find(t=>t.dr===id);if(t)putTag(t,true);else set.pw=set.pw.filter(x=>x!==id)}};
 
