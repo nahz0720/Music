@@ -36,6 +36,10 @@ svg.f{fill:currentColor}
 <style>
 main{max-width:560px;margin:auto;padding:0 24px calc(110px + var(--b))}
 /* 이름에 ad를 쓰면 광고 차단 앱이 숨긴다 → gobtn */
+/* 배치 편집: 아이콘을 끌어서 옮긴다 */
+#lo{position:absolute;inset:0;max-width:none;padding:0;pointer-events:none;z-index:5}#lo>div{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;align-items:center;gap:18px;background:#1c1c1cf2;border:1px solid #3a3a3a;padding:4px 18px;pointer-events:auto;white-space:nowrap;font-size:14px}#lo b{font-weight:400;color:var(--sub)}
+#lo i{position:absolute;display:none;background:#ff5a8a}#lo i.on{display:block}#gx{width:1px;top:0;bottom:0}#gy{height:1px;left:0;right:0}
+.full.le{touch-action:none;user-select:none;-webkit-user-select:none}.full.le .ic{outline:1px dashed #ffffff66;outline-offset:-3px;cursor:grab;touch-action:none}.full.le .ic.mv{outline-color:#ff5a8a;cursor:grabbing}.full.le #disc,.full.le #ly,.full.le #lm,.full.le .nm>div,.full.le #sk{opacity:.45}
 /* 재생 화면 위쪽: 접기 | 베이스·공연장·함성(가운데) | 곡 정보 */
 .fh .fx{flex:1;display:flex;justify-content:center;gap:10px}
 /* 제목·탭·장르는 위에 붙어 있고 목록만 움직인다 */
@@ -124,6 +128,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:
   <div id="sy" hidden><div class="sh"><button id="syx">Cancel</button><b>Synced lyrics</b><button id="sys">Save</button></div><div id="syl"></div><div class="sb"><button id="syb">Prev line</button><button id="syp">Pause</button></div><button id="syt"></button></div>
   <div id="sk"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치"><div class="tm"><span id="t0">0:00</span><span id="t1">0:00</span></div></div>
   <div class="ct"><button class="ic" id="shuf" aria-label="셔플"><svg class="i"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg></button><button class="ic" id="prev" aria-label="이전 곡"><svg class="i"><path d="M18 5L8 12l10 7zM5 5v14"/></svg></button><button class="ic big" id="pp" aria-label="재생"></button><button class="ic" id="next" aria-label="다음 곡"><svg class="i"><path d="M6 5l10 7-10 7zM19 5v14"/></svg></button><button class="ic" id="rep" aria-label="반복"><svg class="i"><path d="M4 11V9a3 3 0 013-3h13l-3-3M20 13v2a3 3 0 01-3 3H4l3 3"/></svg><em></em></button></div>
+  <div id="lo" hidden><i id="gx"></i><i id="gy"></i><div><b>Drag icons to move</b><button type="button" id="lor">Reset</button><button type="button" id="lod">Done</button></div></div>
 </section>
 <div id="yt"><div id="yb"></div><div id="sb"></div></div>
 
@@ -311,7 +316,7 @@ const GAPI='https://www.googleapis.com/drive/v3/files',media=id=>GAPI+'/'+encode
 // 연결이 끊기면(아이폰 '로드 실패') 잠깐 쉬었다 두 번 더 해 본다
 // 이름은 mp3인데 속은 m4a·webm인 파일이 있다. 사파리는 종류가 틀리면 못 트니 속을 보고 종류를 바로잡는다
 const sniff=async b=>{const a=new Uint8Array(await b.slice(0,12).arrayBuffer()),s=String.fromCharCode(...a),t=s.slice(4,8)==='ftyp'?'audio/mp4':s.startsWith('RIFF')?'audio/wav':s.startsWith('fLaC')?'audio/flac':s.startsWith('OggS')?'audio/ogg':s.startsWith('\x1aE\xdf\xa3')?'audio/webm':a[0]===255&&(a[1]&0xf6)===0xf0?'audio/aac':s.startsWith('ID3')||a[0]===255&&(a[1]&0xe0)===0xe0?'audio/mpeg':'';return t&&t!==b.type?new Blob([b],{type:t}):b};
-const gfetch=async(u,o)=>{for(let i=0;;i++)try{return await fetch(u,o)}catch(e){if(i<2&&navigator.onLine){await new Promise(r=>setTimeout(r,700+i*1300));continue}const x=new Error("Can't download from Google Drive. Turn off VPN or ad blocker and try again");x.net=true;throw x}};
+const gfetch=async(u,o)=>{for(let i=0;;i++)try{return await fetch(u,o)}catch(e){if(i<2&&navigator.onLine){await new Promise(r=>setTimeout(r,700+i*1300));continue}const x=new Error("Google Drive isn't sending the file. Try again in an hour, or switch between Wi-Fi and cellular");x.net=true;throw x}};
 // API로 못 받을 때 쓰는 공개 링크 주소. 소리만 틀 수 있고 저장은 안 된다
 const alt=id=>'https://drive.usercontent.google.com/download?export=download&confirm=t&id='+encodeURIComponent(id);
 const drErr=async r=>{const s=JSON.stringify(await r.json().catch(()=>({})));return new Error(/API_KEY_INVALID|API key not valid/.test(s)?'Invalid API key':/API_KEY_SERVICE_BLOCKED/.test(s)?'Please add Google Drive API to your API key restrictions':/REFERRER_BLOCKED|referer/i.test(s)?"Please check your API key's website restrictions":/SERVICE_DISABLED|accessNotConfigured/.test(s)?'Please enable Google Drive API in your Google Cloud settings':r.status===404?'Folder not found. Please check your sharing settings':'Google Drive error '+r.status)};
@@ -333,16 +338,19 @@ const fresh=new Set;const drive={at:0,busy:null,md:{},ren:0,
       let t=tracks.find(t=>t.su&&!t.dr&&flat(name)&&flat(t.title)===flat(name));if(!t){t=tracks.find(t=>t.dr&&!ids.has(t.dr)&&flat(t.fn||t.title)===flat(name));if(t){del('kv','f:'+t.dr).catch(()=>{});t.dr=f.id;fresh.add(f.id)}}else t.dr=f.id;if(t)t.fn=name;else{t={id:uid(),dr:f.id,fn:name,title:name,artist:'',tags:[],at:Date.now()+i,auto:false};tracks.push(t)}has.add(f.id);n++;await saveT(t)}
     // 폴더에서 뺀 파일
     for(const t of[...tracks])if(t.dr&&!ids.has(t.dr)&&(t!==cur||!playing)){const id=t.dr;drive.gone++;if(t===cur){gen++;hide();cur=null;setP(false);full(false)}if(t.su){delete t.dr;await saveT(t)}else{queue=queue.filter((q,i)=>q!==t.id||(i<pos&&pos--,false));base=base.filter(q=>q!==t.id);tracks=tracks.filter(y=>y!==t);await del('tracks',t.id);saveK()}del('kv','f:'+id).catch(()=>{})}
-    draw();if(cur)now();drive.check(fs).then(()=>drive.peek(fs)).catch(()=>{});return n},
+    draw();if(cur)now();drive.check(fs).then(()=>drive.peek(fs)).catch(()=>{drive.cool=Date.now()+18e5});return n},
   // 내용이 바뀐 파일은 다시 받는다 (가사·커버를 고쳐 올린 경우)
-  async peek(fs){const N=12e5;for(const f of fs){const k='h:'+f.id,md=f.md5Checksum||'-',old=await get('kv',k).catch(()=>null);if(old===md||await get('kv','f:'+f.id).catch(()=>null))continue;if(old!=null)fresh.add(f.id);
+  // 커버·가수 읽기: 몰아서 받으면 구글이 다운로드를 막는다. 한 곡씩 쉬어 가며, 재생 준비 중이면 기다리고, 막히면 한동안 그만둔다
+  cool:0,busy:0,pk:0,
+  async peek(fs){const N=6e5,me=++drive.pk;if(Date.now()<drive.cool)return;for(const f of fs){if(me!==drive.pk)return;const k='h:'+f.id,md=f.md5Checksum||'-',old=await get('kv',k).catch(()=>null);if(old===md||await get('kv','f:'+f.id).catch(()=>null))continue;if(old!=null)fresh.add(f.id);
+    await new Promise(r=>setTimeout(r,2500));while(drive.busy||document.hidden){await new Promise(r=>setTimeout(r,2000))}if(me!==drive.pk||Date.now()<drive.cool)return;
     const part=async(a,z)=>{const r=await gfetch(media(f.id),{headers:{Range:`bytes=${a}-${z}`}});if(!r.ok)throw await drErr(r);return r.blob()};let b=await part(0,N),S=+f.size||0;
     if(S>b.size&&new TextDecoder().decode(await b.slice(4,8).arrayBuffer())==='ftyp')b=new Blob([b,await part(Math.max(b.size,S-N),S-1)]);
     await tags(f.id,b).catch(()=>{});seen.add(f.id);await put('kv',k,md).catch(()=>{})}},
   async check(fs){for(const f of fs){const k='m:'+f.id,old=await get('kv',k).catch(()=>null);if(old==null){if(await get('kv','f:'+f.id).catch(()=>null))await put('kv',k,f.md5Checksum||'').catch(()=>{});else if(fresh.has(f.id))await drive.file(f.id)}
     else if(old!==(f.md5Checksum||'')){fresh.add(f.id);await del('kv','f:'+f.id);if(cur?.dr!==f.id)for(const[r,u]of ready)if(r.split('|')[0]===f.id){URL.revokeObjectURL(u);ready.delete(r)}await drive.file(f.id)}}},
   // 이 기기에 저장된 파일을 쓰고, 없으면 받아서 저장한다
-  file(id){if(!flying.has(id))flying.set(id,(async()=>{let b=await get('kv','f:'+id).catch(()=>null);if(b){const t=tracks.find(t=>t.dr===id);if(t&&!t.lyrics&&!seen.has(id)){seen.add(id);await tags(id,b).catch(()=>{})}return sniff(b)}seen.add(id);const r=await gfetch(media(id));if(!r.ok)throw await drErr(r);b=await r.blob();if(!/^audio\//.test(b.type))b=new Blob([b],{type:'audio/mpeg'});b=await sniff(b);await put('kv','f:'+id,b).catch(()=>{});if(drive.md[id]!=null)put('kv','m:'+id,drive.md[id]).catch(()=>{});await tags(id,b).catch(()=>{});const t=tracks.find(t=>t.dr===id);if(t&&!t.dur){const a=new Audio,u=URL.createObjectURL(b);a.preload='metadata';a.onloadedmetadata=()=>{if(!t.dur&&isFinite(a.duration)){t.dur=Math.round(a.duration*10)/10;saveT(t);draw()}URL.revokeObjectURL(u)};a.onerror=()=>URL.revokeObjectURL(u);a.src=u}return b})().finally(()=>flying.delete(id)));return flying.get(id)},
+  file(id){if(!flying.has(id))flying.set(id,(async()=>{let b=await get('kv','f:'+id).catch(()=>null);if(b){const t=tracks.find(t=>t.dr===id);if(t&&!t.lyrics&&!seen.has(id)){seen.add(id);await tags(id,b).catch(()=>{})}return sniff(b)}seen.add(id);drive.busy++;try{const r=await gfetch(media(id));if(!r.ok)throw await drErr(r);b=await r.blob()}catch(e){drive.cool=Date.now()+18e5;throw e}finally{drive.busy--}if(!/^audio\//.test(b.type))b=new Blob([b],{type:'audio/mpeg'});b=await sniff(b);await put('kv','f:'+id,b).catch(()=>{});if(drive.md[id]!=null)put('kv','m:'+id,drive.md[id]).catch(()=>{});await tags(id,b).catch(()=>{});const t=tracks.find(t=>t.dr===id);if(t&&!t.dur){const a=new Audio,u=URL.createObjectURL(b);a.preload='metadata';a.onloadedmetadata=()=>{if(!t.dur&&isFinite(a.duration)){t.dur=Math.round(a.duration*10)/10;saveT(t);draw()}URL.revokeObjectURL(u)};a.onerror=()=>URL.revokeObjectURL(u);a.src=u}return b})().finally(()=>flying.delete(id)));return flying.get(id)},
   async prep(t){if(!t||!isDr(t))return;const b=await drive.file(t.dr);if(!ready.has(t.dr))ready.set(t.dr,URL.createObjectURL(b));if(hm())await wet(t).catch(()=>{});return ready.get(t.dr)},
   tidy(...keep){for(const[k,u]of ready)if(u!==au.src&&(!keep.includes(k.split('|')[0])||(k.includes('|')&&k.split('|')[1]!==hm()))){URL.revokeObjectURL(u);ready.delete(k)}}};
 // MP3 안에 든 가수·커버 읽기
@@ -412,7 +420,8 @@ const session=v=>{try{navigator.audioSession.type=v?'playback':'auto'}catch{}con
   h('play',()=>au.play());h('pause',()=>au.pause());h('previoustrack',()=>go(-1));h('nexttrack',()=>go(1));h('seekto',e=>jump(e.seekTime));h('seekbackward',null);h('seekforward',null)};
 const drStop=()=>{if(!live&&au.paused)return;live=false;lastT=0;au.pause();session(false)};
 // 바로 흘려받기가 4초 안에 시작되지 않으면(아이폰에서 막히는 경우) 파일을 통째로 받아서 튼다
-let nw=0,why='';const drFull=(t,g)=>drive.prep(t).then(u=>{if(g===gen)drSet(u,false)},e=>{if(g!==gen)return;dbg('MP3 오류 '+e.message);if(e.net&&navigator.onLine&&!t.su){why=e.message;drSet(alt(t.dr),'alt');return}live=false;setP(false);if(t.su&&navigator.onLine){bad.add(t.dr);load(t.id)}else toast(navigator.onLine?e.message.replace('Folder','File'):'You can only play songs saved on this device while offline')});
+let nw=0,why='';const drFail=(t,g,e)=>{if(g!==gen)return;dbg('MP3 오류 '+e.message);if(e.net&&navigator.onLine&&!t.su){why=e.message;drSet(alt(t.dr),'alt');return}live=false;au.pause();setP(false);if(t.su&&navigator.onLine){bad.add(t.dr);load(t.id)}else toast(navigator.onLine?e.message.replace('Folder','File'):'You can only play songs saved on this device while offline')};
+const drFull=(t,g)=>drive.file(t.dr).then(b=>{if(g!==gen)return;if(!ready.has(t.dr))ready.set(t.dr,URL.createObjectURL(b));drSet(ready.get(t.dr),false)},e=>drFail(t,g,e));
 const netWatch=(t,g)=>{clearTimeout(nw);nw=setTimeout(()=>{if(g!==gen||!live||!viaNet||au.currentTime>0)return;if(viaNet==='alt'){live=false;au.pause();setP(false);toast(why);return}viaNet='wait';if(!document.hidden)toast('Loading…');drFull(t,g)},viaNet==='alt'?9000:4000)};
 const drSet=(u,net)=>{lastT=0;viaNet=net;live=true;au.src=u;const g=gen;au.play().catch(e=>{if(e.name==='NotAllowedError'&&g===gen){setP(false);if(!document.hidden)toast('Tap ▶ to play')}});if(net)netWatch(cur,g)};
 const drPlay=async(t,g)=>{tries.delete(t.dr);
@@ -420,7 +429,10 @@ const drPlay=async(t,g)=>{tries.delete(t.dr);
   else if(ready.has(t.dr))drSet(ready.get(t.dr),false);
   else if(document.hidden)drSet(media(t.dr),true);
   else{live=false;au.src=HUSH;au.play().catch(()=>{}); // 누른 순간에 소리를 열어 둔다
-    const b=await get('kv','f:'+t.dr).catch(()=>null);if(g!==gen)return;if(b){ready.set(t.dr,URL.createObjectURL(await sniff(b)));if(g!==gen)return;drSet(ready.get(t.dr),false)}else drSet(media(t.dr),true)}};
+    const b=await get('kv','f:'+t.dr).catch(()=>null);if(g!==gen)return;if(b){ready.set(t.dr,URL.createObjectURL(await sniff(b)));if(g!==gen)return;drSet(ready.get(t.dr),false);return}
+    // 통째로 한 번만 받는다(같은 곡을 두 번 받지 않게). 느리면 8초 뒤부터는 흘려받으며 먼저 튼다
+    let done=false;setTimeout(()=>{if(g===gen&&!done&&!document.hidden)toast('Loading…')},1200);setTimeout(()=>{if(g===gen&&!done&&!live)drSet(media(t.dr),true)},8000);
+    drive.file(t.dr).then(b=>{done=true;if(g!==gen||(live&&au.currentTime>0))return;if(!ready.has(t.dr))ready.set(t.dr,URL.createObjectURL(b));drSet(ready.get(t.dr),false)},e=>{done=true;if(!(live&&au.currentTime>0))drFail(t,g,e)})}};
 const drEnd=()=>{lastT=0;if(!live)return;if(sy){au.pause();syDraw();return}dbg('MP3 끝');if(set.repeat==='one'){if(au.paused)au.play().catch(()=>{});return}au.pause();go(1,true)};
 au.addEventListener('timeupdate',()=>{if(!live)return;const t=au.currentTime,d=au.duration;if(t<1.5&&lastT>2&&lastT-t>2&&d&&lastT>d-2)return drEnd();lastT=t});
 au.addEventListener('seeking',()=>{if(live&&au.currentTime<1.5&&lastT>2&&au.duration&&lastT>au.duration-2)drEnd()});
@@ -499,7 +511,22 @@ const place=()=>{const b=$('yt').style;if(!cur)return;$('yt').classList.toggle('
 addEventListener('resize',place);const ro=new ResizeObserver(()=>place());ro.observe(document.querySelector('main'));
 
 /* ---------- 창 ---------- */
-const full=v=>{$('full').classList.toggle('open',v);place();if(v)tick()};
+// 아이콘 배치: 원래 자리에서 얼마나 옮겼는지를 화면 크기에 대한 비율로 기억한다 (기기마다 따로)
+const loIc=()=>[...$('full').querySelectorAll('.fh .ic,.nm .ic,.ct .ic')],loWH=()=>[Math.min(480,$('full').clientWidth),$('full').clientHeight];
+const loSet=(el,p)=>{const[w,h]=loWH();el.style.translate=p?`${p[0]*w}px ${p[1]*h}px`:''},loAll=()=>loIc().forEach(e=>loSet(e,set.pos?.[e.id]));
+const loEdit=v=>{$('full').classList.toggle('le',v);$('lo').hidden=!v};
+const loOpen=()=>{if(!cur){toast('Play a song first');return}if(document.body.classList.contains('ly'))lyShow(false);full(true);loEdit(true)};
+{const F=$('full');let d=null;const on=()=>F.classList.contains('le'),c=r=>[r.left+r.width/2,r.top+r.height/2];
+  F.addEventListener('click',e=>{if(on()&&!e.target.closest('#lo>div')){e.preventDefault();e.stopPropagation()}},true);
+  F.addEventListener('pointerdown',e=>{if(!on()||e.target.closest('#lo>div'))return;e.preventDefault();const el=e.target.closest('.ic');if(!el||d)return;F.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect(),[w,h]=loWH(),p=set.pos?.[el.id]||[0,0];
+    d={el,id:e.pointerId,x:e.clientX,y:e.clientY,c:c(r),r,w,h,p,to:loIc().filter(x=>x!==el&&x.offsetWidth).map(x=>c(x.getBoundingClientRect()))};el.classList.add('mv')},true);
+  F.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const b=F.getBoundingClientRect(),hw=d.r.width/2,hh=d.r.height/2;let x=Math.max(b.left+hw,Math.min(b.right-hw,d.c[0]+e.clientX-d.x)),y=Math.max(b.top+hh,Math.min(b.bottom-hh,d.c[1]+e.clientY-d.y));
+    // 가운데나 다른 아이콘과 줄이 맞으면 딱 붙고 안내선이 보인다
+    const near=(v,a)=>a.reduce((m,q)=>Math.abs(q-v)<Math.abs((m??1e9)-v)&&Math.abs(q-v)<6?q:m,null),sx=near(x,[b.left+b.width/2,...d.to.map(t=>t[0])]),sy1=near(y,d.to.map(t=>t[1]));if(sx!=null)x=sx;if(sy1!=null)y=sy1;
+    $('gx').classList.toggle('on',sx!=null);$('gx').style.left=x-b.left+'px';$('gy').classList.toggle('on',sy1!=null);$('gy').style.top=y-b.top+'px';d.n=[d.p[0]+(x-d.c[0])/d.w,d.p[1]+(y-d.c[1])/d.h];loSet(d.el,d.n)});
+  const end=e=>{if(!d||e.pointerId!==d.id)return;d.el.classList.remove('mv');$('gx').classList.remove('on');$('gy').classList.remove('on');if(d.n){set.pos={...set.pos,[d.el.id]:d.n.map(v=>+v.toFixed(5))};saveK()}d=null};F.addEventListener('pointerup',end);F.addEventListener('pointercancel',end);
+  $('lod').onclick=()=>loEdit(false);$('lor').onclick=()=>{set.pos={};saveK();loAll()};addEventListener('resize',loAll)}
+const full=v=>{if(!v)loEdit(false);$('full').classList.toggle('open',v);loAll();place();if(v)tick()};
 let tid;const toast=(m,undo)=>{const e=$('toast');e.innerHTML=`<span>${esc(m)}</span>${undo?'<button>Undo</button>':''}`;e.hidden=false;try{e.popover='manual';if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch{}if(undo)e.querySelector('button').onclick=()=>{e.hidden=true;undo()};clearTimeout(tid);tid=setTimeout(()=>e.hidden=true,undo?6000:2600)};
 const D=$('dlg');// 바깥에서 누르기 시작했을 때만 닫는다 (글자를 드래그하다 바깥에서 손을 떼도 안 닫히게)
 let dOut=false;D.onpointerdown=e=>{dOut=e.target===D};D.onclick=e=>{if(e.target===D&&dOut)D.close()};
@@ -579,7 +606,7 @@ $('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();
 $('disc').onclick=$('lm').onclick=()=>lyShow(true);$('ly').onclick=()=>lyShow(false);for(const k of['wheel','touchmove'])$('ly').addEventListener(k,()=>lyHold=Date.now()+5000,{passive:true});$('hall').onclick=hallTap;$('bas').onclick=bassOpen;$('chr').onclick=cheer;
 $('close').onclick=()=>full(false);$('pp').onclick=toggle;$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 $('fl').onclick=()=>like(cur);$('dsync').onclick=async()=>{if(!drive.on())return drForm();const b=$('dsync');b.disabled=true;b.classList.add('busy');try{if(sync.ref)await sync.now();drSay(await drive.scan())}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection')}b.disabled=false;b.classList.remove('busy')};
-$('more').onclick=()=>menu('Settings',[['Google Drive',drMenu],['Sync · '+(sync.st==='err'?'Error':sync.ref?'On':'Off'),syncTap]]);$('fm').onclick=()=>songMenu(cur);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
+$('more').onclick=()=>menu('Settings',[['Google Drive',drMenu],['Edit player layout',loOpen],['Sync · '+(sync.st==='err'?'Error':sync.ref?'On':'Off'),syncTap]]);$('fm').onclick=()=>songMenu(cur);$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
 $('rep').onclick=()=>{set.repeat={all:'one',one:'off',off:'all'}[set.repeat];saveK();now()};
 document.onkeydown=e=>{if(sy&&!D.open){if(e.code==='Space'&&!e.repeat){e.preventDefault();syTap()}if(e.key==='Escape')syClose();return}if(D.open||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='Escape')full(false)};
 
