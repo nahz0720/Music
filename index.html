@@ -44,7 +44,7 @@ main{max-width:560px;margin:auto;padding:0 24px calc(110px + var(--b))}
 /* 제목·탭·장르는 위에 붙어 있고 목록만 움직인다 */
 #hd{position:sticky;top:0;z-index:8;background:var(--bg);margin:0 -24px;padding:calc(18px + var(--t)) 24px 0}#hd::after{content:'';position:absolute;inset:100% 0 auto;height:14px;background:linear-gradient(var(--bg),#0c0c0c00);pointer-events:none}
 .top{display:flex;align-items:center;margin-right:-10px}
-h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
+h1{font-size:20px;line-height:1.2;font-weight:700;margin:0;flex:1}
 #list{padding-top:8px}#ptr{height:0;display:flex;justify-content:center;pointer-events:none;position:relative;z-index:1}#ptr svg{flex:none;margin-top:16px;width:22px;height:22px;color:var(--sub);opacity:0}#ptr.go svg{animation:turn .9s linear infinite}.pg{display:flex;gap:24px;margin-top:10px}.pg button{display:inline-grid;text-align:left;justify-items:start;align-content:center;font-size:18px;color:#8a8a86}.pg button::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;font-weight:600}.pg button.on{color:var(--ink);font-weight:600}.grp small{margin-top:1px}.grp .chev{color:#6f6f6b;width:20px;height:20px;flex:none}.bk{display:flex;align-items:center;gap:6px;margin:4px 0 4px -6px;max-width:100%}.bk .i{flex:none;width:22px;height:22px}.bk b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk small{flex:none;color:var(--sub);font-size:12px;margin-left:4px}.gn{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;margin:4px -24px 0;padding:0 24px}.gn::-webkit-scrollbar{display:none}.gn button{flex:none;color:#8a8a86;font-size:14px;white-space:nowrap}.gn button.on{color:var(--ink)}
 .row{display:flex;align-items:center}
 .row .hit{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:7px 0 7px 4px}
@@ -259,7 +259,7 @@ const groups=()=>{const m=new Map;for(const t of sorted(shown())){const k=grK(t)
 const opened=()=>byGr()&&set.gr!=null&&shown().some(t=>grK(t)===set.gr);
 // 앨범 첫 화면은 LP 커버(기본)나 목록(set.av='list'). 기기마다 따로 고른다
 // 앨범 발매일: 그 앨범 곡에 적힌 날짜 중 가장 많은 것. 한 곡에만 적어도 된다
-const relOf=g=>{const m=new Map;if(set.pg==='album'&&g.k)for(const t of g.a)if(t.rel)m.set(t.rel,(m.get(t.rel)||0)+1);return([...m].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?1:-1))[0]?.[0]||'').replace(/-/g,'/')};
+const relOf=g=>{const m=new Map;if(set.pg==='album'&&g.k)for(const t of g.a)if(t.rel)m.set(t.rel,(m.get(t.rel)||0)+1);return([...m].sort((a,b)=>b[0].length-a[0].length||b[1]-a[1]||(a[0]<b[0]?1:-1))[0]?.[0]||'').replace(/-/g,'/')};
 const asCase=()=>set.pg==='album'&&!opened()&&set.av!=='list';
 const grRow=g=>{const o=[...g.a].sort((x,y)=>x.at-y.at),c=o.find(t=>t.cover||t.img)||o[0]/* 정렬을 바꿔도 커버는 그대로 */,who=set.pg==='album'&&g.k?[...new Set(g.a.map(t=>t.artist).filter(Boolean))]:[];const rl=relOf(g),cs=asCase(),nm=esc(grN(g.n)),ar=esc([who.length>1?'Various artists':who[0],!cs&&rl,songs(g.a.length)].filter(Boolean).join(' · '));if(cs)return`<button class="cs" data-gr="${esc(g.k)}"><span class="jc"><span class="jp">${cover(c)}</span></span><b>${nm}</b><small>${ar}</small>${rl?`<small>${rl}</small>`:''}</button>`;return`<div class="row grp"><button class="hit" data-gr="${esc(g.k)}"><span class="cv">${cover(c)}</span><span class="tx"><b>${nm}</b><small>${ar}</small></span><svg class="i chev"><path d="M9 5l7 7-7 7"/></svg></button></div>`};
 // 정렬: Songs와 가수·앨범 안은 늘 최신순, 가수·앨범 목록은 늘 이름순. Favorites에서만 고른다(set.so, ''은 끌어서 정한 순서). 기기마다 따로 기억한다
@@ -427,9 +427,9 @@ const fresh=new Set;const drive={at:0,busy:null,dl:0,md:{},su:{},have:{},used:0,
   // 내용이 바뀐 파일은 다시 받는다 (가사·커버를 고쳐 올린 경우)
   // 커버·가수 읽기: 한 곡씩, 재생 준비 중이면 기다린다
   pk:0,
-  async peek(fs){const N=6e5,me=++drive.pk;for(const f of fs){if(me!==drive.pk)return;const k='h:'+f.id,md=(f.md5Checksum||'-')+'|a',old=await get('kv',k).catch(()=>null);if(old===md)continue;const own=await get('kv','f:'+f.id).catch(()=>null);if(own){await tags(f.id,own).catch(()=>{});await put('kv',k,md).catch(()=>{});continue}if(old!=null&&old.split('|')[0]!==md.split('|')[0])fresh.add(f.id);
+  async peek(fs){const N=6e5,me=++drive.pk;for(const f of fs){if(me!==drive.pk)return;const k='h:'+f.id,md=(f.md5Checksum||'-')+'|b',old=await get('kv',k).catch(()=>null);if(old===md)continue;const own=await get('kv','f:'+f.id).catch(()=>null);if(own){await tags(f.id,own).catch(()=>{});await put('kv',k,md).catch(()=>{});continue}if(old!=null&&old.split('|')[0]!==md.split('|')[0])fresh.add(f.id);
     await new Promise(r=>setTimeout(r,100));while(drive.dl||document.hidden){await new Promise(r=>setTimeout(r,2000))}if(me!==drive.pk)return;
-    const part=async(a,z)=>{return(await grab(f.id,{headers:{Range:`bytes=${a}-${z}`}})).blob()};let b=await part(0,N),S=+f.size||0;
+    const part=async(a,z)=>{return(await grab(f.id,{headers:{Range:`bytes=${a}-${z}`}})).blob()};let b=await part(0,N),S=+f.size||0;const hd=new Uint8Array(await b.slice(0,10).arrayBuffer()),E=hd[0]===73&&hd[1]===68&&hd[2]===51?10+(hd[6]<<21|hd[7]<<14|hd[8]<<7|hd[9]):0;if(E>b.size&&b.size<S)b=new Blob([b,await part(b.size,Math.min(E+9,3e6,S-1))]);
     if(S>b.size&&new TextDecoder().decode(await b.slice(4,8).arrayBuffer())==='ftyp')b=new Blob([b,await part(Math.max(b.size,S-N),S-1)]);
     await tags(f.id,b).catch(()=>{});seen.add(f.id);await put('kv',k,md).catch(()=>{})}},
   async check(fs){for(const f of fs){const k='m:'+f.id,old=await get('kv',k).catch(()=>null);if(old==null){if(await get('kv','f:'+f.id).catch(()=>null))await put('kv',k,f.md5Checksum||'').catch(()=>{});else if(fresh.has(f.id))await drive.file(f.id)}
@@ -448,7 +448,7 @@ const id3=u=>{const v=u[3];if(u[0]!==73||u[1]!==68||u[2]!==51||v!==3&&v!==4)retu
 // MP3 안에 든 가수·커버 읽기
 const tags=async(id,b)=>{const u=new Uint8Array(await b.slice(0,3e6).arrayBuffer());
   if(String.fromCharCode(...u.subarray(4,8))==='ftyp'){const z=b.size>3e6?new Uint8Array(await b.slice(-3e6).arrayBuffer()):null,find=n=>{for(const a of[u,z])if(a)for(let i=0;i<a.length-24;i++)if(a[i]===n[0]&&a[i+1]===n[1]&&a[i+2]===n[2]&&a[i+3]===n[3]&&a[i+8]===100&&a[i+9]===97&&a[i+10]===116&&a[i+11]===97){const s=(a[i+4]<<24|a[i+5]<<16|a[i+6]<<8|a[i+7])>>>0;return a.slice(i+20,i+4+s)}},T=n=>{const x=find(n);return x?new TextDecoder().decode(x).trim():''},c=find([99,111,118,114]);
-    return tagged(id,T([169,65,82,84]),c&&new Blob([c],{type:c[0]===137?'image/png':'image/jpeg'}),T([169,108,121,114]),T([169,97,108,98]))}
+    return tagged(id,T([169,65,82,84]),c&&new Blob([c],{type:c[0]===137?'image/png':'image/jpeg'}),T([169,108,121,114]),T([169,97,108,98]),false,'',(T([169,100,97,121]).match(/^[12]\d{3}(-\d\d(-\d\d)?)?/)||[''])[0])}
   const I=id3(u);if(!I)return;let own='',art='',alb='',gen='',yr='',dm='',rel='',pic=null,lyr='';
   for(const{k,d}of I.fr){
     if(k==='TPE1'||k==='TALB'||k==='TCON'){const x=new TextDecoder(['latin1','utf-16','utf-16be','utf-8'][d[0]]||'utf-8').decode(d.subarray(1)).replace(/\0/g,' ').trim();if(k==='TALB')alb=x;else if(k==='TCON')gen=x;else art=x}
@@ -456,11 +456,11 @@ const tags=async(id,b)=>{const u=new Uint8Array(await b.slice(0,3e6).arrayBuffer
     if(k==='TXXX'){const m=new TextDecoder('latin1').decode(d).match(/MYMUSIC\0(\w+)/);if(m)own=m[1]}
     if(k==='USLT'){let j=4;const w=d[0]===1||d[0]===2;if(w){while(j<d.length&&(d[j]||d[j+1]))j+=2;j+=2}else{while(d[j])j++;j++}lyr=new TextDecoder(['latin1','utf-16','utf-16be','utf-8'][d[0]]||'utf-8').decode(d.subarray(j)).replace(/\0/g,'').trim()}
     if(k==='APIC'){let j=1;while(d[j])j++;const mime=String.fromCharCode(...d.subarray(1,j));j+=2;if(d[0]===1||d[0]===2){while(j<d.length&&(d[j]||d[j+1]))j+=2;j+=2}else{while(d[j])j++;j++}pic=new Blob([d.slice(j)],{type:/^image\//.test(mime)?mime:'image/jpeg'})}}
-  if(I.v===3&&/^\d{4}$/.test(yr)&&/^\d{4}$/.test(dm))rel=yr+'-'+dm.slice(2)+'-'+dm.slice(0,2);if(!/^\d{4}-\d\d-\d\d$/.test(rel))rel='';
-  await tagged(id,art,pic,lyr,alb,own&&own===lyH(lyr),own?gen:'',own?rel:'')};
+  if(I.v===3&&/^\d{4}$/.test(yr)&&/^\d{4}$/.test(dm))rel=yr+'-'+dm.slice(2)+'-'+dm.slice(0,2);else if(I.v===3&&!rel)rel=yr.slice(0,4);rel=(rel.match(/^[12]\d{3}(-\d\d(-\d\d)?)?/)||[''])[0];
+  await tagged(id,art,pic,lyr,alb,own&&own===lyH(lyr),own?gen:'',rel)};
 const lyH=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))>>>0;return'h'+h.toString(36)};
 const tagged=async(id,art,pic,lyr,alb,own,gen,rel)=>{lyr=lyr.replace(/\r\n?|[\v\f\x85\u2028\u2029]/g,'\n');
-  const t=tracks.find(t=>t.dr===id);if(!t)return;let c=false;const nw=fresh.delete(id),fr=nw&&set.r?.o==='friend';/* 친구는 주인이 고친 파일을 그대로 따른다 */if(fr)own=false;if(lyr&&(nw&&!own?t.lyrics!==lyr.slice(0,12000):!t.lyrics)){t.lyrics=lyr.slice(0,12000);c=true}if(art&&(fr?t.artist!==art:!t.artist)){t.artist=art;c=true}if(alb&&(fr?t.album!==alb:t.album==null)){t.album=alb;c=true}if(gen&&set.r?.o==='friend'&&(fr?t.genre!==gen:t.genre==null)){t.genre=gen;c=true}if(rel&&set.r?.o==='friend'&&(fr?t.rel!==rel:t.rel==null)){t.rel=rel;c=true}if(pic?.size>200&&(nw||!t.cover)&&!t.img){const o=urls.get(t.id);if(o){URL.revokeObjectURL(o);urls.delete(t.id)}t.cover=pic;c=true}if(c){await saveT(t);draw();if(cur===t)now()}};
+  const t=tracks.find(t=>t.dr===id);if(!t)return;let c=false;const nw=fresh.delete(id),fr=nw&&set.r?.o==='friend';/* 친구는 주인이 고친 파일을 그대로 따른다 */if(fr)own=false;if(lyr&&(nw&&!own?t.lyrics!==lyr.slice(0,12000):!t.lyrics)){t.lyrics=lyr.slice(0,12000);c=true}if(art&&(fr?t.artist!==art:!t.artist)){t.artist=art;c=true}if(alb&&(fr?t.album!==alb:t.album==null)){t.album=alb;c=true}if(gen&&set.r?.o==='friend'&&(fr?t.genre!==gen:t.genre==null)){t.genre=gen;c=true}if(rel&&(fr?t.rel!==rel:t.rel==null)){t.rel=rel;c=true}if(pic?.size>200&&(nw||!t.cover)&&!t.img){const o=urls.get(t.id);if(o){URL.revokeObjectURL(o);urls.delete(t.id)}t.cover=pic;c=true}if(c){await saveT(t);draw();if(cur===t)now()}};
 
 /* 곡 정보에서 고친 가수·앨범을 드라이브의 MP3 안에도 적는다.
    ID3의 다른 칸(커버·가사 등)과 소리 부분은 그대로 옮기고 TPE1·TALB만 바꾸고, 커버를 바꿨을 때만 APIC도 바꾼다. 읽지 못하는 모양이면 건드리지 않는다 */
@@ -484,7 +484,7 @@ const putTag=(t,quiet,pic)=>{if(pic&&!/\.mp3$/i.test(t.dr))toast('Saved on this 
     try{if(!tracks.includes(t)||t.dr!==id)return done();let b=await get('kv','f:'+id).catch(()=>null);const mk=await get('kv','m:'+id).catch(()=>null);
       if(!b||!mk||mk!==drive.md[id])b=await(await grab(id)).blob();const pc=set.pc?.includes(id)&&t.cover,n=await retag(b,t.artist||'',t.album||'',pc||null,t.lyrics||'',t.genre||'',t.rel||'');if(!n){done();if(!quiet)toast("Saved in the app. This file's info can't be edited");return}if(n===b)return done();
       const r=await rfetch('/f/'+rPath(path),{method:'PUT',headers:{'Content-Type':'audio/mpeg'},body:n});if(!r.ok)throw rErr(r);const j=await r.json();
-      drive.md[id]=j.etag;drive.have[path.normalize('NFC')]=j.size;await put('kv','f:'+id,n).catch(()=>{});await put('kv','m:'+id,j.etag).catch(()=>{});await put('kv','h:'+id,j.etag+'|a').catch(()=>{});done()}
+      drive.md[id]=j.etag;drive.have[path.normalize('NFC')]=j.size;await put('kv','f:'+id,n).catch(()=>{});await put('kv','m:'+id,j.etag).catch(()=>{});await put('kv','h:'+id,j.etag+'|b').catch(()=>{});done()}
     catch(e){dbg('정보 쓰기 '+e.message);if(!quiet)toast('Saved in the app. My Drive will be updated later')}})};
 const putLater=()=>{for(const id of set.pw||[]){const t=tracks.find(t=>t.dr===id);if(t)putTag(t,true);else set.pw=set.pw.filter(x=>x!==id)}};
 
@@ -703,8 +703,8 @@ const songMenu=t=>t.dr?edit(t):menu(t.title,[['Track Info',()=>edit(t)],
   ['Open in App',()=>{const a=document.createElement('a');a.href=href(t);a.target='_blank';a.rel='noopener';a.click()}],['Remove',()=>remove(t),'del']]);
 // 고른 이미지를 가운데 정사각형 640칸 JPEG로 줄인다
 const shrink=async f=>{const u=URL.createObjectURL(f);try{const im=new Image;im.src=u;await im.decode();const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h),n=Math.min(640,m),c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n,n);x.imageSmoothingQuality='high';x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,n,n);return await new Promise((y,z)=>c.toBlob(b=>b?y(b):z(),'image/jpeg',.9))}finally{URL.revokeObjectURL(u)}};
-// 2026/12/05, 2026.12.5, 20261205를 모두 받는다. 없는 날짜면 null
-const relP=x=>{if(!x)return'';const m=x.match(/^(\d{4})(?:[-\/. ]+(\d{1,2})[-\/. ]+(\d{1,2})\.?|(\d\d)(\d\d))$/);if(!m)return null;const y=+m[1],a=+(m[2]||m[4]),d=+(m[3]||m[5]),D=new Date(Date.UTC(y,a-1,d));return y>999&&D.getUTCMonth()===a-1&&D.getUTCDate()===d?D.toISOString().slice(0,10):null};
+// 2026/12/05, 2026.12.5, 20261205, 2026/12, 2026을 모두 받는다. 없는 날짜면 null
+const relP=x=>{x=x.replace(/[-\/. ]+$/,'');if(!x)return'';if(/^[12]\d{3}$/.test(x))return x;const q=x.match(/^([12]\d{3})[-\/. ]+(\d{1,2})$/);if(q)return+q[2]>0&&+q[2]<13?q[1]+'-'+q[2].padStart(2,'0'):null;const m=x.match(/^(\d{4})(?:[-\/. ]+(\d{1,2})[-\/. ]+(\d{1,2})\.?|(\d\d)(\d\d))$/);if(!m)return null;const y=+m[1],a=+(m[2]||m[4]),d=+(m[3]||m[5]),D=new Date(Date.UTC(y,a-1,d));return y>999&&D.getUTCMonth()===a-1&&D.getUTCDate()===d?D.toISOString().slice(0,10):null};
 const edit=(t,tab)=>{let np=null;form('Track Info',[['title','Title',t.auto?'':t.title],['artist','Artist',t.artist||''],['album','Album',t.album||''],['rel','Release date',(t.rel||'').replace(/-/g,'/')],['genre','Genre',t.genre||''],['lyrics','Lyrics',t.lyrics||'',1]],v=>{v.rel=relP(v.rel);if(v.rel==null){toast('Enter the date like 2026/12/05');$('f_rel').focus();return false}if(v.title&&v.title!==t.title)t.ed=true;if(!v.title)v.title=t.title;t.auto=false;if(!v.album&&t.album==null)delete v.album;if(!v.rel&&t.rel==null)delete v.rel;Object.assign(t,v);if(np){const o=urls.get(t.id);if(o)URL.revokeObjectURL(o);urls.delete(t.id);t.cover=np}saveT(t);refresh();if(t.dr)putTag(t,false,np)});
   // 숫자만 눌러도 /가 들어간다. 지울 때는 끼어들지 않는다
   const ri=$('f_rel');ri.inputMode='numeric';ri.maxLength=12;ri.oninput=e=>{let x=ri.value;if(/^delete/.test(e.inputType||'')||ri.selectionStart<x.length)return;x=x.replace(/\/{2,}/g,'/');if(/^\d{5,8}$/.test(x))x=x.replace(/^(\d{4})(\d{1,2})(\d*)$/,(_,a,b,c)=>a+'/'+b+(c?'/'+c:''));if(/^\d{4}$|^\d{4}\/\d\d$/.test(x))x+='/';if(x!==ri.value)ri.value=x};
@@ -823,7 +823,7 @@ const state=()=>({t:byKey(Object.fromEntries(shown().map(t=>[keyOf(t),pack(t)]))
 // 옛 버전이 열린 기기는 장르를 모른 채 빼고 올린다. 장르가 '없는' 건 모르는 것으로 보고 채우고, 지운 건 ''로 남긴다
 const fillG=(b,r)=>({...r,g:null,r:r.r??b.r??null,p:pMax(r.p,b.p),t:Object.fromEntries(Object.entries(r.t).map(([k,v])=>[k,norm(SOFT.reduce((v,f)=>v[f]==null&&b.t[k]?.[f]!=null?{...v,[f]:b.t[k][f]}:v,v))]))});
 const merge=(b,l,r)=>{const t={},pick=(B,L,R)=>same(L,R)?L:same(L,B)?R:L;
-  for(const k of new Set([...Object.keys(l.t),...Object.keys(r.t)])){let[B,L,R]=[b,l,r].map(o=>o.t[k]);for(const f of SOFT){const gr=R?.[f]??B?.[f]??L?.[f],gl=L?.[f]??B?.[f]??gr,gb=B?.[f]??gl,w=(o,g)=>o&&norm(g==null?o:{...o,[f]:g});[B,L,R]=[w(B,gb),w(L,gl),w(R,gr)]}let v=pick(B,L,R);if(!v&&L&&R)v=L;if(!v&&((R&&!same(R,B))||(L&&!same(L,B))))v=R||L;if(v)t[k]=v}
+  for(const k of new Set([...Object.keys(l.t),...Object.keys(r.t)])){let[B,L,R]=[b,l,r].map(o=>o.t[k]);if(B?.rel==null&&L?.rel&&R?.rel&&L.rel!==R.rel){const x=L.rel.length>R.rel.length?L.rel:R.rel;L={...L,rel:x};R={...R,rel:x}}for(const f of SOFT){const gr=R?.[f]??B?.[f]??L?.[f],gl=L?.[f]??B?.[f]??gr,gb=B?.[f]??gl,w=(o,g)=>o&&norm(g==null?o:{...o,[f]:g});[B,L,R]=[w(B,gb),w(L,gl),w(R,gr)]}let v=pick(B,L,R);if(!v&&L&&R)v=L;if(!v&&((R&&!same(R,B))||(L&&!same(L,B))))v=R||L;if(v)t[k]=v}
   const first=!b.o.length,o=[...(first?(r.o.length?r.o:l.o):pick(b.o,l.o,r.o))];
   const add=[...l.o,...r.o].filter((k,i,a)=>t[k]&&!o.includes(k)&&a.indexOf(k)===i);
   return{t:byKey(t),o:[...add,...o].filter(k=>t[k]),n:first?r.n||l.n:pick(b.n,l.n,r.n),d:first?r.d||l.d:pick(b.d,l.d,r.d),g:null,r:!r.r||!l.r?l.r||r.r||null:first?r.r:pick(b.r,l.r,r.r),p:pMax(b.p,l.p,r.p)}};
