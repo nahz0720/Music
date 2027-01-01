@@ -66,7 +66,7 @@ body.wait #pp::after{--k:8px;--q:17px;--u:6px;background-color:#0000}
 #mc .lp>*,#disc .lp>*{animation:turn 9s linear infinite paused}body.play #mc .lp>*,body.play #disc .lp>*{animation-play-state:running}
 .tx{flex:1}.tx b,.tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx b{font-weight:400;font-size:17px;line-height:1.35}.tx small{color:var(--sub);font-size:13px;line-height:1.5}
-.row.on b{font-weight:500}.row .ic{color:var(--sub);margin-right:-10px}.row .ic svg{transform:scale(.78)}.row .tx b{font-size:15px}.row .tx small{font-size:12px}.row .hand{margin-right:0;color:#6f6f6b}.row .ht{width:38px;margin:0 -8px 0 4px;color:#6f6f6b}.row .ht.on,.ih .ihh[aria-pressed=true]{color:#ff3b50}
+.row .tx .sl{display:flex;gap:8px}.sl span{min-width:0;overflow:hidden;text-overflow:ellipsis}.sl .pc{flex:none;font-style:normal;color:#77776f;font-variant-numeric:tabular-nums}.pn{width:8px;height:8px;margin-right:3px;fill:currentColor}.row.on b{font-weight:500}.row .ic{color:var(--sub);margin-right:-10px}.row .ic svg{transform:scale(.78)}.row .tx b{font-size:15px}.row .tx small{font-size:12px}.row .hand{margin-right:0;color:#6f6f6b}.row .ht{width:38px;margin:0 -8px 0 4px;color:#6f6f6b}.row .ht.on,.ih .ihh[aria-pressed=true]{color:#ff3b50}
 .cp{display:block;width:100%;margin-top:10px;color:var(--sub);font-size:15px}
 .none{padding:56px 0;color:var(--sub);text-align:center}.empty{padding-top:40px}.empty .lp{--d:min(70vw,300px);margin:auto}#more.err::after{content:'';position:absolute;top:10px;right:7px;width:6px;height:6px;border-radius:50%;background:#ff8a75}
 .gobtn{display:block;margin:34px auto 0;padding:0 26px;border:1px solid #3a3a3a}.gobtn+.gobtn{margin-top:12px}
@@ -230,11 +230,20 @@ document.addEventListener('error',e=>{const g=e.target.dataset?.gen;if(g){const 
 
 /* ---------- 목록 화면 ---------- */
 const sub=t=>t.artist||src(t);
+/* 재생 횟수: 30초(짧은 곡은 절반) 넘게 들으면 1번. set.p={기기:{곡 이름 지문:횟수}}
+   기기마다 자기 칸만 늘리고 합쳐서 보여 준다. 그래서 PC와 폰에서 동시에 들어도 서로 덮어쓰지 않는다. 친구는 자기 기기에만 쌓인다 */
+let heard=0;const pKey=t=>{const k=(isR(t.dr)?t.dr.split('/').pop().replace(/\.[^.]+$/,''):t.fn||t.title||'').normalize('NFC').toLowerCase().trim();let h=5381;for(let i=0;i<k.length;i++)h=(h*33^k.charCodeAt(i))>>>0;return h.toString(36)},
+  myDev=()=>{let d='';try{d=localStorage.getItem('mm-dev')||'';if(!d)localStorage.setItem('mm-dev',d=Math.random().toString(36).slice(2,6)+Date.now().toString(36).slice(-3))}catch{}return d||(myDev.d||=Math.random().toString(36).slice(2,8))},
+  plays=t=>{const k=pKey(t);let n=0;for(const d of Object.values(set.p||{}))n+=d[k]||0;return n},
+  pMax=(...A)=>{const o={};for(const a of A)for(const[d,m]of Object.entries(a||{}))for(const[k,n]of Object.entries(m)){o[d]||={};o[d][k]=Math.max(o[d][k]||0,n)}const S=x=>Object.fromEntries(Object.entries(x).sort((a,b)=>a[0]<b[0]?-1:1));for(const d in o)o[d]=S(o[d]);return S(o)},
+  hear=(t,dt)=>{if(!t||heard<0||!(dt>0&&dt<6))return;heard+=dt;const D=t.dur||0;if(heard<(D&&D<60?D/2:30))return;heard=-1;const d=myDev(),k=pKey(t),p=set.p||{};set.p=pMax({...p,[d]:{...p[d],[k]:(p[d]?.[k]||0)+1}});saveK();if(!document.body.classList.contains('dragging'))draw()};
+const PN='<svg class="pn" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.500 1.500v7l6-3.500z"/></svg>';
 const singer=n=>(n||'').replace(/ - (Topic|주제)$/,'').trim();
 const shown=()=>{const at=id=>{const i=(set.order||[]).indexOf(id);return i<0?-1:i};return [...tracks].sort((x,y)=>at(x.id)-at(y.id)||y.at-x.at)};
 const HAND='<button class="ic hand" aria-label="끌어서 순서 바꾸기"><svg class="i"><path d="M5 9h14M5 15h14"/></svg></button>';
 const lp=t=>`<span class="lp">${cover(t)}</span>`;
-const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}"><span class="cv">${cover(t)}</span><span class="tx"><b>${esc(t.title)}</b><small>${esc(sub(t))}</small></span></button><button class="ic ht${t.like?' on':''}" data-like="${esc(t.id)}" aria-label="즐겨찾기" aria-pressed="${!!t.like}">${heart(t.like)}</button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 정보">${t.dr?INFO:DOTS}</button></div>`;
+const plH=t=>{const n=plays(t);return n?`<i class="pc" aria-label="${n} plays">${PN}${n}</i>`:''};
+const rowH=t=>`<div class="row ${cur?.id===t.id?'on':''}">${HAND}<button class="hit" data-play="${esc(t.id)}"><span class="cv">${cover(t)}</span><span class="tx"><b>${esc(t.title)}</b><small class="sl"><span>${esc(sub(t))}</span>${plH(t)}</small></span></button><button class="ic ht${t.like?' on':''}" data-like="${esc(t.id)}" aria-label="즐겨찾기" aria-pressed="${!!t.like}">${heart(t.like)}</button><button class="ic" data-menu="${esc(t.id)}" aria-label="곡 정보">${t.dr?INFO:DOTS}</button></div>`;
 const draw=()=>{paint();top1();place()};
 // 장르: 고르면 목록과 재생이 그 장르만 된다
 const genres=()=>{const m=new Map;for(const t of shown())if(t.genre)m.set(t.genre,(m.get(t.genre)||0)+1);return[...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
@@ -272,7 +281,7 @@ let prov=0,held=null;const tapped=()=>{const f=$('sb').querySelector('iframe');i
   if(sLeft==null){clock();setP(true)}else if(sEnd){sLeft=Math.max(1,sEnd-Date.now());sEnd=0;setP(false)}else if(sLeft){sEnd=Date.now()+sLeft;sLeft=0;setP(true)}else setP(!playing)};
 addEventListener('blur',()=>setTimeout(tapped,0));if(APPLE)setInterval(tapped,300);
 const load=async id=>{mvBye();if(sy&&sy.t.id!==id)syClose();prov=0;sEnd=0;sLeft=null;const t=byId(id),g=++gen;if(!t)return;
-  cur=t;t.plays=(t.plays||0)+1;saveT(t);$('mini').hidden=false;setP(false);$('yt').classList.add('show');document.body.classList.add('pl');mark();now();
+  cur=t;heard=0;$('mini').hidden=false;setP(false);$('yt').classList.add('show');document.body.classList.add('pl');mark();now();
   document.body.classList.toggle('dr',isDr(t));if(isDr(t)){$('yb').hidden=$('sb').hidden=true;$('sb').innerHTML='';$('yt').classList.remove('show');document.body.classList.remove('pl');try{yt?.stopVideo?.()}catch{}top1();place();drPlay(t,g);return}drStop();
   $('yb').hidden=!isYt(t);$('sb').hidden=isYt(t);$('sb').innerHTML='';
   if(isYt(t))ytPlay(t,g);else{try{yt?.stopVideo?.()}catch{}
@@ -534,8 +543,8 @@ const drPlay=async(t,g)=>{tries.delete(t.dr);wait(false);wait(true,250);
     // 통째로 한 번만 받는다(같은 곡을 두 번 받지 않게). 느리면 8초 뒤부터는 흘려받으며 먼저 튼다
     let done=false;setTimeout(()=>{if(g===gen&&!done&&!live)drSet(media(t.dr),true)},12000);
     drive.file(t.dr).then(b=>{done=true;if(g!==gen||(live&&au.currentTime>0))return;if(!ready.has(t.dr))ready.set(t.dr,URL.createObjectURL(b));drSet(ready.get(t.dr),false)},e=>{done=true;if(!(live&&au.currentTime>0))drFail(t,g,e)})}};
-const drEnd=()=>{lastT=0;if(!live)return;if(sy){au.pause();syDraw();return}dbg('MP3 끝');if(set.repeat==='one'){if(au.paused)au.play().catch(()=>{});return}au.pause();go(1,true)};
-au.addEventListener('timeupdate',()=>{if(!live)return;const t=au.currentTime,d=au.duration;if(t<1.5&&lastT>2&&lastT-t>2&&d&&lastT>d-2)return drEnd();lastT=t});
+const drEnd=()=>{lastT=0;if(!live)return;if(sy){au.pause();syDraw();return}dbg('MP3 끝');if(set.repeat==='one'){heard=0;if(au.paused)au.play().catch(()=>{});return}au.pause();go(1,true)};
+au.addEventListener('timeupdate',()=>{if(!live)return;const t=au.currentTime,d=au.duration;if(!au.paused)hear(cur,t-lastT);if(t<1.5&&lastT>2&&lastT-t>2&&d&&lastT>d-2)return drEnd();lastT=t});
 au.addEventListener('seeking',()=>{if(live&&au.currentTime<1.5&&lastT>2&&au.duration&&lastT>au.duration-2)drEnd()});
 au.addEventListener('ended',drEnd);
 au.addEventListener('pause',()=>{if(live&&au.paused&&!mv.snd)setP(false);syDraw()});au.addEventListener('play',()=>syDraw());
@@ -793,15 +802,15 @@ const F=['yt','ytl','su','dr','fn','genre','album','link','title','artist','tags
 const SOFT=['genre','album'],keyOf=t=>href(t),pack=t=>{const o={};for(const f of F)if(t[f]!=null&&(t[f]!==''||SOFT.includes(f))&&t[f]!==false&&!(Array.isArray(t[f])&&!t[f].length))o[f]=t[f];return o};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),norm=o=>o&&Object.fromEntries(F.filter(f=>f in o).map(f=>[f,o[f]]));
 const byKey=t=>Object.fromEntries(Object.entries(t).sort((a,b)=>a[0]<b[0]?-1:1));
-const state=()=>({t:byKey(Object.fromEntries(shown().map(t=>[keyOf(t),pack(t)]))),o:shown().map(keyOf),n:set.name||'',d:set.desc||'',g:null,r:set.r||null});
+const state=()=>({t:byKey(Object.fromEntries(shown().map(t=>[keyOf(t),pack(t)]))),o:shown().map(keyOf),n:set.name||'',d:set.desc||'',g:null,r:set.r||null,p:pMax(set.p)});
 // 옛 버전이 열린 기기는 장르를 모른 채 빼고 올린다. 장르가 '없는' 건 모르는 것으로 보고 채우고, 지운 건 ''로 남긴다
-const fillG=(b,r)=>({...r,g:null,r:r.r??b.r??null,t:Object.fromEntries(Object.entries(r.t).map(([k,v])=>[k,norm(SOFT.reduce((v,f)=>v[f]==null&&b.t[k]?.[f]!=null?{...v,[f]:b.t[k][f]}:v,v))]))});
+const fillG=(b,r)=>({...r,g:null,r:r.r??b.r??null,p:pMax(r.p,b.p),t:Object.fromEntries(Object.entries(r.t).map(([k,v])=>[k,norm(SOFT.reduce((v,f)=>v[f]==null&&b.t[k]?.[f]!=null?{...v,[f]:b.t[k][f]}:v,v))]))});
 const merge=(b,l,r)=>{const t={},pick=(B,L,R)=>same(L,R)?L:same(L,B)?R:L;
   for(const k of new Set([...Object.keys(l.t),...Object.keys(r.t)])){let[B,L,R]=[b,l,r].map(o=>o.t[k]);for(const f of SOFT){const gr=R?.[f]??B?.[f]??L?.[f],gl=L?.[f]??B?.[f]??gr,gb=B?.[f]??gl,w=(o,g)=>o&&norm(g==null?o:{...o,[f]:g});[B,L,R]=[w(B,gb),w(L,gl),w(R,gr)]}let v=pick(B,L,R);if(!v&&L&&R)v=L;if(!v&&((R&&!same(R,B))||(L&&!same(L,B))))v=R||L;if(v)t[k]=v}
   const first=!b.o.length,o=[...(first?(r.o.length?r.o:l.o):pick(b.o,l.o,r.o))];
   const add=[...l.o,...r.o].filter((k,i,a)=>t[k]&&!o.includes(k)&&a.indexOf(k)===i);
-  return{t:byKey(t),o:[...add,...o].filter(k=>t[k]),n:first?r.n||l.n:pick(b.n,l.n,r.n),d:first?r.d||l.d:pick(b.d,l.d,r.d),g:null,r:!r.r||!l.r?l.r||r.r||null:first?r.r:pick(b.r,l.r,r.r)}};
-const EMPTY={t:{},o:[],n:'',d:'',g:null,r:null};
+  return{t:byKey(t),o:[...add,...o].filter(k=>t[k]),n:first?r.n||l.n:pick(b.n,l.n,r.n),d:first?r.d||l.d:pick(b.d,l.d,r.d),g:null,r:!r.r||!l.r?l.r||r.r||null:first?r.r:pick(b.r,l.r,r.r),p:pMax(b.p,l.p,r.p)}};
+const EMPTY={t:{},o:[],n:'',d:'',g:null,r:null,p:{}};
 const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,pend:false,fix:0,
   later(){if(!sync.ref||sync.muted)return;clearTimeout(sync.tm);sync.tm=setTimeout(()=>{if(sync.pend||!same(state(),sync.base))sync.now()},700)},
   ui(c){sync.st=c;$('more').classList.toggle('err',c==='err')},
@@ -819,7 +828,7 @@ const sync={M:null,ref:null,base:null,tm:0,run:false,again:false,muted:false,pen
   async apply(m){if(same(state(),m))return;sync.muted=true;try{const by=new Map(tracks.map(t=>[keyOf(t),t]));
       for(const[k,v]of Object.entries(m.t)){let t=by.get(k);if(t&&same(pack(t),v))continue;if(t)for(const f of F)delete t[f];else{t={id:uid(),tags:[]};tracks.push(t)}Object.assign(t,{tags:[],artist:''},v);const dk=k.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(dk)t.dr=dk[1];await put('tracks',t.id,t)}
       for(const[k,t]of by)if(!m.t[k]){if(cur===t){gen++;hide();cur=null;setP(false);full(false)}const q=queue.indexOf(t.id);queue=queue.filter(x=>x!==t.id);base=base.filter(x=>x!==t.id);if(q>=0&&q<=pos)pos--;tracks=tracks.filter(x=>x!==t);if(t.dr)for(const k of['f:','m:','h:'])del('kv',k+t.dr).catch(()=>{});await del('tracks',t.id)}
-      const id=new Map(tracks.map(t=>[keyOf(t),t.id]));set.order=m.o.map(k=>id.get(k)).filter(Boolean);set.name=m.n;set.desc=m.d;const nr=m.r&&(m.r.u!==set.r?.u||m.r.k!==set.r?.k);if(m.r)set.r=m.r;await saveK();refresh();if(nr){drive.at=0;setTimeout(drAuto,0)}}finally{sync.muted=false}}};
+      const id=new Map(tracks.map(t=>[keyOf(t),t.id]));set.order=m.o.map(k=>id.get(k)).filter(Boolean);set.name=m.n;set.desc=m.d;const nr=m.r&&(m.r.u!==set.r?.u||m.r.k!==set.r?.k);if(m.r)set.r=m.r;if(m.p)set.p=m.p;await saveK();refresh();if(nr){drive.at=0;setTimeout(drAuto,0)}}finally{sync.muted=false}}};
 addEventListener('online',()=>sync.later());document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync.later();drAuto()}});
 const syncTap=async()=>{
   if(sync.ref){sync.now().then(()=>toast(sync.st==='err'?'Please check your internet connection':'Synced'));return}
