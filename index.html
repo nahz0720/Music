@@ -310,10 +310,12 @@ const now=()=>{top1();const t=cur;if(!t)return;
 const au=$('au'),bad=new Set,seen=new Set,ready=new Map,flying=new Map;
 const isDr=t=>!!t?.dr&&!(t.su&&bad.has(t.dr)),kind=t=>isYt(t)?'y':isDr(t)?'d':'s';
 const GAPI='https://www.googleapis.com/drive/v3/files',media=id=>GAPI+'/'+encodeURIComponent(id)+'?alt=media&key='+encodeURIComponent(set.g?.k||'');
-// 연결이 끊기면(아이폰 '로드 실패') 잠깐 쉬었다 두 번 더 해 본다
+// 구글이 다운로드를 막으면 허가 표시(CORS) 없는 차단 페이지가 와서 연결 실패로 보인다. 다시 조르면 더 오래 막히니 파일은 재시도하지 않는다
 // 이름은 mp3인데 속은 m4a·webm인 파일이 있다. 사파리는 종류가 틀리면 못 트니 속을 보고 종류를 바로잡는다
 const sniff=async b=>{const a=new Uint8Array(await b.slice(0,12).arrayBuffer()),s=String.fromCharCode(...a),t=s.slice(4,8)==='ftyp'?'audio/mp4':s.startsWith('RIFF')?'audio/wav':s.startsWith('fLaC')?'audio/flac':s.startsWith('OggS')?'audio/ogg':s.startsWith('\x1aE\xdf\xa3')?'audio/webm':a[0]===255&&(a[1]&0xf6)===0xf0?'audio/aac':s.startsWith('ID3')||a[0]===255&&(a[1]&0xe0)===0xe0?'audio/mpeg':'';return t&&t!==b.type?new Blob([b],{type:t}):b};
-const gfetch=async(u,o)=>{for(let i=0;;i++)try{return await fetch(u,o)}catch(e){if(i<2&&navigator.onLine){await new Promise(r=>setTimeout(r,700+i*1300));continue}const x=new Error("Google Drive isn't sending the file. Try again in an hour, or switch between Wi-Fi and cellular");x.net=true;throw x}};
+const flat=s=>(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const clean=q=>q.normalize('NFC').replace(/\.\w{2,4}$/,'').replace(/ ?\(\d+\)$/,'').trim()||q;
+const gfetch=async(u,o)=>{const m=/alt=media/.test(u);for(let i=0;;i++)try{return await fetch(u,o)}catch(e){if(!m&&i<1&&navigator.onLine){await new Promise(r=>setTimeout(r,1200));continue}const x=new Error(m?'Google has paused downloads for now. Add the song files yourself: Settings > Google Drive > Add song files':"Can't reach Google Drive. Turn off VPN or ad blocker and try again");x.net=true;throw x}};
 // API로 못 받을 때 쓰는 공개 링크 주소. 소리만 틀 수 있고 저장은 안 된다
 const alt=id=>'https://drive.usercontent.google.com/download?export=download&confirm=t&id='+encodeURIComponent(id);
 const drErr=async r=>{const s=JSON.stringify(await r.json().catch(()=>({})));return new Error(/API_KEY_INVALID|API key not valid/.test(s)?'Invalid API key':/API_KEY_SERVICE_BLOCKED/.test(s)?'Please add Google Drive API to your API key restrictions':/REFERRER_BLOCKED|referer/i.test(s)?"Please check your API key's website restrictions":/SERVICE_DISABLED|accessNotConfigured/.test(s)?'Please enable Google Drive API in your Google Cloud settings':r.status===404?'Folder not found. Please check your sharing settings':'Google Drive error '+r.status)};
@@ -326,8 +328,7 @@ const fresh=new Set;const drive={at:0,busy:null,md:{},ren:0,
     drive.n=au1.length;return au1.filter(f=>!isC(f))},
   scan(){return drive.busy||=drive.scan1().finally(()=>drive.busy=null)},
   async scan1(){if(!drive.on())return 0;const key=set.g.f+set.g.k,fs=await drive.list();if(!drive.on()||set.g.f+set.g.k!==key)return 0;drive.at=Date.now();bad.clear();drive.ren=drive.gone=0;if(!fs.length)return drive.n?0:-1;let n=0;for(const f of fs)drive.md[f.id]=f.md5Checksum||'';
-    const x=new Set(set.g.x||[]),has=new Set(tracks.map(t=>t.dr).filter(Boolean)),ids=new Set(fs.map(f=>f.id)),flat=s=>(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
-    const clean=q=>q.normalize('NFC').replace(/\.\w{2,4}$/,'').replace(/ ?\(\d+\)$/,'').trim()||q;
+    const x=new Set(set.g.x||[]),has=new Set(tracks.map(t=>t.dr).filter(Boolean)),ids=new Set(fs.map(f=>f.id));
     // 드라이브에서 이름을 바꾸면 제목도 따라 바꾼다
     for(const f of fs){const t=tracks.find(t=>t.dr===f.id);if(!t)continue;const name=clean(f.name);if(t.fn===name)continue;if(t.fn!=null?t.title!==name:!t.ed&&flat(t.title)!==flat(name)){t.title=name;t.ed=false;t.auto=false;drive.ren++}t.fn=name;await saveT(t)}
     for(const[i,f]of fs.entries()){if(has.has(f.id)||x.has(f.id))continue;const name=clean(f.name);
@@ -340,7 +341,7 @@ const fresh=new Set;const drive={at:0,busy:null,md:{},ren:0,
   // 커버·가수 읽기: 몰아서 받으면 구글이 다운로드를 막는다. 한 곡씩 쉬어 가며, 재생 준비 중이면 기다리고, 막히면 한동안 그만둔다
   cool:0,busy:0,pk:0,
   async peek(fs){const N=6e5,me=++drive.pk;if(Date.now()<drive.cool)return;for(const f of fs){if(me!==drive.pk)return;const k='h:'+f.id,md=f.md5Checksum||'-',old=await get('kv',k).catch(()=>null);if(old===md||await get('kv','f:'+f.id).catch(()=>null))continue;if(old!=null)fresh.add(f.id);
-    await new Promise(r=>setTimeout(r,2500));while(drive.busy||document.hidden){await new Promise(r=>setTimeout(r,2000))}if(me!==drive.pk||Date.now()<drive.cool)return;
+    await new Promise(r=>setTimeout(r,6000));while(drive.busy||document.hidden){await new Promise(r=>setTimeout(r,2000))}if(me!==drive.pk||Date.now()<drive.cool)return;
     const part=async(a,z)=>{const r=await gfetch(media(f.id),{headers:{Range:`bytes=${a}-${z}`}});if(!r.ok)throw await drErr(r);return r.blob()};let b=await part(0,N),S=+f.size||0;
     if(S>b.size&&new TextDecoder().decode(await b.slice(4,8).arrayBuffer())==='ftyp')b=new Blob([b,await part(Math.max(b.size,S-N),S-1)]);
     await tags(f.id,b).catch(()=>{});seen.add(f.id);await put('kv',k,md).catch(()=>{})}},
@@ -413,7 +414,7 @@ const session=v=>{try{navigator.audioSession.type=v?'playback':'auto'}catch{}con
   h('play',()=>au.play());h('pause',()=>au.pause());h('previoustrack',()=>go(-1));h('nexttrack',()=>go(1));h('seekto',e=>jump(e.seekTime));h('seekbackward',null);h('seekforward',null)};
 const drStop=()=>{if(!live&&au.paused)return;live=false;lastT=0;au.pause();session(false)};
 // 바로 흘려받기가 4초 안에 시작되지 않으면(아이폰에서 막히는 경우) 파일을 통째로 받아서 튼다
-let nw=0,why='';const drFail=(t,g,e)=>{if(g!==gen)return;dbg('MP3 오류 '+e.message);if(e.net&&navigator.onLine&&!t.su){why=e.message;drSet(alt(t.dr),'alt');return}live=false;au.pause();setP(false);if(t.su&&navigator.onLine){bad.add(t.dr);load(t.id)}else toast(navigator.onLine?e.message.replace('Folder','File'):'You can only play songs saved on this device while offline')};
+let nw=0,why='';const drFail=(t,g,e)=>{if(g!==gen)return;dbg('MP3 오류 '+e.message);live=false;au.pause();setP(false);if(t.su&&navigator.onLine){bad.add(t.dr);load(t.id)}else toast(navigator.onLine?e.message.replace('Folder','File'):'You can only play songs saved on this device while offline')};
 const drFull=(t,g)=>drive.file(t.dr).then(b=>{if(g!==gen)return;if(!ready.has(t.dr))ready.set(t.dr,URL.createObjectURL(b));drSet(ready.get(t.dr),false)},e=>drFail(t,g,e));
 const netWatch=(t,g)=>{clearTimeout(nw);nw=setTimeout(()=>{if(g!==gen||!live||!viaNet||au.currentTime>0)return;if(viaNet==='alt'){live=false;au.pause();setP(false);toast(why);return}viaNet='wait';if(!document.hidden)toast('Loading…');drFull(t,g)},viaNet==='alt'?9000:4000)};
 const drSet=(u,net)=>{lastT=0;viaNet=net;live=true;au.src=u;const g=gen;au.play().catch(e=>{if(e.name==='NotAllowedError'&&g===gen){setP(false);if(!document.hidden)toast('Tap ▶ to play')}});if(net)netWatch(cur,g)};
@@ -424,7 +425,7 @@ const drPlay=async(t,g)=>{tries.delete(t.dr);
   else{live=false;au.src=HUSH;au.play().catch(()=>{}); // 누른 순간에 소리를 열어 둔다
     const b=await get('kv','f:'+t.dr).catch(()=>null);if(g!==gen)return;if(b){ready.set(t.dr,URL.createObjectURL(await sniff(b)));if(g!==gen)return;drSet(ready.get(t.dr),false);return}
     // 통째로 한 번만 받는다(같은 곡을 두 번 받지 않게). 느리면 8초 뒤부터는 흘려받으며 먼저 튼다
-    let done=false;setTimeout(()=>{if(g===gen&&!done&&!document.hidden)toast('Loading…')},1200);setTimeout(()=>{if(g===gen&&!done&&!live)drSet(media(t.dr),true)},8000);
+    let done=false;setTimeout(()=>{if(g===gen&&!done&&!document.hidden)toast('Loading…')},1200);setTimeout(()=>{if(g===gen&&!done&&!live)drSet(media(t.dr),true)},12000);
     drive.file(t.dr).then(b=>{done=true;if(g!==gen||(live&&au.currentTime>0))return;if(!ready.has(t.dr))ready.set(t.dr,URL.createObjectURL(b));drSet(ready.get(t.dr),false)},e=>{done=true;if(!(live&&au.currentTime>0))drFail(t,g,e)})}};
 const drEnd=()=>{lastT=0;if(!live)return;if(sy){au.pause();syDraw();return}dbg('MP3 끝');if(set.repeat==='one'){if(au.paused)au.play().catch(()=>{});return}au.pause();go(1,true)};
 au.addEventListener('timeupdate',()=>{if(!live)return;const t=au.currentTime,d=au.duration;if(t<1.5&&lastT>2&&lastT-t>2&&d&&lastT>d-2)return drEnd();lastT=t});
@@ -446,7 +447,15 @@ const rescue=async(t,g)=>{const n=(tries.get(t.dr)||0)+1;tries.set(t.dr,n);dbg('
 au.addEventListener('playing',()=>{if(live&&cur?.dr&&au.currentTime>.5)tries.delete(cur.dr)});
 au.addEventListener('error',()=>{if(!live||!isDr(cur))return;const t=cur,g=gen,net=viaNet;if(net==='wait')return;live=false;if(net==='alt'){clearTimeout(nw);setP(false);toast(why);return}if(!net){rescue(t,g);return}
   drFull(t,g)});
-const saveAll=async()=>{const a=tracks.filter(t=>t.dr);let n=0;if(set.ch)await drive.file(set.ch.split('|')[0]).catch(()=>{});for(const t of a){try{toast(`Saving (${n+1}/${a.length})`);await drive.file(t.dr);n++}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(`Saved ${songs(n)} to this device`)};
+// 가진 파일을 직접 넣기: 이름이 같은 곡의 저장본으로 둔다. 구글을 거치지 않아 막히지 않는다
+const addFiles=()=>{const q=document.createElement('input');q.type='file';q.multiple=true;q.accept='audio/*,.mp3,.m4a,.wav,.flac,.aac';q.style.display='none';document.body.append(q);
+  q.onchange=async()=>{const a=[...q.files];q.remove();let ok=0;const miss=[];const key=x=>flat(x.normalize('NFC')),had=new Set;
+    for(const f of a){const k=key(clean(f.name.normalize('NFC'))),T=tracks.filter(t=>t.dr&&(key(t.fn||t.title)===k||key(t.title)===k));if(!T.length){miss.push(f.name);continue}toast(`Adding (${ok+1}/${a.length})`);
+      // 파일 앱이 준 것은 나중에 못 읽을 수 있어 내용을 복사해 둔다
+      try{const b=await sniff(new Blob([await f.arrayBuffer()],{type:f.type||'audio/mpeg'}));for(const t of T){unready(t.dr);await put('kv','f:'+t.dr,b);had.add(t.id);if(drive.md[t.dr]!=null)await put('kv','m:'+t.dr,drive.md[t.dr]);await tags(t.dr,b).catch(()=>{})}ok++}catch(e){miss.push(f.name);dbg('넣기 실패 '+e.message)}}
+    navigator.storage?.persist?.().catch?.(()=>{});refresh();const left=tracks.filter(t=>t.dr).length;let n=0;for(const t of tracks)if(t.dr&&await get('kv','f:'+t.dr).catch(()=>null))n++;
+    sheet(`<h3>Added ${songs(ok)}</h3><p class="iv" style="white-space:pre-line">${n} of ${songs(left)} ready on this device${miss.length?esc('\n\nNot in the list:\n'+miss.slice(0,8).join('\n')+(miss.length>8?'\n…':'')):''}</p><div class="ok"><button type="button" class="p">Done</button></div>`);D.querySelector('.ok button').onclick=()=>D.close()};q.click()};
+const saveAll=async()=>{const a=tracks.filter(t=>t.dr);let n=0;if(set.ch)await drive.file(set.ch.split('|')[0]).catch(()=>{});for(const t of a){try{toast(`Saving (${n+1}/${a.length})`);const had=await get('kv','f:'+t.dr).catch(()=>null);await drive.file(t.dr);n++;if(!had)await new Promise(r=>setTimeout(r,3000))}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection');return}}navigator.storage?.persist?.().catch?.(()=>{});toast(`Saved ${songs(n)} to this device`)};
 const songs=n=>n+(n===1?' song':' songs');
 const drSay=n=>toast(n<0?'No music files in this folder':[n&&'Loaded '+songs(n),drive.gone&&'Removed '+songs(drive.gone),drive.ren&&`Updated ${drive.ren} song title${drive.ren===1?'':'s'}`].filter(Boolean).join(', ')||'Nothing changed');
 const folderId=x=>x.match(/folders\/([\w-]{10,})/)?.[1]||x.match(/[?&]id=([\w-]{10,})/)?.[1]||x.match(/^[\w-]{20,}$/)?.[0];
@@ -480,7 +489,7 @@ const drTest=async()=>{const L=[],show=end=>sheet(`<h3>Connection check</h3><p c
   try{const j=await(await fetch(GAPI+'/'+id+'?fields=name,size,mimeType&key='+set.g.k)).json();if(j.size)L.push('   '+(j.mimeType||'')+' '+(j.size/1048576).toFixed(1)+'MB')}catch{}
   await hit('3 파일 앞부분',media(id),{headers:{Range:'bytes=0-999'}});await hit('4 파일 받기',media(id));
   await snd('5 바로 재생',media(id));await snd('6 다른 주소로 재생',alt(id));L.push('끝. 이 화면을 캡처해 주세요');show(true)};
-const drMenu=()=>drive.on()?menu('Google Drive',[['Download all to this device',saveAll],['Connection check',drTest],['Settings',drForm],['Invite a friend',invite],['Disconnect',()=>{set.g={f:'',k:'',x:[]};saveK();toast('Disconnected')},'del']]):menu('Google Drive',[['I have an invite link',pasteInv],['Folder link and API key',drForm]]);
+const drMenu=()=>drive.on()?menu('Google Drive',[['Add song files',addFiles],['Download all to this device',saveAll],['Connection check',drTest],['Settings',drForm],['Invite a friend',invite],['Disconnect',()=>{set.g={f:'',k:'',x:[]};saveK();toast('Disconnected')},'del']]):menu('Google Drive',[['I have an invite link',pasteInv],['Folder link and API key',drForm]]);
 const drAuto=()=>{if(drive.on()&&navigator.onLine&&Date.now()-drive.at>6e4)drive.scan().then(n=>(n>0||drive.ren||drive.gone)&&drSay(n),e=>dbg('드라이브 '+e.message))};
 
 /* ---------- 유튜브 ---------- */
