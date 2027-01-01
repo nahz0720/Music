@@ -106,6 +106,17 @@ body.wait #pp::after{--k:8px;--q:17px;--u:6px;background-color:#0000}
 #disc{isolation:isolate;inset:7.2%;border-radius:50%;padding:0;min-height:0}/* 재생 버튼 자리는 CD 구멍처럼 뚫려 뒤 배경이 비친다 */
 #disc .lp{--d:calc(var(--D)*.856);-webkit-mask:radial-gradient(closest-side,#0000 28.8%,#000 29.2%);mask:radial-gradient(closest-side,#0000 28.8%,#000 29.2%)}#disc .lp::after{z-index:2;background:none;box-shadow:inset 0 0 0 1px #ffffffa6,inset 0 0 0 5px #ffffff26,inset 0 0 0 6px #0003,inset 0 -14px 30px #0005,inset 0 10px 24px #ffffff26}
 #pp{inset:37.5%;min-height:0;padding:0;display:grid;place-items:center;border:1px solid #ffffffbf;border-radius:50%;background:none;box-shadow:0 0 0 4px #ffffff1f;color:#fff}#pp svg{width:42%;height:42%}body.wait #pp svg{opacity:0}body.wait #disc .lp::before{background:#000000a8;animation:none}
+/* 뮤비: 세로 영상은 화면 전체에, 가로 영상은 CD 자리에 깔고 게이지는 직선이 된다. 영상만 보기는 body.bare */
+#seg{position:absolute;left:50%;top:7px;transform:translateX(-50%);display:flex;border:1px solid #ffffff33;border-radius:99px;padding:3px;background:#ffffff14;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#seg button{min-height:0;height:28px;padding:0 15px;font-size:13px;border-radius:99px;color:#ffffffa6}#seg button.on{background:#ffffff2e;color:#fff;font-weight:600}#seg.load button.on{animation:wait 1s infinite}
+#mvd{display:none;cursor:pointer}body.mv #mvd{display:block}#mvd video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+body.mv.tall #mvd{position:absolute;inset:0 auto;left:50%;transform:translateX(-50%);width:min(100%,calc(100dvh*.5625));max-width:none;height:100%;padding:0;margin:0;overflow:hidden;touch-action:none}body.mv.tall .full>*:not(#bg,#mvd,#sy){z-index:1}body.mv.tall .nm{pointer-events:none}
+body.mv.tall #mvd::after{content:"";position:absolute;inset:0;background:linear-gradient(#0c0c0cb3,#0c0c0c00 20%,#0c0c0c00 42%,#0c0c0cd1 76%,#0c0c0cf0);transition:opacity .3s}body.ios.mv.tall #mvd::after{background:linear-gradient(#0c0c0c,#0c0c0c99 9%,#0c0c0c00 24%,#0c0c0c00 42%,#0c0c0cd1 76%,#0c0c0cf0)}body.mv.tall.ly #mvd::after{background:#0c0c0cb8}
+body.mv.tall:not(.ly) .nm{margin-top:auto!important}body.mv.tall #lm{height:102px;margin-top:4px;--lm:linear-gradient(#0005,#000 36% 64%,#0005)}body.mv.tall #lm span{padding-top:34px}
+body.mv.wide #mvd{position:relative;flex:none;width:100%;max-width:640px;aspect-ratio:16/9;max-height:46dvh;padding:0;margin-block:auto;overflow:hidden}body.mv.wide #mvd{order:1}body.mv.wide :is(#dw,.ct){order:2}body.mv.wide #dw{margin-top:0}body.mv.wide.ly #mvd{display:none}
+body.mv #dw{flex:none;height:126px;min-height:0;container-type:normal;padding:0!important}body.mv #dk{position:static;width:auto;height:auto}body.mv :is(#ring,#disc){display:none}body.mv #sk{top:28px}body.mv #pp{inset:58px auto auto calc(50% - 30px);width:60px;height:60px}body.mv :is(#prev,#next){position:absolute;top:56px;margin:0}body.mv #prev{left:calc(50% - 112px)}body.mv #next{left:calc(50% + 64px)}
+body.mv #seek{inset:0 24px auto;width:calc(100% - 48px);height:32px;opacity:1;pointer-events:auto;padding:0;appearance:none;-webkit-appearance:none;background:linear-gradient(var(--ink) 0 0) 0 50%/var(--p,0%) 1px no-repeat,linear-gradient(#ffffff47 0 0) 0 50%/100% 1px no-repeat}#seek::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--ink)}#seek::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--ink)}
+.full>:is(.fh,.nm,#lm,#dw,.ct){transition:opacity .3s}body.bare.mv .full>:is(.fh,.nm,#lm,#ly,#dw,.ct){opacity:0;pointer-events:none!important}body.bare.mv :is(#dw,.ct,.fh) *{pointer-events:none!important}body.bare.mv #mvd::after{opacity:0}
+body.bare.mv.wide #mvd{position:fixed;inset:0;z-index:4;max-width:none;max-height:none;width:100%;height:100%;aspect-ratio:auto;margin:0;background:#000}body.bare.mv.wide #mvd video{object-fit:contain}@media(orientation:portrait) and (max-width:699px){body.bare.mv.wide #mvd{inset:50% auto auto 50%;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
 #prev,#next{width:48px;height:64px;z-index:1}#prev{justify-self:start;margin-left:2px}#next{justify-self:end;margin-right:2px}#prev svg,#next svg{width:30px;height:30px}
 #seek{left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}.kb #seek:focus-visible~*,.kb #dk:has(#seek:focus-visible) #rk{r:8px}
 .fh{display:flex;justify-content:space-between;padding-inline:12px!important}.fh{z-index:1}.fh svg{filter:drop-shadow(0 0 4px #000c)}
@@ -129,8 +140,8 @@ body.wait #pp::after{--k:8px;--q:17px;--u:6px;background-color:#0000}
 #yt a{color:var(--ink);display:grid;place-items:center;height:100%;background:var(--soft)}
 </style>
 <div class="dock" id="mini" hidden><div class="bar"><i id="mb"></i></div><div class="mini"><div class="np"><button class="hit" id="open"><span id="mc"></span><span class="tx"><b id="mt"></b><small id="ms"></small></span></button><div><button class="ic" id="ms1" aria-label="셔플"><svg class="i"><path d="M4 7h3l9 10h4M4 17h3l3-3.4M13 10.4L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg></button><button class="ic" id="mv" aria-label="이전 곡"><svg class="i"><path d="M18 5L8 12l10 7zM5 5v14"/></svg></button><button class="ic" id="mp" aria-label="재생"></button><button class="ic" id="mn" aria-label="다음 곡"><svg class="i"><path d="M6 5l10 7-10 7zM19 5v14"/></svg></button></div></div></div></div>
-<section class="full" id="full" aria-label="재생 화면"><div id="bg" aria-hidden="true"><i></i><i></i></div>
-  <div class="fh"><button class="ic" id="close" aria-label="접기"><svg class="i"><path d="M5 9l7 7 7-7"/></svg></button><span class="sp"></span><button class="ic" id="fm" aria-label="곡 정보"></button></div>
+<section class="full" id="full" aria-label="재생 화면"><div id="bg" aria-hidden="true"><i></i><i></i></div><div id="mvd"><video muted playsinline disableremoteplayback></video><video muted playsinline disableremoteplayback></video></div>
+  <div class="fh"><button class="ic" id="close" aria-label="접기"><svg class="i"><path d="M5 9l7 7 7-7"/></svg></button><span class="sp"></span><div id="seg" role="group" aria-label="CD·뮤비" hidden><button data-mv="">CD</button><button data-mv="1">MV</button></div><button class="ic" id="fm" aria-label="곡 정보"></button></div>
   <div class="nm"><h2 id="ft"></h2><p id="fs"></p></div>
   <button id="lm" aria-label="가사 전체 보기" hidden><span></span></button><div id="ly" tabindex="0" aria-label="가사"></div>
   <div id="stage"></div>
@@ -280,7 +291,7 @@ const toggle=()=>{if(isDr(cur)){if(!live)load(cur.id);else if(au.paused)au.play(
   if(playing){if(CANP&&f){f.style.display='none';f.offsetWidth;setTimeout(()=>f.style.display='',350);if(sEnd){sLeft=Math.max(1,sEnd-Date.now());sEnd=0}setP(false)}else{gen++;hide();setP(false);tick()}}
   else if(f&&CANP){if(!$('full').classList.contains('open'))scrollTo({top:0,behavior:'smooth'});$('yt').classList.remove('hint');$('yt').offsetWidth;$('yt').classList.add('hint');toast('Playback will resume when you press ▶ in the Suno player')}
   else load(cur.id)};
-const setP=v=>{playing=v;document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)&&!isDr(cur)&&!CANP?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)&&!isDr(cur)&&!CANP?'정지':'일시정지'):'재생')}};
+const setP=v=>{playing=v;setTimeout(mvGo,0);document.body.classList.toggle('play',v);for(const i of['pp','mp']){$(i).innerHTML=v?(cur&&!isYt(cur)&&!isDr(cur)&&!CANP?STOP:PAUSE):PLAY;$(i).setAttribute('aria-label',v?(cur&&!isYt(cur)&&!isDr(cur)&&!CANP?'정지':'일시정지'):'재생')}};
 let drag=false;
 /* ---------- 가사: LP를 누르면 그 자리에 나온다 ---------- */
 let lyT=null,lyFor='',lyHold=0,lyOn=-1;
@@ -316,14 +327,14 @@ const sySave=()=>{if(!sy)return;const{t,raw,idx,at}=sy,n=at.length;if(n<3){toast
   t.lyrics=raw.join('\n');saveT(t);syClose();lyDraw();tick();toast('Lyrics sync saved')};
 $('syx').onclick=syClose;$('sys').onclick=sySave;$('syb').onclick=syBack;$('syp').onclick=()=>{au.paused?au.play().catch(()=>{}):au.pause()};$('syt').onpointerdown=e=>{e.preventDefault();syTap()};$('syt').onkeydown=e=>{if((e.code==='Space'||e.key==='Enter')&&!e.repeat){e.preventDefault();syTap()}};
 const lyShow=v=>{document.body.classList.toggle('ly',v);if(v){lyHold=0;lyDraw();tick()}};
-const ring=p=>{$('rp').style.strokeDasharray=p+' 100';$('rk').style.transform=`rotate(${p*3.6}deg)`};
+const ring=p=>{$('seek').style.setProperty('--p',p+'%');$('rp').style.strokeDasharray=p+' 100';$('rk').style.transform=`rotate(${p*3.6}deg)`};
 const tick=()=>{const d=dur(),t=time(),p=d?t/d*100:0;lyTick(t,Math.min(d,cur?.dur||d));
   $('mb').style.width=p+'%';if(!drag){$('seek').value=p*10;ring(p);$('t0').textContent=fmt(t)}$('t1').textContent=fmt(d);};
 setInterval(()=>{if(cur)tick();if(sEnd&&Date.now()>=sEnd-(DARK()?4000:0)){sEnd=0;go(1,true)}},500);
 $('seek').oninput=e=>{drag=true;const p=e.target.value/10;ring(p);$('t0').textContent=fmt(dur()*p/100)};
 $('seek').onchange=e=>{drag=false;jump(dur()*e.target.value/1000)};
 // CD 둘레 게이지: 둘레 근처를 누르거나 끌면 그 자리로 간다. 맨 위(처음과 끝)를 넘어가지 않게 막는다
-$('dw').addEventListener('pointerdown',e=>{const W=$('dw');if(e.button||W.classList.contains('noseek')||e.target.closest('button')||!dur())return;const r=$('dk').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,q=Math.hypot(e.clientX-cx,e.clientY-cy)/(r.width/2);if(q<.84||q>1.2)return;e.preventDefault();
+$('dw').addEventListener('pointerdown',e=>{const W=$('dw');if(e.button||document.body.classList.contains('mv')||W.classList.contains('noseek')||e.target.closest('button')||!dur())return;const r=$('dk').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,q=Math.hypot(e.clientX-cx,e.clientY-cy)/(r.width/2);if(q<.84||q>1.2)return;e.preventDefault();
   const id=e.pointerId;let f=null;const mv=e=>{if(e.pointerId!==id)return;let n=(Math.atan2(e.clientX-cx,cy-e.clientY)/Math.PI/2+1)%1;if(f!=null&&Math.abs(n-f)>.5)n=f>.5?1:0;f=n;drag=true;ring(f*100);$('t0').textContent=fmt(dur()*f)},up=e=>{if(e.pointerId!==id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);W.classList.remove('grab');drag=false;if(e.type==='pointerup')jump(Math.min(dur()*f,Math.max(0,dur()-1)));else tick()};
   W.classList.add('grab');addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);mv(e)});
 const mark=()=>document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('on',r.querySelector('[data-play]')?.dataset.play===cur?.id));
@@ -344,14 +355,14 @@ const tint=async t=>{const[A,B]=$('bg').children,key=t.cover||t,show=(u,raw)=>{i
     ways=t.cover?[()=>imgOf(cover(t).match(/src="([^"]+)/)[1]),()=>createImageBitmap(t.cover),async()=>imgOf(await b64(t.cover))]:[()=>imgOf(t.img||svg)];
   for(const ms of[0,300,1500]){if(ms)await new Promise(r=>setTimeout(r,ms));if(cur!==t)return;for(const w of ways)try{const u=fog(await w());fogs.set(key,u);return show(u)}catch{}
     if(!ms)show(t.cover?cover(t).match(/src="([^"]+)/)[1]:t.img||svg,true)}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)tint(cur)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)tint(cur);mvGo()});
 const now=()=>{top1();const t=cur;if(!t)return;
   $('mt').textContent=$('ft').textContent=t.title;$('ms').textContent=$('fs').textContent=sub(t);
   $('disc').innerHTML=lp(t);tint(t);lyDraw();$('fm').innerHTML=INFO;$('hall').hidden=!isDr(t);$('hall').innerHTML=set.hall===2?ARCH2:ARCH;$('hall').classList.toggle('off',!set.hall);$('hall').setAttribute('aria-label',['아레나 모드 꺼짐','아레나 모드','아레나 모드와 함성'][set.hall||0]);$('sk').hidden=!isYt(t)&&!isDr(t);$('dw').classList.toggle('noseek',$('sk').hidden);
   
   $('shuf').classList.toggle('off',!set.shuffle);$('rep').classList.toggle('off',set.repeat==='off');$('rep').querySelector('em').textContent=set.repeat==='one'?'1':'';
   $('rep').setAttribute('aria-label',{off:'반복 끔',all:'전체 반복',one:'한 곡 반복'}[set.repeat]);$('shuf').setAttribute('aria-pressed',set.shuffle);
-  tick();place()};
+  tick();place();mvGo()};
 /* ---------- 내 드라이브(Cloudflare R2)의 음악 ----------
    set.r={u:서버 주소,k:비밀 키,o:me|friend}. 키는 코드에 넣지 않고 기기와 내 Firebase 문서에만 저장한다.
    곡의 dr은 'r2:music/이름.mp3'. 예전 구글 드라이브 곡(dr이 r2:로 시작하지 않음)은 같은 이름의 파일을 올리면 이어진다 */
@@ -370,7 +381,7 @@ const fresh=new Set;const drive={at:0,busy:null,dl:0,md:{},su:{},have:{},used:0,
   on:()=>R2(),key:()=>(set.r?.u||'')+(set.r?.k||''),
   async rlist(){const r=await rfetch('/list');if(!r.ok)throw rErr(r);const j=await r.json();drive.used=j.total;drive.have={};if(set.r.o!==j.role){set.r={...set.r,o:j.role};saveK()}
     return j.files.filter(f=>j.role==='friend'||f.p.startsWith('music/')||!f.p.includes('/')).sort((a,b)=>a.at-b.at).map(f=>{const id='r2:'+f.p;drive.su[id]=f.u;drive.have[f.p.normalize('NFC')]=f.size;return{id,name:f.p.split('/').pop(),mimeType:f.type,md5Checksum:f.etag,size:f.size}})},
-  async list(){const out=await drive.rlist();
+  async list(){const out=await drive.rlist();mvSet(out);
     // '함성'이라는 이름의 파일은 곡이 아니라 공연장 함성으로 쓴다
     const au1=out.filter(f=>/^audio\//.test(f.mimeType||'')||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name)),isC=f=>/^함성( ?\(\d+\))?\.\w+$/.test(f.name.normalize('NFC').trim()),c=au1.find(isC),k=c?c.id+'|'+(c.md5Checksum||''):'';
     if(k!==(set.ch||'')){const o=(set.ch||'').split('|')[0];if(o)del('kv','f:'+o).catch(()=>{});set.ch=k;saveK();cheers=null;for(const[r,u]of ready)if(r.includes('|')&&au.src!==u){URL.revokeObjectURL(u);ready.delete(r)}if(c)drive.file(c.id).catch(()=>{})}
@@ -536,11 +547,44 @@ const rescue=async(t,g)=>{const n=(tries.get(t.dr)||0)+1;tries.set(t.dr,n);dbg('
 au.addEventListener('playing',()=>{if(live&&cur?.dr&&au.currentTime>.5)tries.delete(cur.dr)});
 au.addEventListener('error',()=>{if(!live||!isDr(cur))return;const t=cur,g=gen,net=viaNet;if(net==='wait')return;live=false;if(!net){rescue(t,g);return}
   drFull(t,g)});
-const upFiles=async a=>{if(!R2())return;if(set.r.o==='friend'){toast('This key can only listen');return}a=[...a].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name));if(!a.length){toast('No music files found');return}if(upFiles.on){toast('Still uploading. Please wait');return}
+/* ---------- 뮤비 ----------
+   노래와 이름이 같은 영상(달빛.mp4, 달빛 2.mp4 …)을 찾아 소리 없이 튼다. 소리는 늘 노래 파일에서 나온다.
+   짧은 영상(여러 개면 차례로)은 1초쯤 겹쳐 가며 되풀이하고, 노래 길이만 한 영상은 노래 위치에 맞춘다 */
+const isVid=f=>!/^audio\//.test(f.mimeType||f.type||'')&&(/^video\//.test(f.mimeType||f.type||'')||/\.(mp4|m4v|mov|webm)$/i.test(f.name)),vType=n=>/\.webm$/i.test(n)?'video/webm':'video/mp4',vKey=x=>x.normalize('NFC').toLowerCase().replace(/[\s_]+/g,' ').trim(),noExt=x=>x.replace(/\.[^.\/]+$/,'');
+let vlist=[];get0();function get0(){setTimeout(()=>get('kv','vids').then(v=>{if(v&&!vlist.length){vlist=v;mvGo()}}).catch(()=>{}),1500)}
+const mvSet=out=>{const v=out.filter(isVid).map(f=>({id:f.id,n:vKey(noExt(f.name)),e:f.md5Checksum||'',s:+f.size||0,t:vType(f.name)}));for(const o of vlist)if(!v.some(x=>x.id===o.id&&x.e===o.e)){del('kv','f:'+o.id).catch(()=>{});const u=vurls.get(o.id);if(u){vurls.delete(o.id);if(u.startsWith('blob:'))URL.revokeObjectURL(u)}}
+  if(JSON.stringify(v)!==JSON.stringify(vlist)){vlist=v;put('kv','vids',v).catch(()=>{});mvGo()}};
+const vurls=new Map,mvOf=t=>{if(!t||!isR(t.dr)||!vlist.length)return[];const a=vKey(noExt(t.dr.split('/').pop())),own=new Set(tracks.filter(x=>isR(x.dr)).map(x=>vKey(noExt(x.dr.split('/').pop()))));
+  return vlist.map(v=>{if(v.n===a)return[0,v];const m=v.n.match(/^(.*?)[ -]*\(?(\d{1,2})\)?$/);return m&&m[1]===a&&!own.has(v.n)?[+m[2],v]:null}).filter(Boolean).sort((x,y)=>x[0]-y[0]).map(x=>x[1])};
+// 40MB까지는 기기에 받아 두고 되풀이한다(데이터를 한 번만 쓴다). 더 크면 보면서 받는다
+const vurl=async v=>{if(vurls.has(v.id))return vurls.get(v.id);let u='';if(v.s<=4e7){let b=await get('kv','f:'+v.id).catch(()=>null);if(!b){b=new Blob([await(await grab(v.id)).blob()],{type:v.t});await put('kv','f:'+v.id,b).catch(()=>{})}u=URL.createObjectURL(b)}else{if(!drive.su[v.id])throw new Error('no url');return media(v.id)}vurls.set(v.id,u);return u};
+const VS=[...$('mvd').children],mv={k:'',list:[],i:0,a:0,long:false,ok:false,fade:0,tm:0};
+const mvOff=()=>{clearInterval(mv.tm);mv.tm=0;VS.forEach(v=>v.pause())};
+const mvGo=()=>{const B=document.body.classList,list=mvOf(cur),want=!!(list.length&&set.mv);$('seg').hidden=!list.length;$('seg').querySelectorAll('button').forEach(b=>{const on=!!b.dataset.mv===!!set.mv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const k=want?cur.id+'|'+list.map(v=>v.id+v.e).join():'';if(k!==mv.k){mvOff();mv.k=k;mv.list=list;mv.i=mv.a=mv.fade=0;mv.ok=false;VS.forEach(v=>{v.removeAttribute('src');v.load();v.style.cssText=''});B.remove('mv','tall','wide','bare');$('seg').classList.toggle('load',!!k);if(k&&$('full').classList.contains('open'))mvLoad(k)}
+  else if(k&&!mv.ok&&!mv.ld&&$('full').classList.contains('open'))mvLoad(k);
+  if(!mv.ok)return;const run=playing&&!document.hidden&&$('full').classList.contains('open');if(!run)return mvOff();const v=VS[mv.a];if(mv.long)mvSeek(true);if(v.paused)v.play().catch(()=>{});if(!mv.tm)mv.tm=setInterval(mvTick,100)};
+const mvSrc=(v,u)=>new Promise((y,n)=>{v.muted=true;v.playsInline=true;v.preload='auto';v.onloadeddata=()=>y(v);v.onerror=n;v.src=u;v.load()});
+const mvLoad=async k=>{mv.ld=true;try{const u=await vurl(mv.list[0]);if(k!==mv.k)return;const v=VS[0];await mvSrc(v,u);if(k!==mv.k)return;const d=v.duration||0,D=dur();mv.long=mv.list.length===1&&d>40&&(!D||d>D*.6);v.loop=false;v.style.opacity=1;mv.ok=true;
+    const B=document.body.classList;B.add('mv',v.videoWidth>v.videoHeight?'wide':'tall');lyDraw();tick();if(!mv.long)mvNext(k)}
+  catch(e){if(k===mv.k){dbg('뮤비 '+(e?.message||e?.type||''));mv.k='-';$('seg').classList.remove('load');set.mv=0;saveK();toast(navigator.onLine?"This video can't be played":'Please check your internet connection');setTimeout(mvGo,0)}return}
+  finally{mv.ld=false;if(k===mv.k)$('seg').classList.remove('load')}mvGo()};
+// 다음에 이어질 영상을 다른 칸에 미리 준비한다 (하나뿐이면 같은 영상)
+const mvNext=async k=>{const o=VS[1-mv.a],nx=mv.list[(mv.i+1)%mv.list.length];mv.rd=false;try{const u=await vurl(nx);if(k!==mv.k)return;if(o.src!==u)await mvSrc(o,u);o.currentTime=0;if(k===mv.k)mv.rd=true}catch{if(k===mv.k){mv.list=mv.list.filter(x=>x!==nx);if(mv.list.length)mvNext(k)}}};
+const mvSeek=hard=>{const v=VS[mv.a],d=v.duration;if(!d||!isFinite(d))return;const t=time(),x=t%d,g=x-v.currentTime;if(Math.abs(g)>(hard?.15:.4)){v.currentTime=x;v.playbackRate=1}else v.playbackRate=Math.abs(g)>.06?1+Math.max(-.08,Math.min(.08,g*.5)):1};
+const mvTick=()=>{if(mv.long)return mvSeek();const v=VS[mv.a],o=VS[1-mv.a],d=v.duration;if(!d||!isFinite(d))return;const F=Math.min(1,d*.2),left=d-v.currentTime;
+  if(!mv.fade&&left<=F&&mv.rd){mv.fade=1;const k=mv.k;o.style.transition='none';o.style.opacity=0;o.style.zIndex=1;v.style.zIndex=0;o.play().catch(()=>{});o.offsetWidth;o.style.transition=`opacity ${F}s linear`;o.style.opacity=1;
+    setTimeout(()=>{if(k!==mv.k)return;v.pause();v.style.transition='none';v.style.opacity=0;mv.a=1-mv.a;mv.i=(mv.i+1)%mv.list.length;mv.fade=0;mvNext(k)},F*1000)}
+  else if(!mv.fade&&v.ended){v.currentTime=0;v.play().catch(()=>{})}};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;set.mv=b.dataset.mv?1:0;saveK();document.body.classList.remove('ly');
+  // 아이폰은 누른 순간에 재생을 허락받아 두어야 한다
+  if(set.mv)VS.forEach(v=>{v.muted=true;v.play().catch(()=>{})});mvGo();tick()};
+$('mvd').onclick=()=>{if(document.body.classList.contains('ly'))return lyShow(false);document.body.classList.toggle('bare')};
+const upFiles=async a=>{if(!R2())return;if(set.r.o==='friend'){toast('This key can only listen');return}a=[...a].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name)||isVid(f));if(!a.length){toast('No music files found');return}if(upFiles.on){toast('Still uploading. Please wait');return}
   upFiles.on=true;const miss=[];let n=0,up=0;const Q=[...a],say=()=>toast(`Uploading (${n}/${a.length}). Keep this open`);say();
   try{if(!Object.keys(drive.have).length)await drive.rlist();
     // 세 곡씩 같이 올린다. 이름과 크기가 같은 곡은 이미 올린 것이라 건너뛴다
-    await Promise.all([0,1,2].map(async()=>{for(let f;f=Q.shift();){const p='music/'+f.name.normalize('NFC');try{if(drive.have[p]!==f.size){const b=await sniff(new Blob([await f.arrayBuffer()],{type:f.type||'audio/mpeg'})),r=await rfetch('/f/'+rPath(p),{method:'PUT',headers:{'Content-Type':b.type},body:b});if(!r.ok)throw rErr(r);const j=await r.json();up++;drive.have[p]=j.size;unready('r2:'+p);await put('kv','f:r2:'+p,b).catch(()=>{});await put('kv','m:r2:'+p,j.etag).catch(()=>{})}}catch(e){miss.push(f.name);dbg('올리기 실패 '+f.name+' '+e.message)}n++;say()}}));
+    await Promise.all([0,1,2].map(async()=>{for(let f;f=Q.shift();){n++;const p='music/'+f.name.normalize('NFC');try{if(drive.have[p]!==f.size){const V=isVid(f),b=V?new Blob([f],{type:vType(f.name)}):await sniff(new Blob([await f.arrayBuffer()],{type:f.type||'audio/mpeg'})),r=await rfetch('/f/'+rPath(p),{method:'PUT',headers:{'Content-Type':b.type},body:b});if(!r.ok)throw rErr(r);const j=await r.json();up++;drive.have[p]=j.size;if(V)continue;unready('r2:'+p);await put('kv','f:r2:'+p,b).catch(()=>{});await put('kv','m:r2:'+p,j.etag).catch(()=>{})}}catch(e){miss.push(f.name);dbg('올리기 실패 '+f.name+' '+e.message)}say()}}));
     await drive.scan();navigator.storage?.persist?.().catch?.(()=>{});
     sheet(`<h3>Uploaded ${songs(up)}</h3><p class="iv" style="white-space:pre-line">${songs(a.length-up-miss.length)} already there. ${rUsed()} used${miss.length?esc('\n\nFailed:\n'+miss.slice(0,8).join('\n')+(miss.length>8?'\n…':'')):''}</p><div class="ok"><button type="button" class="p">Done</button></div>`);D.querySelector('.ok button').onclick=()=>D.close()}
   catch(e){toast(navigator.onLine?e.message:'Please check your internet connection')}finally{upFiles.on=false}};
@@ -597,7 +641,7 @@ const place=()=>{const b=$('yt').style;if(!cur)return;$('yt').classList.toggle('
 addEventListener('resize',place);const ro=new ResizeObserver(()=>place());ro.observe(document.querySelector('main'));
 
 /* ---------- 창 ---------- */
-const full=v=>{$('full').classList.toggle('open',v);place();if(v)tick()};
+const full=v=>{$('full').classList.toggle('open',v);if(!v)document.body.classList.remove('bare');place();if(v)tick();mvGo()};
 let tid;const toast=(m,undo)=>{const e=$('toast');e.innerHTML=`<span>${esc(m)}</span>${undo?'<button>Undo</button>':''}`;e.hidden=false;try{e.popover='manual';if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch{}if(undo)e.querySelector('button').onclick=()=>{e.hidden=true;undo()};clearTimeout(tid);tid=setTimeout(()=>e.hidden=true,undo?6000:2600)};
 const D=$('dlg');// 바깥에서 누르기 시작했을 때만 닫는다 (글자를 드래그하다 바깥에서 손을 떼도 안 닫히게)
 let dOut=false;D.onpointerdown=e=>{dOut=e.target===D};D.onclick=e=>{if(e.target===D&&dOut)D.close()};
@@ -702,7 +746,7 @@ $('close').onclick=()=>full(false);
   const end=async e=>{if(y0==null||!on){y0=null;return}y0=null;on=false;if(e.type==='touchcancel'||d<56)return put(0,true);busy=true;put(56,true);I.style.transform='';$('ptr').classList.add('go');const t=Date.now();await syncAll();await new Promise(r=>setTimeout(r,Math.max(0,500-(Date.now()-t))));busy=false;$('ptr').classList.remove('go');put(0,true)};
   M.addEventListener('touchend',end);M.addEventListener('touchcancel',end)}
 // 재생 화면 위쪽(제목·가사까지)을 잡고 내리면 손을 따라 내려오고, 충분히 내리거나 빠르게 튕기면 접힌다
-$('full').addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||!e.target.closest('.fh,.nm,#lm'))return;const F=$('full'),id=e.pointerId,x0=e.clientX,y0=e.clientY;let on=false,d=0,ly=y0,lt=e.timeStamp,v=0;
+$('full').addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||!e.target.closest('.fh,.nm,#lm,body.mv.tall:not(.bare) #mvd')||e.target.closest('#seg'))return;const F=$('full'),id=e.pointerId,x0=e.clientX,y0=e.clientY;let on=false,d=0,ly=y0,lt=e.timeStamp,v=0;
   const mv=e=>{if(e.pointerId!==id)return;const dy=e.clientY-y0;if(!on){if(Math.hypot(e.clientX-x0,dy)<8)return;if(dy<Math.abs(e.clientX-x0))return end();on=true;F.classList.add('pull')}
       const dt=e.timeStamp-lt;if(dt>0){v=v*.4+(e.clientY-ly)/dt*.6;ly=e.clientY;lt=e.timeStamp}d=Math.max(0,dy);F.style.transform=`translateY(${d}px)`},
     end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)},
