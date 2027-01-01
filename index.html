@@ -117,7 +117,7 @@ body.mv #dw{flex:none;height:126px;min-height:0;container-type:normal;padding:0!
 body.mv #seek{inset:0 24px auto;width:calc(100% - 48px);height:32px;opacity:1;pointer-events:auto;padding:0;appearance:none;-webkit-appearance:none;background:linear-gradient(var(--ink) 0 0) 0 50%/var(--p,0%) 1px no-repeat,linear-gradient(#ffffff47 0 0) 0 50%/100% 1px no-repeat}#seek::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--ink)}#seek::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--ink)}
 .full>:is(.fh,.nm,#lm,#dw,.ct){transition:opacity .3s}body.bare.mv .full>:is(.fh,.nm,#lm,#ly,#dw,.ct){opacity:0;pointer-events:none!important}body.bare.mv :is(#dw,.ct,.fh) *{pointer-events:none!important}body.bare.mv #mvd::after{opacity:0}
 body.bare.mv.wide #mvd{position:fixed;inset:0;z-index:4;max-width:none;max-height:none;width:100%;height:100%;aspect-ratio:auto;margin:0;background:#000}body.bare.mv.wide #mvd video{object-fit:contain}@media(orientation:portrait) and (max-width:699px){body.bare.mv.wide #mvd{inset:50% auto auto 50%;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
-.vsnd #hall,.vsnd.nolm #lm{display:none!important}
+.solo :is(.nm,#lm,.ct,#seg,#fm){display:none!important}body.solo.mv.tall #dw{margin-top:auto}body.solo.mv .full{padding-bottom:calc(20px + var(--b))}
 #prev,#next{width:48px;height:64px;z-index:1}#prev{justify-self:start;margin-left:2px}#next{justify-self:end;margin-right:2px}#prev svg,#next svg{width:30px;height:30px}
 #seek{left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}.kb #seek:focus-visible~*,.kb #dk:has(#seek:focus-visible) #rk{r:8px}
 .fh{display:flex;justify-content:space-between;padding-inline:12px!important}.fh{z-index:1}.fh svg{filter:drop-shadow(0 0 4px #000c)}
@@ -552,8 +552,8 @@ au.addEventListener('error',()=>{if(!live||!isDr(cur))return;const t=cur,g=gen,n
   drFull(t,g)});
 /* ---------- 뮤비 ----------
    노래와 이름이 같은 영상(달빛.mp4, 달빛 2.mp4 …)을 찾는다.
-   소리가 있는 영상(mv.snd): MV를 누르면 노래를 멈추고 영상이 자기 소리로 나온다. CD를 누르면 노래가 멈춘 데서 이어진다.
-   소리가 없는 영상: 노래는 계속 나오고, 짧으면 1초쯤 겹쳐 가며 되풀이, 길면 노래 위치에 맞춘다. 곡이 바뀌면 CD로 돌아간다 */
+   MV: 노래는 계속 나오고 영상은 소리 없이 깔린다. 짧으면 1초쯤 겹쳐 가며 되풀이, 길면 노래 위치에 맞춘다.
+   뮤비만 보기(mv.snd, 배경 뮤비를 누른다): 노래를 멈추고 영상만 자기 소리로 튼다. 나오면 노래가 멈춘 데서 이어진다 */
 const isVid=f=>!/^audio\//.test(f.mimeType||f.type||'')&&(/^video\//.test(f.mimeType||f.type||'')||/\.(mp4|m4v|mov|webm)$/i.test(f.name)),vType=n=>/\.webm$/i.test(n)?'video/webm':'video/mp4',vKey=x=>x.normalize('NFC').toLowerCase().replace(/[\s_]+/g,' ').trim(),noExt=x=>x.replace(/\.[^.\/]+$/,'');
 let vlist=[];get0();function get0(){setTimeout(()=>get('kv','vids').then(v=>{if(v&&!vlist.length){vlist=v;mvGo()}}).catch(()=>{}),1500)}
 const mvSet=out=>{const v=out.filter(isVid).map(f=>({id:f.id,n:vKey(noExt(f.name)),e:f.md5Checksum||'',s:+f.size||0,t:vType(f.name)}));for(const o of vlist)if(!v.some(x=>x.id===o.id&&x.e===o.e)){del('kv','f:'+o.id).catch(()=>{});const u=vurls.get(o.id);if(u){vurls.delete(o.id);if(u.startsWith('blob:'))URL.revokeObjectURL(u)}}
@@ -565,30 +565,34 @@ const vurl=async v=>{if(vurls.has(v.id))return vurls.get(v.id);let u='';if(v.s<=
 const VS=[...$('mvd').children],mv={k:'',list:[],i:0,a:0,long:false,ok:false,fade:0,tm:0};
 const sndOf=new Map,mvHas=async(v,u)=>{if(sndOf.has(v.id))return sndOf.get(v.id);const rd=async(a,z)=>u.startsWith('blob:')?(await(await fetch(u)).blob()).slice(a,z):(await grab(v.id,{headers:{Range:`bytes=${a}-${z-1}`}})).blob(),tx=async b=>new TextDecoder('latin1').decode(await b.arrayBuffer());
   const has=x=>/hdlr[^]{8}soun|A_(OPUS|VORBIS|AAC)/.test(x),r=has(await tx(await rd(0,Math.min(v.s,3e6))))||(v.s>3e6&&has(await tx(await rd(Math.max(3e6,v.s-6e6),v.s))));sndOf.set(v.id,r);return r};
-const mvBye=()=>{set.mv=0;if(mv.snd){mv.snd=false;VS[0].pause()}mv.back=false;document.body.classList.remove('vsnd')};
+const soloOff=go=>{if(!mv.snd)return;const v=VS[0],B=document.body.classList;mv.snd=false;clearTimeout(mv.ht);v.pause();v.muted=true;v.loop=false;B.remove('solo','bare');const back=mv.back;mv.back=false;if(!go)return;if(back&&live)au.play().catch(()=>{});else setP(false);if(mv.ok&&!mv.long)mvNext(mv.k);mvGo();tick()};
+const mvBye=()=>soloOff(false),soloHide=()=>{clearTimeout(mv.ht);mv.ht=setTimeout(()=>{if(mv.snd&&playing)document.body.classList.add('bare')},2500)};
+// 뮤비만 보기. 소리가 아예 없는 영상이면 노래를 두고 글자와 버튼만 감춘다
+const soloOn=()=>{if(!mv.ok||mv.snd)return;const B=document.body.classList;B.remove('ly');if(!mv.has){B.add('bare');return}const v=VS[0],o=VS[1],u=vurls.get(mv.list[0].id)||v.src,k=mv.k;mvOff();mv.back=playing;mv.snd=true;au.pause();o.style.cssText='opacity:0';v.style.cssText='opacity:1';mv.a=mv.i=mv.fade=0;
+  if(v.src!==u)v.src=u;v.playbackRate=1;v.loop=mv.list.length===1;v.muted=false;if(!mv.long)v.currentTime=0;B.add('solo');v.play().catch(()=>{if(k===mv.k&&mv.snd){setP(false);toast('Tap ▶ to play')}});tick();soloHide()};
 VS[0].onplaying=()=>{if(mv.snd)setP(true)};VS[0].onpause=()=>{if(mv.snd&&!VS[0].ended)setP(false)};
 VS[0].onended=async()=>{if(!mv.snd)return;const k=mv.k;mv.i=(mv.i+1)%mv.list.length;try{const u=await vurl(mv.list[mv.i]);if(k!==mv.k||!mv.snd)return;VS[0].src=u;await VS[0].play()}catch{if(k===mv.k)setP(false)}};
 const mvOff=()=>{clearInterval(mv.tm);mv.tm=0;VS.forEach(v=>v.pause())};
 const mvGo=()=>{const B=document.body.classList,list=mvOf(cur),want=!!(list.length&&set.mv);$('seg').hidden=!list.length;$('seg').querySelectorAll('button').forEach(b=>{const on=!!b.dataset.mv===!!set.mv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  const k=want?cur.id+'|'+list.map(v=>v.id+v.e).join():'';if(k!==mv.k){const on=mv.snd;if(on){mv.snd=false;B.remove('vsnd')}mvOff();mv.k=k;if(on){if(mv.back&&live)au.play().catch(()=>{});else setP(false);mv.back=false;setTimeout(tick,0)}mv.list=list;mv.i=mv.a=mv.fade=0;mv.ok=false;VS.forEach(v=>{v.loop=false;if(!k){v.removeAttribute('src');v.load()}v.style.cssText=''});B.remove('mv','tall','wide','bare');$('seg').classList.toggle('load',!!k);if(k&&$('full').classList.contains('open'))mvLoad(k)}
+  const k=want?cur.id+'|'+list.map(v=>v.id+v.e).join():'';if(k!==mv.k){soloOff(false);mvOff();mv.k=k;mv.list=list;mv.i=mv.a=mv.fade=0;mv.ok=false;VS.forEach(v=>{v.loop=false;if(!k){v.removeAttribute('src');v.load()}v.style.cssText=''});B.remove('mv','tall','wide','bare');$('seg').classList.toggle('load',!!k);if(k&&$('full').classList.contains('open'))mvLoad(k)}
   else if(k&&!mv.ok&&!mv.ld&&$('full').classList.contains('open'))mvLoad(k);
   if(!mv.ok||mv.snd)return;const run=playing&&!document.hidden&&$('full').classList.contains('open');if(!run)return mvOff();const v=VS[mv.a];if(mv.long)mvSeek(true);if(v.paused)v.play().catch(()=>{});if(!mv.tm)mv.tm=setInterval(mvTick,100)};
 const mvSrc=(v,u)=>new Promise((y,n)=>{v.muted=true;v.playsInline=true;v.preload='auto';v.onloadeddata=()=>{v.onloadeddata=v.onerror=null;v.pause();y(v)};v.onerror=()=>n(v.error);v.src=u;v.load();/* 아이폰은 틀어야 비로소 받기 시작한다 */v.play().catch(()=>{})});
-const mvLoad=async k=>{mv.ld=true;try{const u=await vurl(mv.list[0]);if(k!==mv.k)return;const v=VS[0],S=await mvHas(mv.list[0],u).catch(()=>false);if(k!==mv.k)return;await mvSrc(v,u);if(k!==mv.k)return;const d=v.duration||0,D=dur();mv.long=mv.list.length===1&&d>40&&(!D||d>D*.6);v.loop=S&&mv.list.length===1;v.style.opacity=1;mv.ok=true;if(S){const D1=cur.dur||0;mv.back=playing;mv.snd=true;au.pause();v.muted=false;v.currentTime=0;document.body.classList.add('vsnd');document.body.classList.toggle('nolm',Math.abs((v.duration||0)-D1)>3);v.play().catch(()=>{if(k===mv.k){setP(false);toast('Tap ▶ to play')}})}
-    const B=document.body.classList;B.add('mv',v.videoWidth>v.videoHeight?'wide':'tall');lyDraw();tick();if(!mv.long&&!S)mvNext(k)}
+const mvLoad=async k=>{mv.ld=true;try{const u=await vurl(mv.list[0]);if(k!==mv.k)return;const v=VS[0],S=await mvHas(mv.list[0],u).catch(()=>false);if(k!==mv.k)return;await mvSrc(v,u);if(k!==mv.k)return;const d=v.duration||0,D=dur();mv.long=mv.list.length===1&&d>40&&(!D||d>D*.6);v.loop=false;v.style.opacity=1;mv.ok=true;mv.has=S;
+    const B=document.body.classList;B.add('mv',v.videoWidth>v.videoHeight?'wide':'tall');lyDraw();tick();if(!mv.long)mvNext(k)}
   catch(e){if(k===mv.k){dbg('뮤비 '+(e?.message||e?.type||''));mv.k='-';$('seg').classList.remove('load');set.mv=0;saveK();toast(navigator.onLine?"This video can't be played":'Please check your internet connection');setTimeout(mvGo,0)}return}
   finally{mv.ld=false;if(k===mv.k)$('seg').classList.remove('load')}mvGo()};
 // 다음에 이어질 영상을 다른 칸에 미리 준비한다 (하나뿐이면 같은 영상)
 const mvNext=async k=>{const o=VS[1-mv.a],nx=mv.list[(mv.i+1)%mv.list.length];mv.rd=false;try{const u=await vurl(nx);if(k!==mv.k)return;if(o.src!==u)await mvSrc(o,u);o.currentTime=0;if(k===mv.k)mv.rd=true}catch{if(k===mv.k){mv.list=mv.list.filter(x=>x!==nx);if(mv.list.length)mvNext(k)}}};
 const mvSeek=hard=>{const v=VS[mv.a],d=v.duration;if(!d||!isFinite(d))return;const t=time(),x=t%d,g=x-v.currentTime;if(Math.abs(g)>(hard?.15:.4)){v.currentTime=x;v.playbackRate=1}else v.playbackRate=Math.abs(g)>.06?1+Math.max(-.08,Math.min(.08,g*.5)):1};
-const mvTick=()=>{if(mv.long)return mvSeek();const v=VS[mv.a],o=VS[1-mv.a],d=v.duration;if(!d||!isFinite(d))return;const F=Math.min(1,d*.2),left=d-v.currentTime;
+const mvTick=()=>{const v=VS[mv.a],o=VS[1-mv.a],d=v.duration;/* 어떤 이유로든 멈춰 있으면 다시 튼다 */if(!mv.fade&&(v.ended||v.paused)){if(v.ended)v.currentTime=0;v.play().catch(()=>{})}if(mv.long)return mvSeek();if(!d||!isFinite(d))return;const F=Math.min(1,d*.2),left=d-v.currentTime;
   if(!mv.fade&&left<=F&&mv.rd){mv.fade=1;const k=mv.k;o.style.transition='none';o.style.opacity=0;o.style.zIndex=1;v.style.zIndex=0;o.play().catch(()=>{});o.offsetWidth;o.style.transition=`opacity ${F}s linear`;o.style.opacity=1;
-    setTimeout(()=>{if(k!==mv.k)return;v.pause();v.style.transition='none';v.style.opacity=0;mv.a=1-mv.a;mv.i=(mv.i+1)%mv.list.length;mv.fade=0;mvNext(k)},F*1000)}
-  else if(!mv.fade&&v.ended){v.currentTime=0;v.play().catch(()=>{})}};
-$('seg').onclick=e=>{const b=e.target.closest('button');if(!b||!!b.dataset.mv===!!set.mv)return;set.mv=b.dataset.mv?1:0;document.body.classList.remove('ly');
+    setTimeout(()=>{if(k!==mv.k)return;v.pause();v.style.transition='none';v.style.opacity=0;mv.a=1-mv.a;mv.i=(mv.i+1)%mv.list.length;mv.fade=0;mvNext(k);mvGo()},F*1000)}};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b||!!b.dataset.mv===!!set.mv)return;set.mv=b.dataset.mv?1:0;saveK();document.body.classList.remove('ly');
   // 아이폰은 누른 순간에 재생을 허락받아 두어야 한다
   if(set.mv)VS.forEach(v=>{v.muted=true;v.src=HUSH;v.play().catch(()=>{})});mvGo();tick()};
-$('mvd').onclick=()=>{if(document.body.classList.contains('ly'))return lyShow(false);document.body.classList.toggle('bare')};
+// 배경 뮤비를 누르면 뮤비만 보기. 뮤비만 볼 때 누르면 버튼이 나왔다 들어간다
+$('mvd').onclick=()=>{const B=document.body.classList;if(B.contains('ly'))return lyShow(false);if(mv.snd){B.toggle('bare');return soloHide()}if(B.contains('bare'))return B.remove('bare');soloOn()};
 const upFiles=async a=>{if(!R2())return;if(set.r.o==='friend'){toast('This key can only listen');return}a=[...a].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name)||isVid(f));if(!a.length){toast('No music files found');return}if(upFiles.on){toast('Still uploading. Please wait');return}
   upFiles.on=true;const miss=[];let n=0,up=0;const Q=[...a],say=()=>toast(`Uploading (${n}/${a.length}). Keep this open`);say();
   try{if(!Object.keys(drive.have).length)await drive.rlist();
@@ -650,7 +654,7 @@ const place=()=>{const b=$('yt').style;if(!cur)return;$('yt').classList.toggle('
 addEventListener('resize',place);const ro=new ResizeObserver(()=>place());ro.observe(document.querySelector('main'));
 
 /* ---------- 창 ---------- */
-const full=v=>{$('full').classList.toggle('open',v);if(!v){document.body.classList.remove('bare');if(mv.snd)set.mv=0}place();if(v)tick();mvGo()};
+const full=v=>{$('full').classList.toggle('open',v);if(!v){document.body.classList.remove('bare');soloOff(true)}place();if(v)tick();mvGo()};
 let tid;const toast=(m,undo)=>{const e=$('toast');e.innerHTML=`<span>${esc(m)}</span>${undo?'<button>Undo</button>':''}`;e.hidden=false;try{e.popover='manual';if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch{}if(undo)e.querySelector('button').onclick=()=>{e.hidden=true;undo()};clearTimeout(tid);tid=setTimeout(()=>e.hidden=true,undo?6000:2600)};
 const D=$('dlg');// 바깥에서 누르기 시작했을 때만 닫는다 (글자를 드래그하다 바깥에서 손을 떼도 안 닫히게)
 let dOut=false;D.onpointerdown=e=>{dOut=e.target===D};D.onclick=e=>{if(e.target===D&&dOut)D.close()};
@@ -747,7 +751,7 @@ $('open').onclick=()=>cur?full(true):cue();
 $('ms1').onclick=()=>{if(cur)return $('shuf').onclick();const a=(view().length?view():shown()).map(t=>t.id);if(a.length)start(a,a[Math.floor(Math.random()*a.length)],true)};
 $('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();$('mn').onclick=()=>cur?go(1):first();
 $('disc').onclick=toggle;$('fm').onclick=()=>cur&&songMenu(cur);$('lm').onclick=()=>lyShow(true);$('ly').onclick=()=>lyShow(false);for(const k of['wheel','touchmove'])$('ly').addEventListener(k,()=>lyHold=Date.now()+5000,{passive:true});$('hall').onclick=hallTap;
-$('close').onclick=()=>full(false);
+$('close').onclick=()=>mv.snd?soloOff(true):full(false);
 // 목록을 맨 위에서 아래로 당겼다 놓으면 새로고침 (손가락으로만)
 {let y0=null,x0=0,d=0,on=false,busy=false;const M=document.querySelector('main'),L=$('list'),I=$('ptr').firstElementChild,put=(h,an)=>{L.style.transition=I.style.transition=an?'transform .25s ease,opacity .25s':'none';L.style.transform=h?`translateY(${h}px)`:'';I.style.opacity=Math.min(1,h/56);if(!busy)I.style.transform=`rotate(${h*4}deg)`};
   M.addEventListener('touchstart',e=>{y0=null;if(busy||e.touches.length>1||scrollY>0||!drive.on()||e.target.closest('.hand,#hd .gn'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;on=false},{passive:true});
@@ -814,7 +818,7 @@ const syncTap=async()=>{
   $('lg').onsubmit=async e=>{e.preventDefault();const b=D.querySelector('.p');b.disabled=true;try{await L.U.setPersistence(L.au,L.U.browserLocalPersistence);await L.U.signInWithEmailAndPassword(L.au,$('lg_em').value.trim(),$('lg_pw').value);D.close();go()}catch(x){toast(/too-many/.test(x.code||'')?'Too many failed attempts. Please try again later':/network/.test(x.code||'')?'Please check your internet connection':"The email or password doesn't match")}b.disabled=false}};
 
 setP(false);
-(async()=>{db=await openDb();let bad0=false;try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set);set.mv=0}if('g'in set||'iv'in set){delete set.g;delete set.iv;saveK()}for(const t of tracks)if(GOLD[t.genre]){t.genre=GOLD[t.genre];saveT(t)}if(GOLD[set.gf])set.gf=GOLD[set.gf]}catch{bad0=true}if(bad0){toast('Please close and reopen the app');return}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('Cannot save in this browser');if(sync.want())sync.start().catch(()=>sync.ui('err'));invited();drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+(async()=>{db=await openDb();let bad0=false;try{tracks=await all('tracks');const s=await get('kv','state');if(s){lists=s.lists||[];Object.assign(set,s.set)}if('g'in set||'iv'in set){delete set.g;delete set.iv;saveK()}for(const t of tracks)if(GOLD[t.genre]){t.genre=GOLD[t.genre];saveT(t)}if(GOLD[set.gf])set.gf=GOLD[set.gf]}catch{bad0=true}if(bad0){toast('Please close and reopen the app');return}if(set.sort!=='my'){set.order=[...tracks].sort((x,y)=>y.at-x.at).map(t=>t.id);set.sort='my';saveK()}draw();tracks.filter(t=>isYt(t)&&t.artist==null).forEach(info);if(tracks.some(need))resolve();if(!db)toast('Cannot save in this browser');if(sync.want())sync.start().catch(()=>sync.ui('err'));invited();drAuto();if('serviceWorker'in navigator&&/^https:|127\.0\.0\.1/.test(location.origin))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>
 </body>
