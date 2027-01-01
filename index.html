@@ -91,7 +91,7 @@ body.wait #pp::after{--k:8px;--q:17px;--u:6px;background-color:#0000}
 .np b{font-size:15px;font-weight:400;line-height:1.35}.np small{font-size:13px;color:var(--sub);line-height:1.35}
 .np>div{display:flex;flex:none;margin-right:-2px}.np>div .ic{width:42px}
 .full{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(12px + var(--t)) 0 calc(28px + var(--b));transform:translateY(102%);visibility:hidden;transition:transform .28s ease,visibility .28s;overflow:hidden}
-.full.open{transform:none;visibility:visible}.fh>div{display:flex}
+.full.open{transform:none;visibility:visible}.full.pull{transition:none;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px #0009}.fh,.nm,#lm{touch-action:none;-webkit-user-select:none;user-select:none}.fh>div{display:flex}
 .full>*{width:100%;max-width:480px;margin-inline:auto;padding-inline:24px;position:relative}
 
 /* 재생 화면: 커버를 흐리게 깔고 어둡게 눌러 둔다(#bg). 두 장을 겹쳐 곡이 바뀔 때 부드럽게 넘어간다 */
@@ -683,7 +683,17 @@ $('open').onclick=()=>cur?full(true):first();
 $('ms1').onclick=()=>{if(cur)return $('shuf').onclick();const a=(view().length?view():shown()).map(t=>t.id);if(a.length)start(a,a[Math.floor(Math.random()*a.length)],true)};
 $('mp').onclick=()=>cur?toggle():first();$('mv').onclick=()=>cur?go(-1):first();$('mn').onclick=()=>cur?go(1):first();
 $('disc').onclick=toggle;$('fm').onclick=()=>cur&&songMenu(cur);$('lm').onclick=()=>lyShow(true);$('ly').onclick=()=>lyShow(false);for(const k of['wheel','touchmove'])$('ly').addEventListener(k,()=>lyHold=Date.now()+5000,{passive:true});$('hall').onclick=hallTap;
-$('close').onclick=()=>full(false);$('pp').onclick=toggle;$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+$('close').onclick=()=>full(false);
+// 재생 화면 위쪽(제목·가사까지)을 잡고 내리면 손을 따라 내려오고, 충분히 내리거나 빠르게 튕기면 접힌다
+$('full').addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||!e.target.closest('.fh,.nm,#lm'))return;const F=$('full'),id=e.pointerId,x0=e.clientX,y0=e.clientY;let on=false,d=0,ly=y0,lt=e.timeStamp,v=0;
+  const mv=e=>{if(e.pointerId!==id)return;const dy=e.clientY-y0;if(!on){if(Math.hypot(e.clientX-x0,dy)<8)return;if(dy<Math.abs(e.clientX-x0))return end();on=true;F.classList.add('pull')}
+      const dt=e.timeStamp-lt;if(dt>0){v=v*.4+(e.clientY-ly)/dt*.6;ly=e.clientY;lt=e.timeStamp}d=Math.max(0,dy);F.style.transform=`translateY(${d}px)`},
+    end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)},
+    up=e=>{if(e.pointerId!==id)return;end();if(!on)return;const shut=e.type==='pointerup'&&(d>innerHeight*.22||(d>30&&v>.5&&e.timeStamp-lt<120));
+      // 끈 손가락이 가사나 버튼을 누른 것으로 되지 않게
+      const no=c=>{c.stopPropagation();c.preventDefault()};addEventListener('click',no,{capture:true,once:true});setTimeout(()=>removeEventListener('click',no,true),60);
+      F.classList.remove('pull');F.offsetHeight;if(shut)full(false);F.style.transform=''};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});$('pp').onclick=toggle;$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 $('dsync').onclick=async()=>{if(!drive.on())return rForm();const b=$('dsync');b.disabled=true;b.classList.add('busy');try{if(sync.ref)await sync.now();drSay(await drive.scan())}catch(e){toast(navigator.onLine?e.message:'Please check your internet connection')}b.disabled=false;b.classList.remove('busy')};
 $('more').onclick=setMenu;$('shuf').onclick=()=>{set.shuffle=!set.shuffle;if(set.shuffle){queue=[cur.id,...mix(base.filter(x=>x!==cur.id))];pos=0}else{queue=[...base];pos=Math.max(0,queue.indexOf(cur.id))}saveK();now()};
 $('rep').onclick=()=>{set.repeat={all:'one',one:'off',off:'all'}[set.repeat];saveK();now()};
