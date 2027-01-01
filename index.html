@@ -43,18 +43,19 @@ h1{font-size:20px;line-height:1.2;font-weight:400;margin:0;flex:1}
 #list{padding-top:8px}.pg{display:flex;gap:24px;margin-top:10px}.pg button{font-size:18px;color:#8a8a86;border-bottom:1px solid #0000}.pg button.on{color:var(--ink);border-color:var(--ink)}.gn{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;margin:4px -24px 0;padding:0 24px}.gn::-webkit-scrollbar{display:none}.gn button{flex:none;color:#8a8a86;font-size:14px;white-space:nowrap}.gn button.on{color:var(--ink)}
 .row{display:flex;align-items:center}
 .row .hit{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:7px 0 7px 4px}
-/* 목록 커버: 동그란 그림만. 재생 중이면 막대가 움직인다 */
+/* 목록 커버: 작은 CD. 재생 중이면 막대가 움직인다 */
 .cv{position:relative;width:44px;height:44px;flex:none;overflow:hidden;border-radius:50%;background:var(--soft)}.cv>*{width:100%;height:100%;object-fit:cover;display:block}
 .row.on .cv::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#fff,#fff) 14px 29px/3px 9px no-repeat,linear-gradient(#fff,#fff) 20px 29px/3px 16px no-repeat,linear-gradient(#fff,#fff) 26px 29px/3px 6px no-repeat,#0008;background-position:14px 20px,20px 14px,26px 23px,0 0}
 body.play .row.on .cv::before{animation:eq .9s ease-in-out infinite alternate}@keyframes eq{50%{background-size:3px 15px,3px 7px,3px 13px,auto;background-position:14px 15px,20px 22px,26px 16px,0 0}to{background-size:3px 6px,3px 13px,3px 16px,auto;background-position:14px 23px,20px 16px,26px 13px,0 0}}
 .row .tm1{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
 .hand{width:32px;margin-left:-12px;color:#6f6f6b;touch-action:none;cursor:grab}
 .row.drag{background:var(--soft)}.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}.dragging #yt{pointer-events:none}
-.lp{--d:58px;position:relative;width:var(--d);height:var(--d);border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(closest-side,#0000 98%,#3a3a3a 99%),conic-gradient(#fff0 28deg,#ffffff14 40deg,#fff0 56deg 208deg,#ffffff14 220deg,#fff0 236deg),repeating-radial-gradient(closest-side,#191919 0 7%,#2b2b2b 7.4% 7.8%)}
-.lp>*{width:50%;height:50%;border-radius:50%;object-fit:cover;display:block}
-.lp::after{content:"";position:absolute;width:max(4px,2.6%);height:max(4px,2.6%);border-radius:50%;background:var(--bg)}
+/* CD: 커버 그림이 판 전체에 깔리고, 구멍·투명 고리·빛 반사는 ::after가 덮는다. 그림만 돌고 반사는 제자리에 있다 */
+.lp{--d:58px;display:block;position:relative;width:var(--d);height:var(--d);border-radius:50%;flex:none}
+.lp>*{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.lp::after,.cv::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,var(--bg) 0 13%,#8f8f8f 14% 15%,#d5d8dc33 16% 29%,#ffffff8c 30% 31.5%,#0000 32.5%),conic-gradient(from 20deg,#fff0 0 20deg,#ffffff5c 38deg,#fff0 58deg 196deg,#ffffff4d 216deg,#fff0 238deg);box-shadow:inset 0 0 0 1px #ffffff40}
 @keyframes turn{to{transform:rotate(360deg)}}
-#mc .lp,#disc .lp{animation:turn 9s linear infinite paused}body.play #mc .lp,body.play #disc .lp{animation-play-state:running}
+#mc .lp>*,#disc .lp>*{animation:turn 9s linear infinite paused}body.play #mc .lp>*,body.play #disc .lp>*{animation-play-state:running}
 .tx{flex:1}.tx b,.tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx b{font-weight:400;font-size:17px;line-height:1.35}.tx small{color:var(--sub);font-size:13px;line-height:1.5}
 .row.on b{font-weight:500}.row .ic{color:var(--sub);margin-right:-10px}.row .ic svg{transform:scale(.78)}.row .tx b{font-size:15px}.row .tx small{font-size:12px}.row .hand{margin-right:0;color:#6f6f6b}.row .ht{width:38px;margin:0 -8px 0 4px;color:#6f6f6b}.row .ht.on{color:var(--ink)}
